@@ -15,11 +15,13 @@
 //   ALLOWED_ORIGINS        (type: Text, optional) comma-separated web addresses
 //                          allowed to use this server. Default: https://anand8486-cmd.github.io
 //
-// If both are set, Azure is used.
+// If both are set, Azure scores the recording and Gemini writes the coaching notes.
 //
 // How the app talks to it:
 //   GET  -> { engine: 'azure', token, region }  or  { engine: 'gemini' }
 //   POST { audio: <base64 WAV>, phrase } -> Gemini's scores (Gemini only)
+//   POST { kind: 'coach', phrase, heard, scores, words } -> coaching notes and drills
+//        (needs GEMINI_API_KEY; works alongside Azure; sends text only, no audio)
 
 const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -46,14 +48,14 @@ function json(body, status, origin) {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
-async function azureToken(env, origin) {
+async function azureToken(env, origin, coach) {
   const region = env.AZURE_SPEECH_REGION.trim();
   const res = await fetch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
     method: 'POST',
     headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY.trim(), 'Content-Length': '0' }
   });
   if (!res.ok) return json({ error: `Azure refused the key (status ${res.status}). Check the key and region.` }, 502, origin);
-  return json({ engine: 'azure', token: await res.text(), region }, 200, origin);
+  return json({ engine: 'azure', token: await res.text(), region, coach: !!coach }, 200, origin);
 }
 
 const GEMINI_SCHEMA = {
@@ -108,21 +110,11 @@ async function callGemini(env, model, body) {
   });
 }
 
-async function geminiAssess(request, env, origin) {
-  let input;
-  try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
-  const audio = typeof input.audio === 'string' ? input.audio : '';
-  const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
-  if (!audio || !phrase) return json({ error: 'audio and phrase are required' }, 400, origin);
-  if (audio.length > MAX_AUDIO_BASE64) return json({ error: 'recording too long' }, 413, origin);
-
-  const contents = [{ role: 'user', parts: [
-    { inline_data: { mime_type: 'audio/wav', data: audio } },
-    { text: geminiPrompt(phrase) }
-  ] }];
-  const withSchema = { contents, generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA } };
-  const plain = { contents, generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } };
-
+// Ask Gemini for JSON, trying fallback models if one has been retired.
+async function geminiJson(env, parts, schema, origin) {
+  const contents = [{ role: 'user', parts }];
+  const withSchema = { contents, generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: schema } };
+  const plain = { contents, generationConfig: { temperature: 0.3, responseMimeType: 'application/json' } };
   const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL.trim(), ...GEMINI_MODELS] : GEMINI_MODELS;
   let lastStatus = 0, lastText = '';
   for (const model of models) {
@@ -145,6 +137,56 @@ async function geminiAssess(request, env, origin) {
   return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : 502, origin);
 }
 
+function geminiAssess(input, env, origin) {
+  const audio = typeof input.audio === 'string' ? input.audio : '';
+  const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
+  if (!audio || !phrase) return json({ error: 'audio and phrase are required' }, 400, origin);
+  if (audio.length > MAX_AUDIO_BASE64) return json({ error: 'recording too long' }, 413, origin);
+  return geminiJson(env, [
+    { inline_data: { mime_type: 'audio/wav', data: audio } },
+    { text: geminiPrompt(phrase) }
+  ], GEMINI_SCHEMA, origin);
+}
+
+// Coaching notes and drills. Only text is sent to Google here (the phrase,
+// what was heard and the scores), never the recording itself.
+const COACH_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    notes: { type: 'ARRAY', items: { type: 'STRING' } },
+    drills: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: { text: { type: 'STRING' }, focus: { type: 'STRING' } },
+        required: ['text', 'focus']
+      }
+    }
+  },
+  required: ['notes', 'drills']
+};
+
+function geminiCoach(input, env, origin) {
+  const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
+  if (!phrase) return json({ error: 'phrase is required' }, 400, origin);
+  const heard = typeof input.heard === 'string' ? input.heard.slice(0, 400) : '';
+  const scores = input.scores && typeof input.scores === 'object' ? input.scores : {};
+  const words = (Array.isArray(input.words) ? input.words : []).slice(0, 60)
+    .map(w => `${String(w.word || '').slice(0, 40)}: ${Number(w.score) || 0}${w.error && w.error !== 'None' ? ' (' + String(w.error).slice(0, 20) + ')' : ''}`)
+    .join(', ');
+  const prompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
+The learner tried to say: "${phrase}"
+Speech recognition heard: "${heard}"
+Scores out of 100 from a pronunciation checker: overall ${Number(scores.overall) || 0}, accuracy ${Number(scores.accuracy) || 0}, fluency ${Number(scores.fluency) || 0}, completeness ${Number(scores.completeness) || 0}.
+Per-word accuracy: ${words}
+
+Write:
+- notes: 2 to 3 short coaching notes in simple English. Each names a specific word from the phrase that scored low (below 80), says which RP sound is likely off and exactly how to fix it with the mouth, lips or tongue (e.g. non-rhotic R, long BATH /ɑː/, crisp T, TH, GOAT /əʊ/, LOT /ɒ/, schwa). If all words are 80 or more, praise briefly and give one refinement. If fluency is below 70, include one note on pace and smooth linking. If words were added or skipped, mention it once.
+- drills: exactly 3 short practice lines (3 to 8 words each) that repeat the weak sounds, like tongue-twister drills. focus: 2 to 4 words naming the sound practised (e.g. "Non-rhotic R", "Long ah /ɑː/").
+Keep each note under 30 words. Do not repeat the scores back. Reply with JSON only.`;
+  return geminiJson(env, [{ text: prompt }], COACH_SCHEMA, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request.headers.get('Origin') || '', env);
@@ -159,8 +201,15 @@ export default {
       return json({ error: 'server not set up: add GEMINI_API_KEY (or the Azure settings)' }, 500, origin);
     }
 
-    if (request.method === 'GET') return hasAzure ? azureToken(env, origin) : json({ engine: 'gemini' }, 200, origin);
-    if (request.method === 'POST' && hasGemini) return geminiAssess(request, env, origin);
+    if (request.method === 'GET') {
+      if (hasAzure) return azureToken(env, origin, hasGemini);
+      return json({ engine: 'gemini', coach: true }, 200, origin);
+    }
+    if (request.method === 'POST' && hasGemini) {
+      let input;
+      try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
+      return input && input.kind === 'coach' ? geminiCoach(input, env, origin) : geminiAssess(input || {}, env, origin);
+    }
     return json({ error: 'method not allowed' }, 405, origin);
   }
 };

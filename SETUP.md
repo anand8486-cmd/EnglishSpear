@@ -50,6 +50,18 @@ Create a **Speech services** resource at https://portal.azure.com (region
 more settings to the same worker: `AZURE_SPEECH_KEY` (Secret, the KEY 1 value)
 and `AZURE_SPEECH_REGION` (Text, `uksouth`). From then on the app uses Azure.
 
+### Part 2c: switch on Coach's notes and drills (Gemini, free, no card)
+
+With Azure doing the scoring, Gemini can also write personal coaching notes
+and three practice drills after each recording. Only text is sent to Google
+(the phrase, what was heard and the scores), never your recording.
+
+1. Get a free key at https://aistudio.google.com/apikey (Part 1 above).
+2. In the worker, open **Edit code**, replace everything with the latest
+   [`server/token-worker.js`](server/token-worker.js), and click **Deploy**.
+3. In **Settings > Variables and Secrets**, add `GEMINI_API_KEY` (type
+   **Secret**) with your key, and deploy.
+
 ## Part 3: Tell the app where the server is
 
 1. In this GitHub project open [`config.js`](config.js) and click the pencil (Edit).
