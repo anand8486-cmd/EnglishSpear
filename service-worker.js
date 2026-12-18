@@ -1,7 +1,7 @@
 // SpeakUp service worker: lets the app install on phones and open quickly.
 // Pages are fetched fresh when online (so updates show up straight away)
 // and fall back to the saved copy when offline.
-const CACHE = 'speakup-v1';
+const CACHE = 'speakup-v4';
 const APP_SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', event => {
   // Only handle our own files. Scoring requests always go straight to the network.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' }) // always check for a newer version first
       .then(res => {
         if (res.ok) {
           const copy = res.clone();
