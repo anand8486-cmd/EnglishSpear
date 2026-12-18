@@ -1,0 +1,16 @@
+{
+  "name": "SpeakUp — British Accent Coach",
+  "short_name": "SpeakUp",
+  "description": "Practise a British (RP) accent with real word-by-word pronunciation scores.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9F5EE",
+  "theme_color": "#C8973A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

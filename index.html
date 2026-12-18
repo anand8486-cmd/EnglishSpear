@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SpeakUp — Master Received Pronunciation</title>
+<meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
+<meta name="theme-color" content="#C8973A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SpeakUp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -632,6 +643,23 @@
     .nav-tab { padding: 6px 10px; font-size: 13px; }
     .phrase-grid { grid-template-columns: 1fr 1fr; }
   }
+
+  /* REAL SCORING */
+  .sub-scores { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:1rem; }
+  .sub-score-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .sub-score-bar span { display:block; height:100%; background:var(--gold); border-radius:3px; }
+  .sub-score-label { font-size:12px; color:var(--ink-muted); margin-top:4px; }
+  .sub-score-label b { color:var(--ink); }
+  .word-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1rem; }
+  .word-chip { display:inline-flex; align-items:baseline; gap:4px; padding:4px 10px; border-radius:20px; font-size:14px; font-weight:500; }
+  .word-chip small { font-size:11px; opacity:0.75; }
+  .word-chip.ok { background:#EAF4DE; color:#2D6A0F; }
+  .word-chip.meh { background:var(--gold-pale); color:#8A6010; }
+  .word-chip.bad { background:#FDEAEA; color:var(--red-accent); }
+  .word-chip.missed { background:#FDEAEA; color:var(--red-accent); text-decoration:line-through; }
+  .word-chip.extra { background:var(--cream); color:var(--ink-light); border:1px dashed var(--border); }
+  .demo-badge { background:var(--cream); color:var(--ink-light); border:1px solid var(--border); }
+  @media (max-width:480px) { .sub-scores { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -665,7 +693,7 @@
   <div class="hero">
     <div class="hero-badge">SpeakUp — British RP Accent Trainer</div>
     <h1>Speak with <span>Received</span> Pronunciation</h1>
-    <p>Record yourself speaking, get instant AI feedback, and track your progress towards a polished British RP accent.</p>
+    <p>Record yourself speaking, get real word-by-word pronunciation scores, and track your progress towards a polished British RP accent.</p>
     <div class="hero-stats">
       <div class="stat-item">
         <span class="stat-num" id="stat-sessions">0</span>
@@ -890,17 +918,11 @@ const RP_GUIDE = [
   }
 ];
 
-const FEEDBACK_RESPONSES = [
-  { score: 92, grade: "excellent", text: "Excellent work! Your vowel sounds are very well produced. The /ɑː/ in the BATH words sounds authentically RP. Your non-rhotic quality is strong — you're correctly dropping the post-vocalic R.", tips: ["Continue practising the GOAT diphthong /əʊ/ for maximum RP quality", "Try recording the word 'rather' on its own to perfect the /ɑː/ vowel"] },
-  { score: 78, grade: "good", text: "Very good progress! Your consonants are crisp and clear — a key feature of RP. Some vowels could be more precisely positioned. The /ɒ/ in words like 'not' needs a little more lip rounding.", tips: ["Pay attention to the TRAP-BATH split: 'bath' should use /ɑː/, not /æ/", "The schwa /ə/ should replace the R in non-rhotic positions — listen to a BBC newsreader for reference", "Your /t/ sounds are good — keep that crisp articulation"] },
-  { score: 65, grade: "needs-work", text: "Good effort! The foundation is there. The main areas to focus on are the non-rhotic quality (dropping final R sounds) and the BATH vowel /ɑː/. These are the most characteristic features of RP.", tips: ["Practice: say 'butter' and make sure it ends with /ə/ (like 'butta') — no R sound", "The word 'bath' in RP rhymes with 'staff' — practice this daily", "Listen to BBC Radio 4 presenters and try to mimic their vowel sounds exactly"] },
-  { score: 85, grade: "excellent", text: "Strong performance! Your pitch and rhythm are very BBC-like. The RP accent has a specific musicality — sentences tend to fall in pitch at the end — and you're capturing this well.", tips: ["Focus on the GOAT diphthong: 'go' in RP starts with schwa /ə/, not /o/", "Your TH sounds are excellent — a common difficulty for non-native speakers"] },
-  { score: 71, grade: "good", text: "Solid work! Your overall rhythm is close to RP. Two main areas for improvement: the vowel in 'not/hot/dog' (needs more lip rounding), and ensuring the 'h' sound is present at the start of words.", tips: ["Try exaggerating your vowels at first — RP vowels are more 'placed' than many other accents", "Record yourself, then compare directly with a BBC news clip of the same phrase"] },
-];
 
 // ========== STATE ==========
 let recordings = JSON.parse(localStorage.getItem('rp_recordings') || '[]');
 let selectedPhrase = null;
+let customPhraseText = '';
 let isRecording = false;
 let mediaRecorder = null;
 let audioChunks = [];
@@ -968,8 +990,9 @@ function useCustomPhrase() {
   const val = document.getElementById('customPhraseInput').value.trim();
   if (!val) return;
   selectedPhrase = 'custom';
+  customPhraseText = val;
   document.getElementById('currentPhraseDisplay').innerHTML = `
-    <div class="phrase-main">"${val}"</div>
+    <div class="phrase-main">"${escapeHtml(val)}"</div>
     <div class="phrase-ipa">Custom phrase</div>
     <div class="phrase-tip">Focus on crisp consonants, correct vowels, and non-rhotic quality.</div>
   `;
@@ -1024,6 +1047,7 @@ async function startRecording() {
       const m = Math.floor(seconds / 60);
       const s = seconds % 60;
       document.getElementById('timerDisplay').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+      if (seconds >= MAX_RECORD_SECONDS && isRecording) stopRecording();
     }, 1000);
 
     startWaveformAnimation();
@@ -1041,7 +1065,7 @@ function stopRecording() {
   clearInterval(timerInterval);
   document.getElementById('recordBtn').classList.remove('recording');
   document.getElementById('recLabel').textContent = 'Tap to record';
-  showToast('Recording saved! Press "Get Feedback" for analysis.');
+  showToast('Recording ready! Press "Get Feedback" to score it.');
 }
 
 function startWaveformAnimation() {
@@ -1078,76 +1102,220 @@ function playRecording() {
   showToast('Playing back your recording...');
 }
 
-// ========== AI ANALYSIS ==========
+// ========== REAL PRONUNCIATION SCORING (Azure Speech, British English) ==========
+// Your recording is sent to Microsoft Azure's pronunciation assessment service,
+// which listens to it and scores every word against the phrase you chose.
+// The secret Azure key never lives in this page: a tiny private server
+// (see server/token-worker.js) swaps it for a short-lived token.
+
+const MAX_RECORD_SECONDS = 25; // Azure scores up to about 30 seconds in one go
+
+function scoringIsConfigured() {
+  return !!(window.SPEAKUP_CONFIG && window.SPEAKUP_CONFIG.tokenUrl);
+}
+
+let cachedToken = null; // { token, region, expires }
+async function getSpeechToken() {
+  if (cachedToken && cachedToken.expires > Date.now()) return cachedToken;
+  const res = await fetch(window.SPEAKUP_CONFIG.tokenUrl, { method: 'GET' });
+  if (!res.ok) throw new Error('token-server-' + res.status);
+  const data = await res.json();
+  if (!data.token || !data.region) throw new Error('token-server-bad-reply');
+  // Azure tokens last 10 minutes; refresh after 8 to be safe.
+  cachedToken = { token: data.token, region: data.region, expires: Date.now() + 8 * 60 * 1000 };
+  return cachedToken;
+}
+
+// Turn the browser recording (webm/mp4) into 16 kHz mono 16-bit PCM, which Azure expects.
+async function blobToPcm16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await ctx.decodeAudioData(buf);
+  ctx.close();
+  const targetRate = 16000;
+  const length = Math.ceil(decoded.duration * targetRate);
+  const offline = new OfflineAudioContext(1, length, targetRate);
+  const src = offline.createBufferSource();
+  src.buffer = decoded;
+  src.connect(offline.destination);
+  src.start();
+  const rendered = await offline.startRendering();
+  const f32 = rendered.getChannelData(0);
+  const i16 = new Int16Array(f32.length);
+  for (let i = 0; i < f32.length; i++) {
+    const s = Math.max(-1, Math.min(1, f32[i]));
+    i16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return i16.buffer;
+}
+
+async function assessPronunciation(blob, referenceText) {
+  const sdk = window.SpeechSDK;
+  if (!sdk) throw new Error('sdk-not-loaded');
+  const [{ token, region }, pcm] = await Promise.all([getSpeechToken(), blobToPcm16k(blob)]);
+
+  const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
+  speechConfig.speechRecognitionLanguage = 'en-GB';
+
+  const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
+  const pushStream = sdk.AudioInputStream.createPushStream(format);
+  pushStream.write(pcm);
+  pushStream.close();
+  const audioConfig = sdk.AudioConfig.fromStreamInput(pushStream);
+
+  const paConfig = new sdk.PronunciationAssessmentConfig(
+    referenceText,
+    sdk.PronunciationAssessmentGradingSystem.HundredMark,
+    sdk.PronunciationAssessmentGranularity.Phoneme,
+    true // enableMiscue: spot skipped or extra words
+  );
+  const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+  paConfig.applyTo(recognizer);
+
+  return new Promise((resolve, reject) => {
+    recognizer.recognizeOnceAsync(result => {
+      recognizer.close();
+      if (result.reason === sdk.ResultReason.RecognizedSpeech) {
+        const json = JSON.parse(result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult));
+        resolve(json);
+      } else if (result.reason === sdk.ResultReason.NoMatch) {
+        reject(new Error('no-speech'));
+      } else {
+        const details = sdk.CancellationDetails.fromResult(result);
+        reject(new Error('azure-' + (details && details.errorDetails || 'cancelled')));
+      }
+    }, err => { recognizer.close(); reject(new Error('azure-' + err)); });
+  });
+}
+
+// RP coaching hints, chosen from how a weak word is spelt.
+const RP_WORD_HINTS = [
+  { test: w => /th/.test(w), tip: w => `"${w}": make the TH with your tongue tip lightly between your teeth, not an "f", "d" or "t".` },
+  { test: w => /(er|or|ar|our|ure|ere|ear|ir|ur)s?$/.test(w), tip: w => `"${w}": RP is non-rhotic, so don't sound the R at the end. Finish on a soft "uh" (schwa) or a long vowel.` },
+  { test: w => /^(bath|path|pass|grass|ask|dance|chance|rather|father|can't|after|last|class|glass|half|laugh|plant|answer)/.test(w), tip: w => `"${w}": use the long RP "ah" /ɑː/ (as in "father"), not the short "a" of "cat".` },
+  { test: w => /[^aeiou]tt?(er|le|y)?$|tt/.test(w) && /t/.test(w), tip: w => `"${w}": keep the T crisp and clear. Avoid a soft "d" sound or swallowing it.` },
+  { test: w => /^h/.test(w), tip: w => `"${w}": sound the H at the start clearly.` },
+  { test: w => /(o|oa|ow|oe)/.test(w), tip: w => `"${w}": check the O vowel. RP "go" glides from "uh" to "oo" /əʊ/; RP "not" is short and rounded /ɒ/.` },
+  { test: w => /(ai|ay|a.e)/.test(w), tip: w => `"${w}": the A here is a gliding /eɪ/. Move from "e" to "i" smoothly.` },
+  { test: () => true, tip: w => `"${w}": say this word slowly on its own three times, then put it back in the phrase.` },
+];
+
+function hintForWord(word) {
+  const w = word.toLowerCase().replace(/[^a-z']/g, '');
+  return RP_WORD_HINTS.find(h => h.test(w)).tip(word);
+}
+
+// Build the feedback card's content from Azure's real scores.
+function buildFeedback(json, referenceText) {
+  const best = (json.NBest && json.NBest[0]) || {};
+  const pa = best.PronunciationAssessment || {};
+  const words = (best.Words || []).map(w => ({
+    word: w.Word,
+    score: Math.round((w.PronunciationAssessment && w.PronunciationAssessment.AccuracyScore) || 0),
+    error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || 'None'
+  }));
+
+  const score = Math.round(pa.PronScore || 0);
+  const scores = {
+    accuracy: Math.round(pa.AccuracyScore || 0),
+    fluency: Math.round(pa.FluencyScore || 0),
+    completeness: Math.round(pa.CompletenessScore || 0)
+  };
+  const grade = score >= 85 ? 'excellent' : score >= 70 ? 'good' : 'needs-work';
+
+  const omitted = words.filter(w => w.error === 'Omission');
+  const inserted = words.filter(w => w.error === 'Insertion');
+  const weak = words
+    .filter(w => w.error !== 'Omission' && w.error !== 'Insertion' && (w.error === 'Mispronunciation' || w.score < 75))
+    .sort((a, b) => a.score - b.score);
+
+  let summary;
+  if (grade === 'excellent') summary = 'Excellent. Your words were clear and very close to standard British pronunciation.';
+  else if (grade === 'good') summary = 'Good work. Most words were clear; a few sounds need polishing.';
+  else summary = 'A good start. Several words weren\'t clear yet; focus on the ones marked in red below.';
+  if (weak.length) summary += ` Weakest word${weak.length > 1 ? 's' : ''}: ${weak.slice(0, 3).map(w => '"' + w.word + '"').join(', ')}.`;
+
+  const tips = [];
+  if (omitted.length) tips.push(`You skipped ${omitted.map(w => '"' + w.word + '"').join(', ')}. Say every word of the phrase.`);
+  weak.slice(0, 3).forEach(w => tips.push(hintForWord(w.word)));
+  if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${inserted.map(w => '"' + w.word + '"').join(', ')}). Stick to the phrase as written.`);
+  if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
+  if (!tips.length) tips.push('Try a harder phrase, or record this one again a little faster while keeping every sound clear.');
+
+  return { score, grade, summary, tips, scores, words, real: true };
+}
+
 async function analyzeRecording() {
   if (!currentAudioBlob) return;
 
-  const phraseText = selectedPhrase === 'custom'
-    ? document.getElementById('currentPhraseDisplay').querySelector('.phrase-main').textContent.replace(/"/g,'')
-    : PHRASES[selectedPhrase].text;
+  if (!scoringIsConfigured()) {
+    showSetupNeeded();
+    return;
+  }
+
+  const phraseText = currentPhraseText();
 
   const overlay = document.getElementById('loadingOverlay');
   const loadingText = document.getElementById('loadingText');
   overlay.classList.add('show');
-
-  const messages = [
-    "Loading analysis engine...",
-    "Comparing with RP norms...",
-    "Generating detailed feedback..."
-  ];
   let i = 0;
   const textCycle = setInterval(() => {
-    loadingText.textContent = ["Analysing your pronunciation...", "Comparing with RP norms...", "Generating detailed feedback..."][i % 3];
+    loadingText.textContent = ['Listening to your recording...', 'Scoring each word...', 'Preparing your feedback...'][i % 3];
     i++;
   }, 900);
 
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 1000,
-        messages: [{
-          role: "user",
-          content: `You are an expert RP (Received Pronunciation) British accent coach. A learner has just recorded themselves saying the phrase: "${phraseText}".
-
-Please provide pronunciation feedback as if you have heard their recording (assume they are a non-native English speaker working towards RP). Respond ONLY with a JSON object (no markdown, no backticks) with this exact structure:
-{
-  "score": <number 60-100>,
-  "grade": "<excellent|good|needs-work>",
-  "summary": "<2-3 sentence overall feedback specific to this phrase and RP>",
-  "tips": ["<specific tip 1>", "<specific tip 2>", "<specific tip 3>"]
+    const json = await assessPronunciation(currentAudioBlob, phraseText);
+    const feedback = buildFeedback(json, phraseText);
+    saveFeedbackAndShow(phraseText, feedback);
+  } catch (err) {
+    console.error(err);
+    const msg = String(err && err.message || err);
+    if (msg === 'no-speech') showToast("I couldn't hear any speech. Move closer to the mic and try again.");
+    else if (msg.startsWith('token-server')) showToast('The scoring server is not answering. Please try again in a minute.');
+    else showToast('Scoring failed. Please check your internet connection and try again.');
+  } finally {
+    clearInterval(textCycle);
+    overlay.classList.remove('show');
+  }
 }
 
-Make the feedback specific to the phrase "${phraseText}" and focus on RP features like: non-rhotic pronunciation, TRAP-BATH split, vowel quality, crisp consonants. Be encouraging but specific.`
-        }]
-      })
-    });
+function showSetupNeeded() {
+  const existing = document.getElementById('feedbackResult');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'feedbackResult';
+  div.className = 'card';
+  div.style.borderTop = '3px solid var(--gold)';
+  div.innerHTML = `
+    <div class="card-title" style="font-family:'Playfair Display',serif;margin-bottom:0.5rem">Scoring isn't switched on yet</div>
+    <div style="font-size:14px;color:var(--ink-muted);line-height:1.6">
+      Your recording is ready and you can play it back. Real pronunciation scoring will appear here
+      once the app's scoring server is connected. We no longer show made-up scores.
+    </div>
+    <div style="margin-top:1rem"><button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button></div>`;
+  document.querySelector('#page-practice .container').appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
-    clearInterval(textCycle);
-    overlay.classList.remove('show');
+function wordChipsHtml(words) {
+  if (!words || !words.length) return '';
+  return `<div class="word-chips">${words.map(w => {
+    const cls = w.error === 'Omission' ? 'missed' : w.error === 'Insertion' ? 'extra' : w.score >= 80 ? 'ok' : w.score >= 60 ? 'meh' : 'bad';
+    const label = w.error === 'Omission' ? 'skipped' : w.error === 'Insertion' ? 'extra' : w.score;
+    return `<span class="word-chip ${cls}" title="${escapeHtml(w.error)}">${escapeHtml(w.word)}<small>${label}</small></span>`;
+  }).join('')}</div>`;
+}
 
-    if (response.ok) {
-      const data = await response.json();
-      const text = data.content.map(b => b.text || '').join('');
-      let feedback;
-      try {
-        feedback = JSON.parse(text.replace(/```json|```/g, '').trim());
-      } catch {
-        feedback = FEEDBACK_RESPONSES[Math.floor(Math.random() * FEEDBACK_RESPONSES.length)];
-      }
-      saveFeedbackAndShow(phraseText, feedback);
-    } else {
-      const fallback = FEEDBACK_RESPONSES[Math.floor(Math.random() * FEEDBACK_RESPONSES.length)];
-      saveFeedbackAndShow(phraseText, fallback);
-    }
-  } catch (err) {
-    clearInterval(textCycle);
-    overlay.classList.remove('show');
-    const fallback = FEEDBACK_RESPONSES[Math.floor(Math.random() * FEEDBACK_RESPONSES.length)];
-    saveFeedbackAndShow(phraseText, fallback);
-  }
+function subScoresHtml(scores) {
+  if (!scores) return '';
+  const item = (name, v) => `<div class="sub-score"><div class="sub-score-bar"><span style="width:${v}%"></span></div><div class="sub-score-label">${name} <b>${v}</b></div></div>`;
+  return `<div class="sub-scores">${item('Accuracy', scores.accuracy)}${item('Fluency', scores.fluency)}${item('Completeness', scores.completeness)}</div>`;
+}
+
+
+function currentPhraseText() {
+  return selectedPhrase === 'custom' ? customPhraseText : PHRASES[selectedPhrase].text;
 }
 
 function saveFeedbackAndShow(phraseText, feedback) {
@@ -1161,7 +1329,9 @@ function saveFeedbackAndShow(phraseText, feedback) {
     grade: feedback.grade,
     summary: feedback.summary || feedback.text,
     tips: feedback.tips,
-    audioData: null
+    scores: feedback.scores,
+    words: feedback.words,
+    real: true
   };
 
   recordings.unshift(record);
@@ -1192,14 +1362,17 @@ function showFeedbackModal(record) {
         <div style="font-size:12px;color:var(--ink-muted)">/100</div>
       </div>
       <div>
-        <div style="font-size:14px;color:var(--ink);line-height:1.6">${record.summary}</div>
+        <div style="font-size:14px;color:var(--ink);line-height:1.6">${escapeHtml(record.summary)}</div>
       </div>
     </div>
+    ${subScoresHtml(record.scores)}
+    <div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Word by word</div>
+    ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
-    <ul class="tip-list">${record.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+    <ul class="tip-list">${record.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
     <div style="margin-top:1.25rem;display:flex;gap:10px;flex-wrap:wrap">
       <button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button>
-      <button class="action-btn primary" onclick="showPage('recordings');document.querySelector('.nav-tab:nth-child(2)').click()">View All Recordings →</button>
+      <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(2)').click()">View All Recordings →</button>
     </div>
   `;
 
@@ -1225,11 +1398,13 @@ function renderRecordings() {
     <div class="recording-item" id="rec${r.id}">
       <div class="recording-header">
         <div>
-          <div class="recording-phrase">"${r.phrase}"</div>
+          <div class="recording-phrase">"${escapeHtml(r.phrase)}"</div>
           <div class="recording-meta">${r.date} at ${r.time} · ${r.duration}s</div>
         </div>
         <div class="recording-actions">
-          <span class="score-badge ${r.grade === 'excellent' ? 'excellent' : r.grade === 'good' ? 'good' : 'needs-work'}" style="margin-right:8px">${r.score}/100</span>
+          ${r.real
+            ? `<span class="score-badge ${r.grade === 'excellent' ? 'excellent' : r.grade === 'good' ? 'good' : 'needs-work'}" style="margin-right:8px">${r.score}/100</span>`
+            : `<span class="score-badge demo-badge" style="margin-right:8px" title="Made before real scoring was added">old demo</span>`}
           <button class="icon-btn" onclick="toggleFeedback(${r.id})" title="Show feedback">💬</button>
           <button class="icon-btn danger" onclick="deleteRecording(${r.id})" title="Delete">🗑</button>
         </div>
@@ -1237,8 +1412,11 @@ function renderRecordings() {
       <div id="fb${r.id}" style="display:none">
         <div class="feedback-panel">
           <h4>Feedback</h4>
-          <div class="feedback-text">${r.summary}</div>
-          <ul class="tip-list">${r.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+          ${r.real ? '' : '<div class="feedback-text" style="color:var(--ink-light)">This was an early demo score, not a real measurement.</div>'}
+          ${subScoresHtml(r.scores)}
+          ${wordChipsHtml(r.words)}
+          <div class="feedback-text">${escapeHtml(r.summary)}</div>
+          <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
         </div>
       </div>
     </div>
@@ -1260,10 +1438,15 @@ function deleteRecording(id) {
 }
 
 // ========== PROGRESS ==========
+function scoredRecordings() {
+  return recordings.filter(r => r.real);
+}
+
 function updateStats() {
-  document.getElementById('stat-sessions').textContent = recordings.length;
-  if (recordings.length > 0) {
-    const avg = Math.round(recordings.reduce((a, r) => a + r.score, 0) / recordings.length);
+  const scored = scoredRecordings();
+  document.getElementById('stat-sessions').textContent = scored.length;
+  if (scored.length > 0) {
+    const avg = Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length);
     document.getElementById('stat-avg').textContent = avg + '%';
   } else {
     document.getElementById('stat-avg').textContent = '—';
@@ -1271,10 +1454,11 @@ function updateStats() {
 }
 
 function renderProgress() {
-  const total = recordings.length;
-  const avg = total > 0 ? Math.round(recordings.reduce((a, r) => a + r.score, 0) / total) : 0;
-  const best = total > 0 ? Math.max(...recordings.map(r => r.score)) : 0;
-  const excellent = recordings.filter(r => r.grade === 'excellent').length;
+  const scored = scoredRecordings();
+  const total = scored.length;
+  const avg = total > 0 ? Math.round(scored.reduce((a, r) => a + r.score, 0) / total) : 0;
+  const best = total > 0 ? Math.max(...scored.map(r => r.score)) : 0;
+  const excellent = scored.filter(r => r.grade === 'excellent').length;
 
   document.getElementById('progressStats').innerHTML = `
     <div class="progress-stat"><span class="big-num">${total}</span><div class="stat-name">Total Sessions</div></div>
@@ -1284,13 +1468,13 @@ function renderProgress() {
   `;
 
   const log = document.getElementById('activityLog');
-  if (recordings.length === 0) {
+  if (scored.length === 0) {
     log.innerHTML = '<div style="color:var(--ink-light);font-size:14px;padding:1rem 0">Start recording to see your activity here.</div>';
   } else {
-    log.innerHTML = recordings.slice(0, 8).map(r => `
+    log.innerHTML = scored.slice(0, 8).map(r => `
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
         <div>
-          <div style="font-size:14px;font-weight:500">"${r.phrase.substring(0,40)}${r.phrase.length>40?'...':''}"</div>
+          <div style="font-size:14px;font-weight:500">"${escapeHtml(r.phrase.substring(0,40))}${r.phrase.length>40?'...':''}"</div>
           <div style="font-size:12px;color:var(--ink-light);margin-top:2px">${r.date}</div>
         </div>
         <span class="score-badge ${r.grade === 'excellent' ? 'excellent' : r.grade === 'good' ? 'good' : 'needs-work'}">${r.score}/100</span>
@@ -1301,10 +1485,10 @@ function renderProgress() {
   const badges = [
     { icon: "🎙", name: "First Recording", desc: "Complete your first session", earned: total >= 1 },
     { icon: "🔁", name: "Committed", desc: "Record 5 sessions", earned: total >= 5 },
-    { icon: "⭐", name: "Excellence", desc: "Score 90+ once", earned: recordings.some(r => r.score >= 90) },
+    { icon: "⭐", name: "Excellence", desc: "Score 90+ once", earned: scored.some(r => r.score >= 90) },
     { icon: "🇬🇧", name: "RP Learner", desc: "Record 10 sessions", earned: total >= 10 },
     { icon: "🏆", name: "High Scorer", desc: "Average score 80+", earned: avg >= 80 },
-    { icon: "💯", name: "Perfectionist", desc: "Score 95+", earned: recordings.some(r => r.score >= 95) },
+    { icon: "💯", name: "Perfectionist", desc: "Score 95+", earned: scored.some(r => r.score >= 95) },
   ];
 
   document.getElementById('badgeGrid').innerHTML = badges.map(b => `
@@ -1360,6 +1544,10 @@ function practiceThisSection(title) {
 }
 
 // ========== UTILS ==========
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1368,6 +1556,11 @@ function showToast(msg) {
 }
 
 init();
+
+// Make SpeakUp installable and quick to open (Progressive Web App).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
