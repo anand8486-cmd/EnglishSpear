@@ -1045,7 +1045,8 @@ function coachHtml(coach) {
     </div>`;
 }
 
-async function loadCoaching(record) {
+let lastCoachRecord = null;
+async function loadCoaching(record, attempt = 1) {
   const box = document.getElementById('coachBox');
   if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
   try {
@@ -1065,7 +1066,9 @@ async function loadCoaching(record) {
     if (!res.ok) {
       let why = '';
       try { const e = await res.json(); why = [e.error, e.details].filter(Boolean).join(' | '); } catch {}
-      throw new Error(why || 'server status ' + res.status);
+      const err = new Error(why || 'server status ' + res.status);
+      err.busy = res.status === 503 || res.status === 429 || /high demand|busy|UNAVAILABLE|limit/i.test(why);
+      throw err;
     }
     const data = await res.json();
     const r = data.result || {};
@@ -1082,9 +1085,24 @@ async function loadCoaching(record) {
     if (liveBox && document.getElementById('feedbackResult')) liveBox.innerHTML = coachHtml(coach);
   } catch (err) {
     console.warn('Coaching unavailable', err);
+    // The coach is often just busy for a moment: try once more by itself.
+    if (err && err.busy && attempt < 2) {
+      const box2 = document.getElementById('coachBox');
+      if (box2) box2.innerHTML = `<div class="coach-box coach-loading">🎓 The coach is busy, trying again...</div>`;
+      setTimeout(() => loadCoaching(record, attempt + 1), 4000);
+      return;
+    }
     const liveBox = document.getElementById('coachBox');
-    // Scores and tips above still stand on their own; say briefly why the notes are missing.
-    if (liveBox) liveBox.innerHTML = `<div style="margin-top:1rem;font-size:12px;color:var(--ink-light)">Coach's notes unavailable: ${escapeHtml(String(err && err.message || err).slice(0, 300))}</div>`;
+    // Scores and tips above still stand on their own; offer a retry.
+    if (liveBox) {
+      lastCoachRecord = record;
+      const detail = String(err && err.message || err).slice(0, 300);
+      liveBox.innerHTML = `
+        <div class="coach-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(detail)}">
+          <span style="font-size:14px;color:var(--ink-muted)">🎓 ${err && err.busy ? 'The coach is busy right now.' : "Coach's notes didn't load."}</span>
+          <button class="action-btn" onclick="loadCoaching(lastCoachRecord)">Try again</button>
+        </div>`;
+    }
   }
 }
 
@@ -1627,7 +1645,7 @@ const RP_WORD_HINTS = [
   { test: w => /^h/.test(w), tip: w => `"${w}": sound the H at the start clearly.` },
   { test: w => /(o|oa|ow|oe)/.test(w), tip: w => `"${w}": check the O vowel. RP "go" glides from "uh" to "oo" /əʊ/; RP "not" is short and rounded /ɒ/.` },
   { test: w => /(ai|ay|a.e)/.test(w), tip: w => `"${w}": the A here is a gliding /eɪ/. Move from "e" to "i" smoothly.` },
-  { test: () => true, tip: w => `"${w}": say this word slowly on its own three times, then put it back in the phrase.` },
+  { test: () => true, tip: w => `"${w}": say this word slowly on its own three times, then put it back into the sentence.` },
 ];
 
 function hintForWord(word) {

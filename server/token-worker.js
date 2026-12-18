@@ -120,6 +120,13 @@ async function geminiJson(env, parts, schema, origin) {
   for (const model of models) {
     let res = await callGemini(env, model, withSchema);
     if (res.status === 400) res = await callGemini(env, model, plain); // schema format not accepted: try without
+    if (res.status === 503 || res.status === 500) {
+      // Model busy ("high demand"): wait a moment and try once more, then move to the next model.
+      await new Promise(r => setTimeout(r, 1500));
+      res = await callGemini(env, model, withSchema);
+      if (!res.ok) { lastStatus = res.status; lastText = (await res.text()).slice(0, 400); continue; }
+    }
+    if (res.status === 429) { lastStatus = 429; lastText = (await res.text()).slice(0, 400); continue; } // this model's free limit: try another
     if (!res.ok) {
       lastStatus = res.status;
       lastText = (await res.text()).slice(0, 400);
@@ -136,12 +143,13 @@ async function geminiJson(env, parts, schema, origin) {
       return json({ error: 'Gemini gave an unreadable answer' }, 502, origin);
     }
   }
-  const why = lastStatus === 429 ? 'Free Gemini limit reached for now. Try again in a minute.'
+  const why = lastStatus === 503 || lastStatus === 500 ? 'Gemini is busy right now. Try again in a moment.'
+    : lastStatus === 429 ? 'Free Gemini limit reached for now. Try again in a minute.'
     : /API_KEY/i.test(lastText) ? 'Gemini refused the key. Check GEMINI_API_KEY.'
     : /location/i.test(lastText) ? 'Gemini is not available from the server\'s location.'
     : lastStatus === 403 ? 'Gemini refused access. Check the key and that the Generative Language API is enabled.'
     : `Gemini error (status ${lastStatus}).`;
-  return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : 502, origin);
+  return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : lastStatus === 503 || lastStatus === 500 ? 503 : 502, origin);
 }
 
 function geminiFreeTalkPrompt(topic) {
