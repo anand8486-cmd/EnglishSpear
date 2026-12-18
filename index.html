@@ -784,6 +784,11 @@
           Get Feedback
         </button>
       </div>
+      <div id="micPicker" style="display:none;margin-top:1rem;text-align:center;font-size:13px;color:var(--ink-muted)">
+        <label for="micSelect">Microphone:</label>
+        <select id="micSelect" onchange="chooseMic(this.value)"
+          style="margin-left:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);max-width:260px"></select>
+      </div>
     </div>
 
   </div>
@@ -1014,7 +1019,16 @@ async function toggleRecording() {
 
 async function startRecording() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const micId = localStorage.getItem('rp_mic');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: micId ? { deviceId: { exact: micId } } : true });
+    } catch (e) {
+      if (!micId) throw e;
+      localStorage.removeItem('rp_mic'); // saved mic was unplugged: fall back to the default one
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+    refreshMicList();
     audioContext = new AudioContext();
     const source = audioContext.createMediaStreamSource(stream);
     analyser = audioContext.createAnalyser();
@@ -1026,7 +1040,7 @@ async function startRecording() {
     audioChunks = [];
     mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
     mediaRecorder.onstop = () => {
-      currentAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
       document.getElementById('playBtn').disabled = false;
       document.getElementById('analyzeBtn').disabled = false;
       stopWaveformAnimation();
@@ -1097,7 +1111,7 @@ function playRecording() {
   if (!currentAudioBlob) return;
   const url = URL.createObjectURL(currentAudioBlob);
   const audio = new Audio(url);
-  audio.play();
+  audio.play().catch(() => showToast("Couldn't play the recording. Try recording again."));
   showToast('Playing back your recording...');
 }
 
@@ -1349,15 +1363,23 @@ async function analyzeRecording() {
   }, 900);
 
   try {
+    const level = audioLevel(await blobToPcm16k(currentAudioBlob));
+    if (level < 0.01) {
+      clearInterval(textCycle);
+      overlay.classList.remove('show');
+      showMicHelp();
+      return;
+    }
     const eng = await getEngine();
     const feedback = eng.engine === 'azure'
       ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
       : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
+    if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
     saveFeedbackAndShow(phraseText, feedback);
   } catch (err) {
     console.error(err);
     const msg = String(err && err.message || err);
-    if (msg === 'no-speech') showToast("I couldn't hear any speech. Move closer to the mic and try again.");
+    if (msg === 'no-speech') showMicHelp(true);
     else if (err && err.userMessage) showToast(err.userMessage);
     else if (msg.startsWith('server')) showToast('The scoring server is not answering. Please try again in a minute.');
     else showToast('Scoring failed. Please check your internet connection and try again.');
@@ -1365,6 +1387,60 @@ async function analyzeRecording() {
     clearInterval(textCycle);
     overlay.classList.remove('show');
   }
+}
+
+// Loudest point of the recording, from 0 (silence) to 1 (maximum).
+function audioLevel(pcmBuffer) {
+  const a = new Int16Array(pcmBuffer);
+  let peak = 0;
+  for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > peak) peak = v; }
+  return peak / 32768;
+}
+
+function showMicHelp(heardSomething) {
+  const existing = document.getElementById('feedbackResult');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'feedbackResult';
+  div.className = 'card';
+  div.style.borderTop = '3px solid var(--red-accent)';
+  const pickerTip = document.getElementById('micPicker').style.display !== 'none'
+    ? '<li><span>Pick a different microphone in the <b>Microphone</b> box under the record button, then record again.</span></li>' : '';
+  div.innerHTML = `
+    <div class="card-title" style="font-family:'Playfair Display',serif;margin-bottom:0.5rem">
+      ${heardSomething ? "We couldn't make out any words" : 'Your microphone recorded silence'}
+    </div>
+    <div style="font-size:14px;color:var(--ink-muted);line-height:1.6;margin-bottom:0.75rem">
+      ${heardSomething ? 'The recording reached the scorer, but no words from the phrase were recognised.' : 'Nothing was sent for scoring, and no score was saved.'}
+      Try these, then record again and press <b>Play Back</b> to check you can hear yourself:
+    </div>
+    <ul class="tip-list">
+      ${pickerTip}
+      <li><span>Click the microphone or padlock icon in the browser's address bar and make sure the microphone is <b>Allowed</b>.</span></li>
+      <li><span>On Windows: open <b>Settings &gt; Privacy &amp; security &gt; Microphone</b> and switch on access for apps and for your browser. Also check <b>Settings &gt; System &gt; Sound &gt; Input</b>: the bar should move when you speak.</span></li>
+      <li><span>If you use a headset, check its mute switch. Speak close to the microphone.</span></li>
+    </ul>
+    <div style="margin-top:1rem"><button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button></div>`;
+  document.querySelector('#page-practice .container').appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Microphone picker: shown when the device has more than one microphone.
+async function refreshMicList() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId);
+  const picker = document.getElementById('micPicker');
+  if (mics.length < 2 || !mics.some(m => m.label)) { picker.style.display = 'none'; return; }
+  const saved = localStorage.getItem('rp_mic') || 'default';
+  document.getElementById('micSelect').innerHTML = mics.map((m, i) =>
+    `<option value="${escapeHtml(m.deviceId)}" ${m.deviceId === saved ? 'selected' : ''}>${escapeHtml(m.label || 'Microphone ' + (i + 1))}</option>`).join('');
+  picker.style.display = 'block';
+}
+
+function chooseMic(id) {
+  if (id && id !== 'default') localStorage.setItem('rp_mic', id);
+  else localStorage.removeItem('rp_mic');
+  showToast('Microphone changed. Record again to try it.');
 }
 
 function showSetupNeeded() {
@@ -1646,6 +1722,7 @@ function showToast(msg) {
 }
 
 init();
+refreshMicList().catch(() => {});
 
 // Make SpeakUp installable and quick to open (Progressive Web App).
 if ('serviceWorker' in navigator) {
