@@ -1508,15 +1508,27 @@ function showMicHelp(heardSomething, level) {
 }
 
 // Microphone picker: shown when the device has more than one microphone.
+// Only real microphones are listed: Windows' "Default - X" / "Communications - X"
+// duplicates and "Stereo Mix"-style inputs (which record the computer's own
+// sound, not your voice) are hidden, and USB codes are trimmed from names.
+const LOOPBACK_INPUT = /stereo mix|what u hear|wave out|loopback|what you hear/i;
+function realMics(devices) {
+  return devices.filter(d => d.kind === 'audioinput' && d.deviceId &&
+    d.deviceId !== 'default' && d.deviceId !== 'communications' && !LOOPBACK_INPUT.test(d.label || ''));
+}
+function micName(label, i) {
+  return (label || 'Microphone ' + (i + 1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
+}
+
 async function refreshMicList() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-  const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId);
+  const mics = realMics(await navigator.mediaDevices.enumerateDevices());
   const picker = document.getElementById('micPicker');
   if (mics.length < 2 || !mics.some(m => m.label)) { picker.style.display = 'none'; return; }
   const live = micStream && micStream.getAudioTracks()[0];
-  const saved = localStorage.getItem('rp_mic') || (live && live.getSettings && live.getSettings().deviceId) || 'default';
+  const inUse = localStorage.getItem('rp_mic') || (live && live.getSettings && live.getSettings().deviceId) || '';
   document.getElementById('micSelect').innerHTML = mics.map((m, i) =>
-    `<option value="${escapeHtml(m.deviceId)}" ${m.deviceId === saved ? 'selected' : ''}>${escapeHtml(m.label || 'Microphone ' + (i + 1))}</option>`).join('');
+    `<option value="${escapeHtml(m.deviceId)}" ${m.deviceId === inUse ? 'selected' : ''}>${escapeHtml(micName(m.label, i))}</option>`).join('');
   picker.style.display = 'block';
 }
 
