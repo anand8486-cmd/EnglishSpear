@@ -856,7 +856,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v7</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v8</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1025,7 +1025,11 @@ async function loadCoaching(record) {
         words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error }))
       })
     });
-    if (!res.ok) throw new Error('coach-' + res.status);
+    if (!res.ok) {
+      let why = '';
+      try { const e = await res.json(); why = [e.error, e.details].filter(Boolean).join(' | '); } catch {}
+      throw new Error(why || 'server status ' + res.status);
+    }
     const data = await res.json();
     const r = data.result || {};
     const coach = {
@@ -1033,7 +1037,7 @@ async function loadCoaching(record) {
       drills: (Array.isArray(r.drills) ? r.drills : []).filter(d => d && d.text).slice(0, 3)
         .map(d => ({ text: String(d.text).slice(0, 120), focus: String(d.focus || '').slice(0, 40) }))
     };
-    if (!coach.notes.length && !coach.drills.length) throw new Error('coach-empty');
+    if (!coach.notes.length && !coach.drills.length) throw new Error('the coach sent back an empty answer');
     record.coach = coach;
     const saved = recordings.find(x => x.id === record.id);
     if (saved) { saved.coach = coach; localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50))); }
@@ -1042,7 +1046,8 @@ async function loadCoaching(record) {
   } catch (err) {
     console.warn('Coaching unavailable', err);
     const liveBox = document.getElementById('coachBox');
-    if (liveBox) liveBox.innerHTML = ''; // scores and tips above still stand on their own
+    // Scores and tips above still stand on their own; say briefly why the notes are missing.
+    if (liveBox) liveBox.innerHTML = `<div style="margin-top:1rem;font-size:12px;color:var(--ink-light)">Coach's notes unavailable: ${escapeHtml(String(err && err.message || err).slice(0, 300))}</div>`;
   }
 }
 
