@@ -1,0 +1,80 @@
+# Switching on real scoring: a step-by-step guide
+
+SpeakUp listens to your recording and scores it for real. It can use one of
+two scoring engines:
+
+| | Google Gemini | Microsoft Azure |
+| --- | --- | --- |
+| Card needed to sign up | No (a Google account is enough) | Yes |
+| Cost to start | Free | Free tier (5 audio hours a month) |
+| What it's best at | Friendly coaching in plain words | Precise, consistent word scores |
+| Privacy on the free plan | Google may use recordings to improve its products | Not used for training |
+
+Start with **Gemini**. You can add Azure later in Cloudflare (Part 2b) and
+the app switches to it by itself: no code changes.
+
+**Golden rule:** a key is like a password. Never paste it into a chat, an
+email, or any file in this GitHub project. It only goes into Cloudflare's
+"Secret" box.
+
+---
+
+## Part 1: Get your free Gemini key (about 3 minutes)
+
+1. Open https://aistudio.google.com/apikey and sign in with your Google account.
+2. Accept the terms if asked.
+3. Click **Create API key** (if it asks for a project, let it create one for you).
+4. Click **Copy**. Keep it somewhere private for a few minutes (for example,
+   a note on your own phone). Don't send it to anyone.
+
+## Part 2: Create the private scoring server (Cloudflare, free, no card)
+
+1. Sign up at https://dash.cloudflare.com/sign-up.
+2. In the left menu open **Workers & Pages** (under Compute), click **Create**,
+   then choose **Start with Hello World!**.
+3. Name it `speakup-score` and click **Deploy**.
+4. Click **Edit code**. Delete everything in the editor, then copy all of
+   [`server/token-worker.js`](server/token-worker.js) from this project and
+   paste it in. Click **Deploy**.
+5. Go back to the worker and open **Settings**, then **Variables and Secrets**.
+6. Click **Add**: type **Secret**, name `GEMINI_API_KEY`, value: the key from
+   Part 1. Click **Deploy** (or **Save**).
+7. Copy the worker's address. It looks like
+   `https://speakup-score.<your-name>.workers.dev`. This address is **not** a
+   secret: it is safe to share.
+
+### Part 2b (later, optional): add Azure for more precise scores
+
+Create a **Speech services** resource at https://portal.azure.com (region
+**UK South**, pricing tier **Free F0**), open **Keys and Endpoint**, and add two
+more settings to the same worker: `AZURE_SPEECH_KEY` (Secret, the KEY 1 value)
+and `AZURE_SPEECH_REGION` (Text, `uksouth`). From then on the app uses Azure.
+
+## Part 3: Tell the app where the server is
+
+1. In this GitHub project open [`config.js`](config.js) and click the pencil (Edit).
+2. Paste the worker address between the quotes on the `serverUrl` line, like:
+   `serverUrl: 'https://speakup-score.your-name.workers.dev'`
+3. Click **Commit changes**.
+
+(Or just send the worker address to Claude, and Claude will do Part 3.)
+
+## Part 4: Try it
+
+Open https://anand8486-cmd.github.io/SpeakUP/ on your phone, pick a phrase,
+record, and press **Get Feedback**. You should see a score, what the app heard,
+three bars (Accuracy, Fluency, Completeness) and each word coloured green,
+amber or red.
+
+**Install it like an app:** on Android Chrome tap the ⋮ menu, then
+**Add to Home screen** / **Install app**. On iPhone Safari tap **Share**, then
+**Add to Home Screen**.
+
+---
+
+### If something goes wrong
+
+- *"Scoring isn't switched on yet"*: Part 3 isn't done (or the page needs a refresh).
+- *"Gemini refused the key"*: re-copy the key in Part 1 and paste it again in Part 2 step 6.
+- *"Free Gemini limit reached"*: wait a minute and try again.
+- *"I couldn't hear any speech"*: allow the microphone and speak a little louder.
