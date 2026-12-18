@@ -659,6 +659,14 @@
   .word-chip.extra { background:var(--cream); color:var(--ink-light); border:1px dashed var(--border); }
   .demo-badge { background:var(--cream); color:var(--ink-light); border:1px solid var(--border); }
   @media (max-width:480px) { .sub-scores { grid-template-columns:1fr; } }
+  .coach-box { background:var(--gold-pale); border:1px solid var(--gold-light); border-radius:10px; padding:1rem 1.1rem; margin-top:1rem; }
+  .coach-loading { color:var(--ink-muted); font-size:14px; animation:coachPulse 1.4s ease-in-out infinite; }
+  @keyframes coachPulse { 50% { opacity:0.5; } }
+  .coach-title { font-size:13px; font-weight:600; color:#8A6010; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem; }
+  .drill { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--gold-light); }
+  .drill:first-of-type { border-top:none; }
+  .drill-text { font-size:15px; font-weight:500; color:var(--ink); }
+  .drill-focus { font-size:12px; color:var(--ink-muted); margin-top:2px; }
 </style>
 </head>
 <body>
@@ -848,7 +856,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v6</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v7</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -982,6 +990,75 @@ function selectPhrase(i) {
 function pickRandomPhrase() {
   const i = Math.floor(Math.random() * PHRASES.length);
   selectPhrase(i);
+}
+
+// ========== COACH'S NOTES AND DRILLS (Gemini) ==========
+// After a recording is scored, the coach writes personal notes and three
+// practice lines. Only text (the phrase, what was heard, the scores) is sent.
+function coachHtml(coach) {
+  const notes = (coach.notes || []).map(n => `<li><span>${escapeHtml(n)}</span></li>`).join('');
+  const drills = (coach.drills || []).map((d, i) => `
+    <div class="drill">
+      <div><div class="drill-text">"${escapeHtml(d.text)}"</div><div class="drill-focus">${escapeHtml(d.focus || '')}</div></div>
+      <button class="action-btn" data-drill="${escapeHtml(d.text)}" onclick="practiseDrill(this.dataset.drill)">Practise</button>
+    </div>`).join('');
+  return `
+    <div class="coach-box">
+      <div class="coach-title">🎓 Coach's notes</div>
+      ${notes ? `<ul class="tip-list">${notes}</ul>` : ''}
+      ${drills ? `<div class="coach-title" style="margin-top:1rem">🔁 Practice drills</div>${drills}` : ''}
+    </div>`;
+}
+
+async function loadCoaching(record) {
+  const box = document.getElementById('coachBox');
+  if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
+  try {
+    const res = await fetch(scoringServerUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind: 'coach',
+        phrase: record.phrase,
+        heard: record.heard || '',
+        scores: { overall: record.score, ...(record.scores || {}) },
+        words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error }))
+      })
+    });
+    if (!res.ok) throw new Error('coach-' + res.status);
+    const data = await res.json();
+    const r = data.result || {};
+    const coach = {
+      notes: (Array.isArray(r.notes) ? r.notes : []).map(String).filter(Boolean).slice(0, 4),
+      drills: (Array.isArray(r.drills) ? r.drills : []).filter(d => d && d.text).slice(0, 3)
+        .map(d => ({ text: String(d.text).slice(0, 120), focus: String(d.focus || '').slice(0, 40) }))
+    };
+    if (!coach.notes.length && !coach.drills.length) throw new Error('coach-empty');
+    record.coach = coach;
+    const saved = recordings.find(x => x.id === record.id);
+    if (saved) { saved.coach = coach; localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50))); }
+    const liveBox = document.getElementById('coachBox');
+    if (liveBox && document.getElementById('feedbackResult')) liveBox.innerHTML = coachHtml(coach);
+  } catch (err) {
+    console.warn('Coaching unavailable', err);
+    const liveBox = document.getElementById('coachBox');
+    if (liveBox) liveBox.innerHTML = ''; // scores and tips above still stand on their own
+  }
+}
+
+function practiseDrill(text) {
+  selectedPhrase = 'custom';
+  customPhraseText = text;
+  renderPhrases();
+  document.getElementById('currentPhraseDisplay').innerHTML = `
+    <div class="phrase-main">"${escapeHtml(text)}"</div>
+    <div class="phrase-ipa">Coach's drill</div>
+    <div class="phrase-tip">Say it slowly first, then at normal speed.</div>`;
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  if (!document.getElementById('page-practice').classList.contains('active')) document.querySelector('.nav-tab:nth-child(1)').click();
+  document.getElementById('currentPhraseDisplay').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  showToast('Drill ready! Press record when you are.');
 }
 
 function showCustomInput() {
@@ -1231,9 +1308,9 @@ async function getEngine() {
   const data = await res.json();
   if (data.engine === 'azure' && data.token && data.region) {
     // Azure tokens last 10 minutes; refresh after 8 to be safe.
-    cachedEngine = { engine: 'azure', token: data.token, region: data.region, expires: Date.now() + 8 * 60 * 1000 };
+    cachedEngine = { engine: 'azure', token: data.token, region: data.region, coach: !!data.coach, expires: Date.now() + 8 * 60 * 1000 };
   } else if (data.engine === 'gemini') {
-    cachedEngine = { engine: 'gemini', expires: Date.now() + 10 * 60 * 1000 };
+    cachedEngine = { engine: 'gemini', coach: !!data.coach, expires: Date.now() + 10 * 60 * 1000 };
   } else {
     throw new Error('server-bad-reply');
   }
@@ -1456,7 +1533,8 @@ async function analyzeRecording() {
       ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
       : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
     if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
-    saveFeedbackAndShow(phraseText, feedback);
+    const record = saveFeedbackAndShow(phraseText, feedback);
+    if (eng.coach) loadCoaching(record);
   } catch (err) {
     console.error(err);
     const msg = String(err && err.message || err);
@@ -1599,6 +1677,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
   localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50)));
   updateStats();
   showFeedbackModal(record);
+  return record;
 }
 
 function showFeedbackModal(record) {
@@ -1632,6 +1711,7 @@ function showFeedbackModal(record) {
     ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
     <ul class="tip-list">${record.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+    <div id="coachBox">${record.coach ? coachHtml(record.coach) : ''}</div>
     <div style="margin-top:1.25rem;display:flex;gap:10px;flex-wrap:wrap">
       <button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button>
       <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(2)').click()">View All Recordings →</button>
@@ -1679,6 +1759,7 @@ function renderRecordings() {
           ${wordChipsHtml(r.words)}
           <div class="feedback-text">${escapeHtml(r.summary)}</div>
           <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          ${r.coach ? coachHtml(r.coach) : ''}
         </div>
       </div>
     </div>
