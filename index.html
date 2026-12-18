@@ -1067,7 +1067,7 @@ async function loadCoaching(record, attempt = 1) {
       let why = '';
       try { const e = await res.json(); why = [e.error, e.details].filter(Boolean).join(' | '); } catch {}
       const err = new Error(why || 'server status ' + res.status);
-      err.busy = res.status === 503 || res.status === 429 || /high demand|busy|UNAVAILABLE|limit/i.test(why);
+      err.busy = [429, 503, 504, 524].includes(res.status) || /high demand|busy|UNAVAILABLE|limit|524|timed out|too long/i.test(why);
       throw err;
     }
     const data = await res.json();
