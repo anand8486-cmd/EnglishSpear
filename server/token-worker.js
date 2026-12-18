@@ -23,6 +23,7 @@
 //   POST { kind: 'coach', phrase, heard, scores, words } -> coaching notes and drills
 //        (needs GEMINI_API_KEY; works alongside Azure; sends text only, no audio)
 //   POST { kind: 'report', stats } -> 5-10 day progress report (text only)
+//   POST { kind: 'grammar', transcript, topic } -> grammarian review of free talk (text only)
 
 const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -287,6 +288,7 @@ Daily average scores: ${days}
 Average score ${num(st.avgScore)} (first half ${num(st.firstAvg)}, second half ${num(st.lastAvg)}), best ${num(st.best)}.
 Average accuracy ${num(st.accuracy)}, fluency ${num(st.fluency)}. Average pace ${num(st.pace)} words/min (clear British speech is 120-160).
 Average voice range ${num(st.voiceRange)} semitones (below 4 sounds flat, 6+ lively). Statements ending on a falling tone: ${num(st.falls)} of ${num(st.ends)}. Small words wrongly stressed: ${num(st.lightStressed)} times. Filler words in free talk: ${num(st.fillersPerMin)} per minute (2 or fewer is good).
+Grammar slips found in free talk: ${st.grammarSlips ? num(st.grammarSlips.slips) + ' in ' + num(st.grammarSlips.talks) + ' talks, e.g. ' + (Array.isArray(st.grammarSlips.examples) ? st.grammarSlips.examples : []).slice(0, 3).map(c => '"' + String(c.said).slice(0, 60) + '" -> "' + String(c.better).slice(0, 60) + '"').join('; ') : 'not checked yet'}.
 Sound areas with most errors: ${areas || 'none stand out'}.
 Words they keep mispronouncing: ${weak || 'none repeated'}.
 
@@ -298,6 +300,37 @@ Write, in simple encouraging English:
 - drills: 3 short practice lines (3-8 words) targeting their weakest sounds and words; focus names the sound.
 If they have practised on fewer than 5 days, say this is an early report. Reply with JSON only.`;
   return geminiJson(env, [{ text: prompt }], REPORT_SCHEMA, origin, COACH_MODELS);
+}
+
+// Toastmasters-style grammarian for free talk: grammar slips with
+// corrections, good word choices, and richer British alternatives.
+// Only the transcript is sent (no audio).
+const GRAMMAR_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    summary: { type: 'STRING' },
+    corrections: { type: 'ARRAY', items: { type: 'OBJECT', properties: { said: { type: 'STRING' }, better: { type: 'STRING' }, why: { type: 'STRING' } }, required: ['said', 'better', 'why'] } },
+    goodWords: { type: 'ARRAY', items: { type: 'STRING' } },
+    upgrades: { type: 'ARRAY', items: { type: 'OBJECT', properties: { plain: { type: 'STRING' }, richer: { type: 'STRING' } }, required: ['plain', 'richer'] } }
+  },
+  required: ['summary', 'corrections', 'goodWords', 'upgrades']
+};
+
+function geminiGrammar(input, env, origin) {
+  const text = typeof input.transcript === 'string' ? input.transcript.trim().slice(0, 3000) : '';
+  if (text.split(/\s+/).length < 5) return json({ error: 'transcript too short' }, 400, origin);
+  const topic = typeof input.topic === 'string' ? input.topic.slice(0, 120) : '';
+  const prompt = `You are the Grammarian at a Toastmasters club, kindly reviewing an adult learner of British English (often an Indian English speaker).
+They spoke freely${topic ? ' about "' + topic + '"' : ''}. This is a speech-recognition transcript, so ignore punctuation, capital letters and anything that looks like a recognition mistake rather than the speaker's own error:
+"""${text}"""
+
+Write:
+- summary: one encouraging sentence on their grammar and vocabulary.
+- corrections: up to 4 real grammar or word-usage errors (tense, articles, prepositions, agreement, Indian-English forms that sound unnatural in British English, e.g. "discuss about", "do the needful", "today morning"). said = their words quoted exactly, better = the corrected version, why = a very short reason. Return an empty list if there are none; never invent errors.
+- goodWords: up to 3 words or phrases they used well.
+- upgrades: up to 3 plain words or phrases they used, each with a richer, natural British alternative (plain = their word, richer = the suggestion).
+Reply with JSON only.`;
+  return geminiJson(env, [{ text: prompt }], GRAMMAR_SCHEMA, origin, COACH_MODELS);
 }
 
 export default {
@@ -322,6 +355,7 @@ export default {
       let input;
       try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
       if (input && input.kind === 'report') return geminiReport(input, env, origin);
+      if (input && input.kind === 'grammar') return geminiGrammar(input, env, origin);
       return input && input.kind === 'coach' ? geminiCoach(input, env, origin) : geminiAssess(input || {}, env, origin);
     }
     return json({ error: 'method not allowed' }, 405, origin);
