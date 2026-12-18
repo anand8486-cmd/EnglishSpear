@@ -2014,6 +2014,7 @@ function showFeedbackModal(record) {
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
+    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment (British English)'}</div>
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
