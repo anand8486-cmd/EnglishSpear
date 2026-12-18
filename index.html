@@ -14,7 +14,6 @@
 <meta name="apple-mobile-web-app-title" content="SpeakUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="config.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -1102,28 +1101,59 @@ function playRecording() {
   showToast('Playing back your recording...');
 }
 
-// ========== REAL PRONUNCIATION SCORING (Azure Speech, British English) ==========
-// Your recording is sent to Microsoft Azure's pronunciation assessment service,
-// which listens to it and scores every word against the phrase you chose.
-// The secret Azure key never lives in this page: a tiny private server
-// (see server/token-worker.js) swaps it for a short-lived token.
+// ========== REAL PRONUNCIATION SCORING ==========
+// Your recording is really listened to and scored, by one of two engines:
+//  - Google Gemini: an AI coach that listens and scores each word (free, no card).
+//  - Microsoft Azure: a dedicated pronunciation checker for British English (more precise).
+// Which one is used is decided by the app's small private server
+// (server/token-worker.js), which also keeps the secret keys out of this page.
 
-const MAX_RECORD_SECONDS = 25; // Azure scores up to about 30 seconds in one go
+const MAX_RECORD_SECONDS = 25; // keep recordings short enough to score in one go
+const AZURE_SDK_URL = 'https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 
-function scoringIsConfigured() {
-  return !!(window.SPEAKUP_CONFIG && window.SPEAKUP_CONFIG.tokenUrl);
+function scoringServerUrl() {
+  const c = window.SPEAKUP_CONFIG || {};
+  return (c.serverUrl || c.tokenUrl || '').trim();
 }
 
-let cachedToken = null; // { token, region, expires }
-async function getSpeechToken() {
-  if (cachedToken && cachedToken.expires > Date.now()) return cachedToken;
-  const res = await fetch(window.SPEAKUP_CONFIG.tokenUrl, { method: 'GET' });
-  if (!res.ok) throw new Error('token-server-' + res.status);
+function scoringIsConfigured() {
+  return !!scoringServerUrl();
+}
+
+async function serverError(res) {
+  let msg = '';
+  try { msg = (await res.json()).error || ''; } catch {}
+  const e = new Error('server-' + res.status);
+  e.userMessage = msg;
+  return e;
+}
+
+let cachedEngine = null; // { engine, token?, region?, expires }
+async function getEngine() {
+  if (cachedEngine && cachedEngine.expires > Date.now()) return cachedEngine;
+  const res = await fetch(scoringServerUrl(), { method: 'GET' });
+  if (!res.ok) throw await serverError(res);
   const data = await res.json();
-  if (!data.token || !data.region) throw new Error('token-server-bad-reply');
-  // Azure tokens last 10 minutes; refresh after 8 to be safe.
-  cachedToken = { token: data.token, region: data.region, expires: Date.now() + 8 * 60 * 1000 };
-  return cachedToken;
+  if (data.engine === 'azure' && data.token && data.region) {
+    // Azure tokens last 10 minutes; refresh after 8 to be safe.
+    cachedEngine = { engine: 'azure', token: data.token, region: data.region, expires: Date.now() + 8 * 60 * 1000 };
+  } else if (data.engine === 'gemini') {
+    cachedEngine = { engine: 'gemini', expires: Date.now() + 10 * 60 * 1000 };
+  } else {
+    throw new Error('server-bad-reply');
+  }
+  return cachedEngine;
+}
+
+function loadAzureSdk() {
+  if (window.SpeechSDK) return Promise.resolve(window.SpeechSDK);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = AZURE_SDK_URL;
+    s.onload = () => window.SpeechSDK ? resolve(window.SpeechSDK) : reject(new Error('sdk-not-loaded'));
+    s.onerror = () => reject(new Error('sdk-not-loaded'));
+    document.head.appendChild(s);
+  });
 }
 
 // Turn the browser recording (webm/mp4) into 16 kHz mono 16-bit PCM, which Azure expects.
@@ -1149,10 +1179,42 @@ async function blobToPcm16k(blob) {
   return i16.buffer;
 }
 
-async function assessPronunciation(blob, referenceText) {
-  const sdk = window.SpeechSDK;
-  if (!sdk) throw new Error('sdk-not-loaded');
-  const [{ token, region }, pcm] = await Promise.all([getSpeechToken(), blobToPcm16k(blob)]);
+// Wrap raw PCM in a WAV header so it can be sent as an ordinary audio file.
+function pcmToWav(pcmBuffer, sampleRate = 16000) {
+  const dataLen = pcmBuffer.byteLength;
+  const buf = new ArrayBuffer(44 + dataLen);
+  const v = new DataView(buf);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); str(8, 'WAVE');
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, dataLen, true);
+  new Uint8Array(buf, 44).set(new Uint8Array(pcmBuffer));
+  return buf;
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function assessWithGemini(blob, phrase) {
+  const wav = pcmToWav(await blobToPcm16k(blob));
+  const res = await fetch(scoringServerUrl(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase })
+  });
+  if (!res.ok) throw await serverError(res);
+  const data = await res.json();
+  if (!data.result) throw new Error('server-bad-reply');
+  return data.result;
+}
+
+async function assessWithAzure(blob, referenceText, token, region) {
+  const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
 
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
   speechConfig.speechRecognitionLanguage = 'en-GB';
@@ -1205,6 +1267,28 @@ function hintForWord(word) {
   return RP_WORD_HINTS.find(h => h.test(w)).tip(word);
 }
 
+// Build the feedback card's content from Gemini's scores.
+function buildFeedbackFromGemini(r) {
+  const clamp = n => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+  const errors = ['None', 'Mispronunciation', 'Omission', 'Insertion'];
+  const words = (Array.isArray(r.words) ? r.words : []).map(w => ({
+    word: String(w.word || ''),
+    score: clamp(w.score),
+    error: errors.includes(w.error) ? w.error : 'None',
+    note: w.note ? String(w.note) : ''
+  })).filter(w => w.word);
+  const score = clamp(r.overall);
+  const scores = { accuracy: clamp(r.accuracy), fluency: clamp(r.fluency), completeness: clamp(r.completeness) };
+  const grade = score >= 85 ? 'excellent' : score >= 70 ? 'good' : 'needs-work';
+  let tips = (Array.isArray(r.tips) ? r.tips : []).map(String).filter(Boolean).slice(0, 4);
+  if (!tips.length) {
+    tips = words.filter(w => w.score < 75 && w.error !== 'Insertion').slice(0, 3).map(w => w.note ? `"${w.word}": ${w.note}` : hintForWord(w.word));
+  }
+  if (!tips.length) tips = ['Try a harder phrase, or record this one again a little faster while keeping every sound clear.'];
+  const summary = String(r.summary || '') || (grade === 'excellent' ? 'Excellent work.' : grade === 'good' ? 'Good work.' : 'A good start.');
+  return { score, grade, summary, tips, scores, words, heard: String(r.heard || ''), engine: 'gemini', real: true };
+}
+
 // Build the feedback card's content from Azure's real scores.
 function buildFeedback(json, referenceText) {
   const best = (json.NBest && json.NBest[0]) || {};
@@ -1242,7 +1326,7 @@ function buildFeedback(json, referenceText) {
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
   if (!tips.length) tips.push('Try a harder phrase, or record this one again a little faster while keeping every sound clear.');
 
-  return { score, grade, summary, tips, scores, words, real: true };
+  return { score, grade, summary, tips, scores, words, heard: best.Display || '', engine: 'azure', real: true };
 }
 
 async function analyzeRecording() {
@@ -1265,14 +1349,17 @@ async function analyzeRecording() {
   }, 900);
 
   try {
-    const json = await assessPronunciation(currentAudioBlob, phraseText);
-    const feedback = buildFeedback(json, phraseText);
+    const eng = await getEngine();
+    const feedback = eng.engine === 'azure'
+      ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
+      : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
     saveFeedbackAndShow(phraseText, feedback);
   } catch (err) {
     console.error(err);
     const msg = String(err && err.message || err);
     if (msg === 'no-speech') showToast("I couldn't hear any speech. Move closer to the mic and try again.");
-    else if (msg.startsWith('token-server')) showToast('The scoring server is not answering. Please try again in a minute.');
+    else if (err && err.userMessage) showToast(err.userMessage);
+    else if (msg.startsWith('server')) showToast('The scoring server is not answering. Please try again in a minute.');
     else showToast('Scoring failed. Please check your internet connection and try again.');
   } finally {
     clearInterval(textCycle);
@@ -1303,7 +1390,7 @@ function wordChipsHtml(words) {
   return `<div class="word-chips">${words.map(w => {
     const cls = w.error === 'Omission' ? 'missed' : w.error === 'Insertion' ? 'extra' : w.score >= 80 ? 'ok' : w.score >= 60 ? 'meh' : 'bad';
     const label = w.error === 'Omission' ? 'skipped' : w.error === 'Insertion' ? 'extra' : w.score;
-    return `<span class="word-chip ${cls}" title="${escapeHtml(w.error)}">${escapeHtml(w.word)}<small>${label}</small></span>`;
+    return `<span class="word-chip ${cls}" title="${escapeHtml(w.note || w.error)}">${escapeHtml(w.word)}<small>${label}</small></span>`;
   }).join('')}</div>`;
 }
 
@@ -1331,6 +1418,8 @@ function saveFeedbackAndShow(phraseText, feedback) {
     tips: feedback.tips,
     scores: feedback.scores,
     words: feedback.words,
+    heard: feedback.heard,
+    engine: feedback.engine,
     real: true
   };
 
@@ -1365,6 +1454,7 @@ function showFeedbackModal(record) {
         <div style="font-size:14px;color:var(--ink);line-height:1.6">${escapeHtml(record.summary)}</div>
       </div>
     </div>
+    ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
     ${subScoresHtml(record.scores)}
     <div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Word by word</div>
     ${wordChipsHtml(record.words)}

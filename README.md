@@ -1,8 +1,8 @@
 # SpeakUp: British (RP) accent coach
 
-Record yourself saying a phrase and get a real pronunciation score from
-Microsoft Azure (British English): an overall score, accuracy, fluency and
-completeness, and a colour for every word, plus RP coaching tips.
+Record yourself saying a phrase and get a real pronunciation score (Google
+Gemini to start, Microsoft Azure optional): an overall score, accuracy, fluency
+and completeness, a colour for every word, and RP coaching tips.
 
 - Live: https://anand8486-cmd.github.io/SpeakUP/
 - Installable on phones (Progressive Web App).
@@ -14,5 +14,5 @@ completeness, and a colour for every word, plus RP coaching tips.
 | --- | --- |
 | `index.html` | The whole app (pages, styles, logic) |
 | `config.js` | Where the scoring server lives (no secrets) |
-| `server/token-worker.js` | Tiny Cloudflare Worker that keeps the Azure key private and hands the app 10-minute tokens |
+| `server/token-worker.js` | Tiny Cloudflare Worker that keeps the keys private: sends recordings to Gemini, or hands out short-lived Azure tokens |
 | `manifest.webmanifest`, `service-worker.js`, `icons/` | Make the app installable |
