@@ -22,6 +22,7 @@
 //   POST { audio: <base64 WAV>, phrase } -> Gemini's scores (Gemini only)
 //   POST { kind: 'coach', phrase, heard, scores, words } -> coaching notes and drills
 //        (needs GEMINI_API_KEY; works alongside Azure; sends text only, no audio)
+//   POST { kind: 'report', stats } -> 5-10 day progress report (text only)
 
 const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -253,6 +254,46 @@ Keep each note under 30 words. Do not repeat the scores back. Reply with JSON on
   return geminiJson(env, [{ text: prompt }], COACH_SCHEMA, origin, COACH_MODELS);
 }
 
+// Progress report over the last 5 to 10 days. Only summary numbers and
+// words are sent (no audio).
+const REPORT_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    headline: { type: 'STRING' },
+    strengths: { type: 'ARRAY', items: { type: 'STRING' } },
+    focus: { type: 'ARRAY', items: { type: 'STRING' } },
+    plan: { type: 'ARRAY', items: { type: 'STRING' } },
+    drills: { type: 'ARRAY', items: { type: 'OBJECT', properties: { text: { type: 'STRING' }, focus: { type: 'STRING' } }, required: ['text', 'focus'] } }
+  },
+  required: ['headline', 'strengths', 'focus', 'plan', 'drills']
+};
+
+function geminiReport(input, env, origin) {
+  const st = input.stats && typeof input.stats === 'object' ? input.stats : null;
+  if (!st) return json({ error: 'stats are required' }, 400, origin);
+  const num = v => (v == null || isNaN(Number(v)) ? 'n/a' : Math.round(Number(v) * 10) / 10);
+  const days = (Array.isArray(st.dayList) ? st.dayList : []).slice(0, 12).map(d => `${String(d.day).slice(0, 10)}: avg ${num(d.avg)} (${num(d.count)} sessions)`).join('; ');
+  const weak = (Array.isArray(st.weakWords) ? st.weakWords : []).slice(0, 10).map(w => `${String(w.word).slice(0, 30)} x${num(w.n)}`).join(', ');
+  const areas = (Array.isArray(st.areas) ? st.areas : []).slice(0, 6).map(a => `${String(a.area).slice(0, 40)} x${num(a.n)}`).join(', ');
+  const prompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, writing a short progress report for an adult learner (often an Indian English speaker).
+Their practice over the last ${num(st.practiceDays)} day(s), ${num(st.sessions)} sessions (${num(st.freeTalks)} free-talk):
+Daily average scores: ${days}
+Average score ${num(st.avgScore)} (first half ${num(st.firstAvg)}, second half ${num(st.lastAvg)}), best ${num(st.best)}.
+Average accuracy ${num(st.accuracy)}, fluency ${num(st.fluency)}. Average pace ${num(st.pace)} words/min (clear British speech is 120-160).
+Average voice range ${num(st.voiceRange)} semitones (below 4 sounds flat, 6+ lively). Statements ending on a falling tone: ${num(st.falls)} of ${num(st.ends)}. Small words wrongly stressed: ${num(st.lightStressed)} times.
+Sound areas with most errors: ${areas || 'none stand out'}.
+Words they keep mispronouncing: ${weak || 'none repeated'}.
+
+Write, in simple encouraging English:
+- headline: one sentence summing up their progress honestly (mention the trend if there is one).
+- strengths: 2-3 specific things going well.
+- focus: 2-3 specific weak areas to work on next, each naming the RP sound and how to fix it.
+- plan: exactly 5 short daily tasks (Day 1 ... Day 5), each doable in 10 minutes in this app (phrase practice, free talk on a topic, drills).
+- drills: 3 short practice lines (3-8 words) targeting their weakest sounds and words; focus names the sound.
+If they have practised on fewer than 5 days, say this is an early report. Reply with JSON only.`;
+  return geminiJson(env, [{ text: prompt }], REPORT_SCHEMA, origin, COACH_MODELS);
+}
+
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request.headers.get('Origin') || '', env);
@@ -274,6 +315,7 @@ export default {
     if (request.method === 'POST' && hasGemini) {
       let input;
       try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
+      if (input && input.kind === 'report') return geminiReport(input, env, origin);
       return input && input.kind === 'coach' ? geminiCoach(input, env, origin) : geminiAssess(input || {}, env, origin);
     }
     return json({ error: 'method not allowed' }, 405, origin);
