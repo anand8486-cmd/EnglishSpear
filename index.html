@@ -659,6 +659,16 @@
   .word-chip.extra { background:var(--cream); color:var(--ink-light); border:1px dashed var(--border); }
   .demo-badge { background:var(--cream); color:var(--ink-light); border:1px solid var(--border); }
   @media (max-width:480px) { .sub-scores { grid-template-columns:1fr; } }
+  .pace-box { background:var(--cream); border-radius:10px; padding:0.9rem 1rem; margin-bottom:1rem; }
+  .pace-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .pace-label { text-transform:none; letter-spacing:0; font-size:14px; }
+  .pace-label.ok { color:#2D6A0F; } .pace-label.meh { color:#8A6010; } .pace-label.slow, .pace-label.fast { color:var(--red-accent); }
+  .pace-scale { position:relative; height:8px; background:var(--border); border-radius:4px; margin:12px 0 4px; }
+  .pace-sweet { position:absolute; left:37.5%; width:25%; top:0; bottom:0; background:#CFE6B8; border-radius:4px; }
+  .pace-dot { position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--gold); border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.25); }
+  .pace-dot.ok { background:#4A7A27; } .pace-dot.slow, .pace-dot.fast { background:var(--red-accent); }
+  .pace-ends { display:flex; justify-content:space-between; font-size:11px; color:var(--ink-light); }
+  .pace-tip { font-size:13px; color:var(--ink); margin-top:8px; line-height:1.5; }
   .mode-switch { display:flex; gap:6px; background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:1rem; }
   .mode-btn { flex:1; border:none; background:none; padding:9px 10px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; color:var(--ink-muted); cursor:pointer; }
   .mode-btn.active { background:var(--warm-white); color:var(--gold); box-shadow:var(--shadow); }
@@ -881,7 +891,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v9</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v10</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1048,7 +1058,8 @@ async function loadCoaching(record) {
         phrase: record.phrase,
         heard: record.heard || '',
         scores: { overall: record.score, ...(record.scores || {}) },
-        words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error }))
+        words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error })),
+        pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null
       })
     });
     if (!res.ok) {
@@ -1506,8 +1517,55 @@ async function assessFreeTalkWithAzure(blob, token, region) {
   });
 }
 
+// ========== PACE CHECK ==========
+// Azure gives each word's start time and length (in 100-nanosecond units).
+// From those we work out words per minute and long pauses.
+// Natural, clear British speech is roughly 120 to 160 words per minute.
+function timedWordsFrom(azureWords) {
+  return (azureWords || [])
+    .filter(w => w && typeof w.Offset === 'number' && w.Duration > 0 &&
+      !(w.PronunciationAssessment && /Omission|Insertion/.test(w.PronunciationAssessment.ErrorType || '')))
+    .map(w => ({ start: w.Offset / 1e7, end: (w.Offset + w.Duration) / 1e7 }));
+}
+
+function measurePace(timed, wordCount, fallbackSeconds) {
+  let wpm = 0, longPauses = 0, span = 0;
+  if (timed && timed.length >= 2) {
+    timed = timed.slice().sort((a, b) => a.start - b.start);
+    span = timed[timed.length - 1].end - timed[0].start;
+    for (let i = 1; i < timed.length; i++) if (timed[i].start - timed[i - 1].end > 1.0) longPauses++;
+    wpm = span > 0 ? Math.round(timed.length / (span / 60)) : 0;
+  } else if (wordCount && fallbackSeconds > 0) {
+    span = fallbackSeconds;
+    wpm = Math.round(wordCount / (fallbackSeconds / 60));
+  }
+  if (!wpm || (wordCount || timed.length) < 4 || span < 1.5) return null;
+  let label, level, tip;
+  if (wpm < 100) { label = 'Too slow'; level = 'slow'; tip = 'You sound a little hesitant. Aim for 120 to 160 words a minute: think of the whole sentence, then say it in one smooth flow.'; }
+  else if (wpm < 120) { label = 'A little slow'; level = 'meh'; tip = 'Nearly there. Link your words together a bit more so the sentence keeps moving.'; }
+  else if (wpm <= 160) { label = 'Good pace'; level = 'ok'; tip = 'Great pace for clear British speech. Keep it steady.'; }
+  else if (wpm <= 180) { label = 'A little fast'; level = 'meh'; tip = 'Slightly rushed. Slow down a touch and let the long vowels (like "ah" and "or") have their full length.'; }
+  else { label = 'Too fast'; level = 'fast'; tip = 'You are rushing, which blurs your sounds. Pause briefly at commas and full stops, and aim for 120 to 160 words a minute.'; }
+  if (longPauses >= 2 && level !== 'slow') tip += ` You also paused for over a second ${longPauses} times; try to keep going between ideas.`;
+  return { wpm, label, level, tip, longPauses };
+}
+
+function paceHtml(pace) {
+  if (!pace) return '';
+  // Position on a 60-220 wpm scale, with the 120-160 sweet spot shaded.
+  const pos = Math.max(0, Math.min(100, (pace.wpm - 60) / 160 * 100));
+  return `
+    <div class="pace-box">
+      <div class="pace-head"><span>⏱ Pace</span><span class="pace-label ${pace.level}">${pace.wpm} words/min · ${escapeHtml(pace.label)}</span></div>
+      <div class="pace-scale"><div class="pace-sweet"></div><div class="pace-dot ${pace.level}" style="left:${pos}%"></div></div>
+      <div class="pace-ends"><span>Slow</span><span>Ideal 120-160</span><span>Fast</span></div>
+      <div class="pace-tip">${escapeHtml(pace.tip)}</div>
+    </div>`;
+}
+
 function buildFreeTalkFeedback(segments) {
   const words = [];
+  const timed = [];
   let heard = [];
   let acc = 0, flu = 0, pron = 0, weight = 0;
   for (const seg of segments) {
@@ -1518,6 +1576,7 @@ function buildFreeTalkFeedback(segments) {
       score: Math.round((w.PronunciationAssessment && w.PronunciationAssessment.AccuracyScore) || 0),
       error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || 'None'
     }));
+    timed.push(...timedWordsFrom(best.Words));
     const n = Math.max(1, segWords.length);
     acc += (pa.AccuracyScore || 0) * n; flu += (pa.FluencyScore || 0) * n; pron += (pa.PronScore || 0) * n; weight += n;
     words.push(...segWords);
@@ -1526,7 +1585,9 @@ function buildFreeTalkFeedback(segments) {
   if (!words.length) throw new Error('no-speech');
   const score = Math.round(pron / weight);
   const scores = { accuracy: Math.round(acc / weight), fluency: Math.round(flu / weight) };
-  return freeTalkResult(score, scores, words, heard.join(' '), 'azure');
+  const fb = freeTalkResult(score, scores, words, heard.join(' '), 'azure');
+  fb.pace = measurePace(timed, words.length, seconds);
+  return fb;
 }
 
 function freeTalkResult(score, scores, words, heard, engine) {
@@ -1551,6 +1612,8 @@ function buildFreeTalkFromGemini(r) {
   if (!words.length) throw new Error('no-speech');
   const fb = freeTalkResult(clamp(r.overall), { accuracy: clamp(r.accuracy), fluency: clamp(r.fluency) }, words, String(r.heard || ''), 'gemini');
   if (r.summary) fb.summary = String(r.summary);
+  const said = String(r.heard || '').split(/\s+/).filter(Boolean).length;
+  fb.pace = measurePace([], said, seconds);
   if (Array.isArray(r.tips) && r.tips.length) fb.tips = r.tips.map(String).slice(0, 4);
   return fb;
 }
@@ -1631,7 +1694,8 @@ function buildFeedback(json, referenceText) {
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
   if (!tips.length) tips.push('Try a harder phrase, or record this one again a little faster while keeping every sound clear.');
 
-  return { score, grade, summary, tips, scores, words, heard: best.Display || '', engine: 'azure', real: true };
+  const pace = measurePace(timedWordsFrom(best.Words), words.filter(w => w.error !== 'Omission').length, seconds);
+  return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, engine: 'azure', real: true };
 }
 
 async function analyzeRecording() {
@@ -1893,6 +1957,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
     engine: feedback.engine,
     mode: feedback.mode || 'phrase',
     wordCount: feedback.wordCount,
+    pace: feedback.pace || null,
     real: true
   };
 
@@ -1930,6 +1995,7 @@ function showFeedbackModal(record) {
     </div>
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
     ${subScoresHtml(record.scores)}
+    ${paceHtml(record.pace)}
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
@@ -1979,6 +2045,7 @@ function renderRecordings() {
           <h4>Feedback</h4>
           ${r.real ? '' : '<div class="feedback-text" style="color:var(--ink-light)">This was an early demo score, not a real measurement.</div>'}
           ${subScoresHtml(r.scores)}
+          ${paceHtml(r.pace)}
           ${wordChipsHtml(r.words)}
           <div class="feedback-text">${escapeHtml(r.summary)}</div>
           <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
