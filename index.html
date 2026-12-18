@@ -848,7 +848,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v4</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v6</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1004,13 +1004,16 @@ function useCustomPhrase() {
 }
 
 // ========== RECORDING ==========
+let micStarting = false;
 async function toggleRecording() {
+  if (micStarting) return;
   if (!isRecording) {
     if (selectedPhrase === null) {
       showToast('Please select a phrase first!');
       return;
     }
-    await startRecording();
+    micStarting = true;
+    try { await startRecording(); } finally { micStarting = false; }
   } else {
     stopRecording();
   }
@@ -1025,8 +1028,24 @@ let captureNode = null;
 let pcmChunks = [];
 let livePeak = 0;
 
+// On Windows, browsers list "Default - X" and "Communications - X" aliases as
+// well as X itself. Some headsets (e.g. Jabra) record silence through the
+// alias, so when no mic has been chosen we pick the real device behind it.
+async function preferredMicId() {
+  const saved = localStorage.getItem('rp_mic');
+  if (saved) return saved;
+  try {
+    const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const def = mics.find(d => d.deviceId === 'default');
+    if (!def || !def.label) return null;
+    const name = def.label.replace(/^Default\s*-\s*/i, '');
+    const real = mics.find(d => d.deviceId !== 'default' && d.deviceId !== 'communications' && d.label === name);
+    return real ? real.deviceId : null;
+  } catch { return null; }
+}
+
 async function openMic() {
-  const micId = localStorage.getItem('rp_mic');
+  const micId = await preferredMicId();
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: micId ? { ...MIC_CONSTRAINTS, deviceId: { exact: micId } } : MIC_CONSTRAINTS });
   } catch (e) {
@@ -1036,9 +1055,31 @@ async function openMic() {
   }
 }
 
+// Keep the microphone open between recordings. Bluetooth headsets (e.g. Jabra)
+// switch into "headset mode" each time the mic opens, and the first seconds
+// can be silent; reusing the open mic avoids that. It is released when you
+// leave the page or switch microphone.
+let micStreamId = null;
+function micIsLive() {
+  return micStream && micStream.getAudioTracks().some(t => t.readyState === 'live' && t.enabled && !t.muted);
+}
+function releaseMic() {
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  micStream = null; micStreamId = null;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && !isRecording) releaseMic(); });
+
 async function startRecording() {
   try {
-    micStream = await openMic();
+    const wanted = localStorage.getItem('rp_mic') || '';
+    if (!micIsLive() || micStreamId !== wanted) {
+      releaseMic();
+      micStream = await openMic();
+      micStreamId = wanted;
+      // Give a Bluetooth headset a moment to switch on its microphone.
+      document.getElementById('recLabel').textContent = 'Starting mic...';
+      await new Promise(r => setTimeout(r, 1200));
+    }
   } catch (err) {
     showToast('Microphone access denied. Please allow the microphone for this site in your browser.');
     return;
@@ -1105,9 +1146,8 @@ function stopRecording() {
   stopWaveformAnimation();
   const rate = audioContext ? audioContext.sampleRate : 48000;
   try { captureNode && captureNode.disconnect(); } catch {}
-  if (micStream) micStream.getTracks().forEach(t => t.stop());
   if (audioContext) audioContext.close().catch(() => {});
-  captureNode = null; micStream = null; analyser = null;
+  captureNode = null; analyser = null;
 
   currentAudioBlob = floatChunksToWavBlob(pcmChunks, rate);
   currentAudioBlob.livePeak = livePeak;
@@ -1307,9 +1347,9 @@ async function assessWithAzure(blob, referenceText, token, region) {
 
 // RP coaching hints, chosen from how a weak word is spelt.
 const RP_WORD_HINTS = [
-  { test: w => /th/.test(w), tip: w => `"${w}": make the TH with your tongue tip lightly between your teeth, not an "f", "d" or "t".` },
-  { test: w => /(er|or|ar|our|ure|ere|ear|ir|ur)s?$/.test(w), tip: w => `"${w}": RP is non-rhotic, so don't sound the R at the end. Finish on a soft "uh" (schwa) or a long vowel.` },
   { test: w => /^(bath|path|pass|grass|ask|dance|chance|rather|father|can't|after|last|class|glass|half|laugh|plant|answer)/.test(w), tip: w => `"${w}": use the long RP "ah" /ɑː/ (as in "father"), not the short "a" of "cat".` },
+  { test: w => /(er|or|ar|our|ure|ere|ear|ir|ur)s?$/.test(w), tip: w => `"${w}": RP is non-rhotic, so don't sound the R at the end. Finish on a soft "uh" (schwa) or a long vowel.` },
+  { test: w => /th/.test(w), tip: w => `"${w}": make the TH with your tongue tip lightly between your teeth, not an "f", "d" or "t".` },
   { test: w => /[^aeiou]tt?(er|le|y)?$|tt/.test(w) && /t/.test(w), tip: w => `"${w}": keep the T crisp and clear. Avoid a soft "d" sound or swallowing it.` },
   { test: w => /^h/.test(w), tip: w => `"${w}": sound the H at the start clearly.` },
   { test: w => /(o|oa|ow|oe)/.test(w), tip: w => `"${w}": check the O vowel. RP "go" glides from "uh" to "oo" /əʊ/; RP "not" is short and rounded /ɒ/.` },
@@ -1468,20 +1508,34 @@ function showMicHelp(heardSomething, level) {
 }
 
 // Microphone picker: shown when the device has more than one microphone.
+// Only real microphones are listed: Windows' "Default - X" / "Communications - X"
+// duplicates and "Stereo Mix"-style inputs (which record the computer's own
+// sound, not your voice) are hidden, and USB codes are trimmed from names.
+const LOOPBACK_INPUT = /stereo mix|what u hear|wave out|loopback|what you hear/i;
+function realMics(devices) {
+  return devices.filter(d => d.kind === 'audioinput' && d.deviceId &&
+    d.deviceId !== 'default' && d.deviceId !== 'communications' && !LOOPBACK_INPUT.test(d.label || ''));
+}
+function micName(label, i) {
+  return (label || 'Microphone ' + (i + 1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
+}
+
 async function refreshMicList() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-  const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId);
+  const mics = realMics(await navigator.mediaDevices.enumerateDevices());
   const picker = document.getElementById('micPicker');
   if (mics.length < 2 || !mics.some(m => m.label)) { picker.style.display = 'none'; return; }
-  const saved = localStorage.getItem('rp_mic') || 'default';
+  const live = micStream && micStream.getAudioTracks()[0];
+  const inUse = localStorage.getItem('rp_mic') || (live && live.getSettings && live.getSettings().deviceId) || '';
   document.getElementById('micSelect').innerHTML = mics.map((m, i) =>
-    `<option value="${escapeHtml(m.deviceId)}" ${m.deviceId === saved ? 'selected' : ''}>${escapeHtml(m.label || 'Microphone ' + (i + 1))}</option>`).join('');
+    `<option value="${escapeHtml(m.deviceId)}" ${m.deviceId === inUse ? 'selected' : ''}>${escapeHtml(micName(m.label, i))}</option>`).join('');
   picker.style.display = 'block';
 }
 
 function chooseMic(id) {
   if (id && id !== 'default') localStorage.setItem('rp_mic', id);
   else localStorage.removeItem('rp_mic');
+  if (!isRecording) releaseMic();
   showToast('Microphone changed. Record again to try it.');
 }
 
@@ -1565,7 +1619,7 @@ function showFeedbackModal(record) {
     </div>
     <div style="display:flex;align-items:center;gap:1.5rem;background:var(--cream);border-radius:10px;padding:1.25rem;margin-bottom:1rem">
       <div style="text-align:center;flex-shrink:0">
-        <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:var(--gold);line-height:1">${record.score}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px">${record.score}</div>
         <div style="font-size:12px;color:var(--ink-muted)">/100</div>
       </div>
       <div>
