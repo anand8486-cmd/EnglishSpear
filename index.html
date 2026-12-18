@@ -848,6 +848,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v3</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1726,7 +1727,7 @@ refreshMicList().catch(() => {});
 
 // Make SpeakUp installable and quick to open (Progressive Web App).
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {}));
 }
 </script>
 </body>
