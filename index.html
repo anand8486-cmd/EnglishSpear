@@ -848,7 +848,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v4</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v5</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1004,13 +1004,16 @@ function useCustomPhrase() {
 }
 
 // ========== RECORDING ==========
+let micStarting = false;
 async function toggleRecording() {
+  if (micStarting) return;
   if (!isRecording) {
     if (selectedPhrase === null) {
       showToast('Please select a phrase first!');
       return;
     }
-    await startRecording();
+    micStarting = true;
+    try { await startRecording(); } finally { micStarting = false; }
   } else {
     stopRecording();
   }
@@ -1036,9 +1039,31 @@ async function openMic() {
   }
 }
 
+// Keep the microphone open between recordings. Bluetooth headsets (e.g. Jabra)
+// switch into "headset mode" each time the mic opens, and the first seconds
+// can be silent; reusing the open mic avoids that. It is released when you
+// leave the page or switch microphone.
+let micStreamId = null;
+function micIsLive() {
+  return micStream && micStream.getAudioTracks().some(t => t.readyState === 'live' && t.enabled && !t.muted);
+}
+function releaseMic() {
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  micStream = null; micStreamId = null;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && !isRecording) releaseMic(); });
+
 async function startRecording() {
   try {
-    micStream = await openMic();
+    const wanted = localStorage.getItem('rp_mic') || '';
+    if (!micIsLive() || micStreamId !== wanted) {
+      releaseMic();
+      micStream = await openMic();
+      micStreamId = wanted;
+      // Give a Bluetooth headset a moment to switch on its microphone.
+      document.getElementById('recLabel').textContent = 'Starting mic...';
+      await new Promise(r => setTimeout(r, 1200));
+    }
   } catch (err) {
     showToast('Microphone access denied. Please allow the microphone for this site in your browser.');
     return;
@@ -1105,9 +1130,8 @@ function stopRecording() {
   stopWaveformAnimation();
   const rate = audioContext ? audioContext.sampleRate : 48000;
   try { captureNode && captureNode.disconnect(); } catch {}
-  if (micStream) micStream.getTracks().forEach(t => t.stop());
   if (audioContext) audioContext.close().catch(() => {});
-  captureNode = null; micStream = null; analyser = null;
+  captureNode = null; analyser = null;
 
   currentAudioBlob = floatChunksToWavBlob(pcmChunks, rate);
   currentAudioBlob.livePeak = livePeak;
@@ -1482,6 +1506,7 @@ async function refreshMicList() {
 function chooseMic(id) {
   if (id && id !== 'default') localStorage.setItem('rp_mic', id);
   else localStorage.removeItem('rp_mic');
+  if (!isRecording) releaseMic();
   showToast('Microphone changed. Record again to try it.');
 }
 
