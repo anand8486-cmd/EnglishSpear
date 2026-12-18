@@ -913,7 +913,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v12</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v13</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1084,6 +1084,7 @@ async function loadCoaching(record, attempt = 1) {
         scores: { overall: record.score, ...(record.scores || {}) },
         words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error })),
         pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null,
+        fillers: record.fillers ? { total: record.fillers.total, perMin: record.fillers.perMin, list: (record.fillers.list || []).slice(0, 6) } : null,
         prosody: record.prosody ? { range: record.prosody.range, variety: record.prosody.variety, stressed: record.prosody.stressed, lightStressed: record.prosody.lightMissed, falls: record.prosody.falls, sentences: record.prosody.ends } : null
       })
     });
@@ -1618,7 +1619,98 @@ const FUNCTION_WORDS = new Set(('a an the of to in on at for from by with and or
   'have has had can could will would shall should may might must not no so than then there here if into ' +
   'about up out over just very').split(' '));
 
+// ========== AH-COUNTER (filler words) ==========
+// Like a Toastmasters "Ah-Counter": counts hesitation sounds (um, ah, er)
+// and crutch words (like, basically, actually, you know...).
+// Hesitation sounds are found two ways: in the transcript, and as steady
+// voiced sounds in the gaps between recognised words (speech recognition
+// usually leaves "um" and "ah" out of the text).
+const HESITATIONS = /^(um+|umm+|uh+|uhm+|er+|erm+|ah+|aah+|eh+|hmm+|mm+)$/i;
+const CRUTCH_PHRASES = ['you know', 'i mean', 'kind of', 'sort of', 'you see'];
+const CRUTCH_WORDS = ['like', 'basically', 'actually', 'literally', 'obviously', 'honestly', 'okay', 'right', 'so'];
+
+function analyzeFillers(pcm16k, timed, heardText, totalSeconds, scripted) {
+  const text = String(heardText || '').toLowerCase();
+  const tokens = text.replace(/[^a-z'\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const found = {};
+  const add = (k, n = 1) => { found[k] = (found[k] || 0) + n; };
+
+  // 1. Hesitations written in the transcript.
+  tokens.forEach(t => { if (HESITATIONS.test(t)) add('um / ah'); });
+
+  // 2. Crutch phrases and words. "like" only when it is used as a filler
+  // (followed by a comma or another filler), "so" and "right"/"okay" only at
+  // the start of a sentence or before a comma.
+  const sentences = String(heardText || '').toLowerCase().split(/(?<=[.!?])\s+/);
+  // With a script (phrase practice) the words are given, so only hesitations count.
+  if (!scripted) for (const p of CRUTCH_PHRASES) {
+    const n = (text.match(new RegExp('\\b' + p.replace(' ', '\\s+') + '\\b', 'g')) || []).length;
+    if (n) add(p, n);
+  }
+  if (!scripted) for (const w of CRUTCH_WORDS) {
+    let n = 0;
+    if (w === 'like') n = (text.match(/\blike,/g) || []).length;
+    else if (w === 'so' || w === 'right' || w === 'okay') n = sentences.filter(s => new RegExp('^' + w + '\\b').test(s.trim())).length + (text.match(new RegExp(',\\s*' + w + ',', 'g')) || []).length;
+    else n = (text.match(new RegExp('\\b' + w + '\\b', 'g')) || []).length;
+    if (n) add(w, n);
+  }
+
+  // 3. Hesitation sounds in the gaps between words: at least 0.25 s of
+  // steady voiced sound (little pitch movement) where no word was recognised.
+  let gapSounds = 0;
+  const words = (timed || []).slice().sort((a, b) => a.start - b.start);
+  if (pcm16k && words.length >= 2) {
+    const frames = pitchTrack(pcm16k);
+    for (let i = 1; i < words.length; i++) {
+      const g0 = words[i - 1].end + 0.08, g1 = words[i].start - 0.08;
+      if (g1 - g0 < 0.3) continue;
+      const v = frames.filter(f => f.t >= g0 && f.t <= g1 && f.f0);
+      let run = [], best = [];
+      for (let k = 0; k < v.length; k++) {
+        if (k && v[k].t - v[k - 1].t > 0.05) run = [];
+        run.push(v[k]);
+        if (run.length > best.length) best = run.slice();
+      }
+      const dur = best.length ? best[best.length - 1].t - best[0].t : 0;
+      if (dur >= 0.25) {
+        const st = best.map(f => 12 * Math.log2(f.f0)).sort((a, b) => a - b);
+        if (st[st.length - 1] - st[0] < 3) gapSounds++; // steady "uhhh" rather than a word
+      }
+    }
+  }
+  if (gapSounds) add('um / ah', gapSounds);
+
+  const total = Object.values(found).reduce((s, n) => s + n, 0);
+  const minutes = Math.max(totalSeconds || 0, 10) / 60;
+  const perMin = Math.round(total / minutes * 10) / 10;
+  let label, level, tip;
+  if (total === 0) { label = 'No fillers heard'; level = 'ok'; tip = 'Clean, confident speech. Well done.'; }
+  else if (perMin <= 2) { label = 'Very few fillers'; level = 'ok'; tip = 'Only a few fillers. A short silent pause sounds more confident than "um", so keep replacing them with pauses.'; }
+  else if (perMin <= 5) { label = 'Some fillers'; level = 'meh'; tip = 'When you need a moment to think, close your mouth and pause silently instead of saying "um" or "like". Pauses sound thoughtful.'; }
+  else { label = 'Lots of fillers'; level = 'slow'; tip = 'Fillers are breaking your flow. Slow down a little, plan the next idea before you speak, and let a silent pause do the work.'; }
+  const list = Object.entries(found).sort((a, b) => b[1] - a[1]).map(([word, n]) => ({ word, n }));
+  return { total, perMin, label, level, tip, list };
+}
+
+function fillersHtml(f) {
+  if (!f) return '';
+  return `
+    <div class="pace-box">
+      <div class="pace-head"><span>🔔 Ah-counter</span><span class="pace-label ${f.level}">${f.total} filler${f.total === 1 ? '' : 's'}${f.total ? ' · ' + f.perMin + '/min' : ''} · ${escapeHtml(f.label)}</span></div>
+      ${(f.list || []).length ? `<div class="pace-tip">${f.list.map(x => `<span class="stress-word ${f.level === 'ok' ? '' : 'bad'}">${escapeHtml(x.word)} ×${x.n}</span>`).join(' ')}</div>` : ''}
+      <div class="pace-tip">${escapeHtml(f.tip)}</div>
+    </div>`;
+}
+
+let pitchCache = { buf: null, frames: null };
 function pitchTrack(pcm16k) {
+  if (pitchCache.buf === pcm16k) return pitchCache.frames;
+  const frames = pitchTrackUncached(pcm16k);
+  pitchCache = { buf: pcm16k, frames };
+  return frames;
+}
+
+function pitchTrackUncached(pcm16k) {
   // Downsample to 8 kHz for speed, then autocorrelation pitch per frame.
   const src = new Int16Array(pcm16k);
   const n = Math.floor(src.length / 2);
@@ -1920,6 +2012,7 @@ async function analyzeRecording() {
       if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
     }
     try { feedback.prosody = analyzeProsody(pcm16k, feedback.timed || []); } catch (e) { console.warn('Intonation check failed', e); }
+    try { feedback.fillers = analyzeFillers(pcm16k, feedback.timed || [], feedback.heard, seconds, practiceMode !== 'free'); } catch (e) { console.warn('Ah-counter failed', e); }
     delete feedback.timed;
     const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
     if (eng.coach) loadCoaching(record);
@@ -2143,6 +2236,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
     wordCount: feedback.wordCount,
     pace: feedback.pace || null,
     prosody: feedback.prosody || null,
+    fillers: feedback.fillers || null,
     real: true
   };
 
@@ -2183,6 +2277,7 @@ function showFeedbackModal(record) {
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
+    ${fillersHtml(record.fillers)}
     <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment (British English)'}</div>
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
@@ -2235,6 +2330,7 @@ function renderRecordings() {
           ${subScoresHtml(r.scores)}
           ${paceHtml(r.pace)}
           ${prosodyHtml(r.prosody)}
+          ${fillersHtml(r.fillers)}
           ${wordChipsHtml(r.words)}
           <div class="feedback-text">${escapeHtml(r.summary)}</div>
           <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
@@ -2332,6 +2428,7 @@ function buildReportStats() {
     pace: avg(paces),
     voiceRange: pros.length ? Math.round(pros.reduce((s, r) => s + (r.prosody.range || 0), 0) / pros.length * 10) / 10 : null,
     lightStressed: pros.reduce((s, r) => s + ((r.prosody.lightMissed || []).length), 0),
+    fillersPerMin: (() => { const f = recs.filter(r => r.fillers && r.mode === 'free'); return f.length ? Math.round(f.reduce((s, r) => s + r.fillers.perMin, 0) / f.length * 10) / 10 : null; })(),
     falls, ends,
     weakWords, areas
   };
@@ -2356,6 +2453,7 @@ function reportStatsHtml(st) {
       ${line('Average pace', st.pace ? st.pace + ' words/min' : null)}
       ${line('Voice range', st.voiceRange != null ? st.voiceRange + ' semitones' : null)}
       ${line('Statements ending on a fall', st.ends ? `${st.falls} of ${st.ends}` : null)}
+      ${line('Fillers in free talk', st.fillersPerMin != null ? st.fillersPerMin + ' per minute' : null)}
     </div>
     ${st.areas.length ? `<div class="rep-sub">Sounds to work on</div><div>${st.areas.map(a => `<span class="stress-word bad">${escapeHtml(a.area)} ×${a.n}</span>`).join(' ')}</div>` : ''}
     ${st.weakWords.length ? `<div class="rep-sub">Words that keep tripping you up</div><div>${st.weakWords.map(w => `<span class="stress-word" style="background:var(--gold-pale);color:#8A6010">${escapeHtml(w.word)}${w.n > 1 ? ' ×' + w.n : ''}</span>`).join(' ')}</div>` : ''}`;

@@ -223,6 +223,10 @@ function geminiCoach(input, env, origin) {
   const prosody = pr
     ? `Intonation: voice range ${Number(pr.range) || 0} semitones (${String(pr.variety || '').slice(0, 30)}); stressed words: ${(Array.isArray(pr.stressed) ? pr.stressed : []).slice(0, 8).map(w => String(w).slice(0, 30)).join(', ') || 'none clear'}${Array.isArray(pr.lightStressed) && pr.lightStressed.length ? ' (small words wrongly stressed: ' + pr.lightStressed.slice(0, 5).map(w => String(w).slice(0, 30)).join(', ') + ')' : ''}; sentences ending on a fall: ${Number(pr.falls) || 0} of ${Number(pr.sentences) || 0}.`
     : '';
+  const fl = input.fillers && typeof input.fillers === 'object' ? input.fillers : null;
+  const fillers = fl && Number(fl.total)
+    ? `Filler words: ${Number(fl.total)} (${Number(fl.perMin) || 0} per minute): ${(Array.isArray(fl.list) ? fl.list : []).slice(0, 6).map(x => String(x.word).slice(0, 20) + ' x' + (Number(x.n) || 0)).join(', ')}.`
+    : '';
   if (input.mode === 'free') {
     const topic = phrase.replace(/^Free talk:\s*/i, '');
     const freePrompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
@@ -232,6 +236,7 @@ Scores out of 100: overall ${Number(scores.overall) || 0}, accuracy ${Number(sco
 Weakest words (accuracy): ${words || 'none below 75'}
 ${pace}
 ${prosody}
+${fillers}
 
 Write:
 - notes: 3 short coaching notes in simple English. Two on pronunciation: name a weak word and explain exactly how to fix the RP sound with the mouth, lips or tongue. One on how they spoke: clarity, linking, or a more natural British way to phrase one thing they said (quote it).
@@ -246,9 +251,10 @@ Scores out of 100 from a pronunciation checker: overall ${Number(scores.overall)
 Per-word accuracy: ${words}
 ${pace}
 ${prosody}
+${fillers}
 
 Write:
-- notes: 2 to 3 short coaching notes in simple English. Each names a specific word from the phrase that scored low (below 80), says which RP sound is likely off and exactly how to fix it with the mouth, lips or tongue (e.g. non-rhotic R, long BATH /ɑː/, crisp T, TH, GOAT /əʊ/, LOT /ɒ/, schwa). If all words are 80 or more, praise briefly and give one refinement. If fluency is below 70 or the pace is outside 120-160 words per minute, include one note on pace and smooth linking. If intonation is flat or small words were stressed, you may use one note on British stress and melody instead of a third pronunciation note. If words were added or skipped, mention it once.
+- notes: 2 to 3 short coaching notes in simple English. Each names a specific word from the phrase that scored low (below 80), says which RP sound is likely off and exactly how to fix it with the mouth, lips or tongue (e.g. non-rhotic R, long BATH /ɑː/, crisp T, TH, GOAT /əʊ/, LOT /ɒ/, schwa). If all words are 80 or more, praise briefly and give one refinement. If fluency is below 70 or the pace is outside 120-160 words per minute, include one note on pace and smooth linking. If intonation is flat or small words were stressed, you may use one note on British stress and melody instead of a third pronunciation note. If there were more than 3 filler words per minute, one note may be on replacing fillers with short silent pauses. If words were added or skipped, mention it once.
 - drills: exactly 3 short practice lines (3 to 8 words each) that repeat the weak sounds, like tongue-twister drills. focus: 2 to 4 words naming the sound practised (e.g. "Non-rhotic R", "Long ah /ɑː/").
 Keep each note under 30 words. Do not repeat the scores back. Reply with JSON only.`;
   return geminiJson(env, [{ text: prompt }], COACH_SCHEMA, origin, COACH_MODELS);
@@ -280,7 +286,7 @@ Their practice over the last ${num(st.practiceDays)} day(s), ${num(st.sessions)}
 Daily average scores: ${days}
 Average score ${num(st.avgScore)} (first half ${num(st.firstAvg)}, second half ${num(st.lastAvg)}), best ${num(st.best)}.
 Average accuracy ${num(st.accuracy)}, fluency ${num(st.fluency)}. Average pace ${num(st.pace)} words/min (clear British speech is 120-160).
-Average voice range ${num(st.voiceRange)} semitones (below 4 sounds flat, 6+ lively). Statements ending on a falling tone: ${num(st.falls)} of ${num(st.ends)}. Small words wrongly stressed: ${num(st.lightStressed)} times.
+Average voice range ${num(st.voiceRange)} semitones (below 4 sounds flat, 6+ lively). Statements ending on a falling tone: ${num(st.falls)} of ${num(st.ends)}. Small words wrongly stressed: ${num(st.lightStressed)} times. Filler words in free talk: ${num(st.fillersPerMin)} per minute (2 or fewer is good).
 Sound areas with most errors: ${areas || 'none stand out'}.
 Words they keep mispronouncing: ${weak || 'none repeated'}.
 
