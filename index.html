@@ -659,6 +659,13 @@
   .word-chip.extra { background:var(--cream); color:var(--ink-light); border:1px dashed var(--border); }
   .demo-badge { background:var(--cream); color:var(--ink-light); border:1px solid var(--border); }
   @media (max-width:480px) { .sub-scores { grid-template-columns:1fr; } }
+  .mode-switch { display:flex; gap:6px; background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:1rem; }
+  .mode-btn { flex:1; border:none; background:none; padding:9px 10px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; color:var(--ink-muted); cursor:pointer; }
+  .mode-btn.active { background:var(--warm-white); color:var(--gold); box-shadow:var(--shadow); }
+  .topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin-bottom:1rem; }
+  .topic-btn { text-align:left; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; background:var(--cream); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); cursor:pointer; }
+  .topic-btn:hover, .topic-btn.selected { border-color:var(--gold); background:var(--gold-pale); }
+  .topic-btn small { display:block; color:var(--ink-light); font-size:12px; margin-top:3px; }
   .coach-box { background:var(--gold-pale); border:1px solid var(--gold-light); border-radius:10px; padding:1rem 1.1rem; margin-top:1rem; }
   .coach-loading { color:var(--ink-muted); font-size:14px; animation:coachPulse 1.4s ease-in-out infinite; }
   @keyframes coachPulse { 50% { opacity:0.5; } }
@@ -728,10 +735,27 @@
           </svg>
         </div>
         <div>
-          <div class="card-title">Choose a Practice Phrase</div>
-          <div class="card-desc">Select a phrase to practise. Each targets key RP sounds.</div>
+          <div class="card-title" id="pickerTitle">Choose a Practice Phrase</div>
+          <div class="card-desc" id="pickerDesc">Select a phrase to practise. Each targets key RP sounds.</div>
         </div>
       </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modePhrase" onclick="setPracticeMode('phrase')">Practise a phrase</button>
+        <button class="mode-btn" id="modeFree" onclick="setPracticeMode('free')">🗣 Free talk</button>
+      </div>
+      <div id="freeTalkPanel" style="display:none">
+        <div class="topic-grid" id="topicGrid"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="action-btn" onclick="pickRandomTopic()">Random Topic</button>
+          <button class="action-btn" onclick="document.getElementById('customTopicArea').style.display='block'">My Own Topic</button>
+        </div>
+        <div id="customTopicArea" style="display:none;margin-top:12px;">
+          <input type="text" id="customTopicInput" maxlength="120" placeholder="What would you like to talk about?"
+            style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
+          <button class="action-btn primary" style="margin-top:8px" onclick="useCustomTopic()">Use This Topic</button>
+        </div>
+      </div>
+      <div id="phrasePanel">
       <div class="phrase-grid" id="phraseGrid"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="action-btn" onclick="pickRandomPhrase()">
@@ -747,6 +771,7 @@
         <input type="text" id="customPhraseInput" placeholder="Type any sentence to practise..." 
           style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
         <button class="action-btn primary" style="margin-top:8px" onclick="useCustomPhrase()">Use This Phrase</button>
+      </div>
       </div>
     </div>
 
@@ -856,7 +881,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v8</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v9</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1019,6 +1044,7 @@ async function loadCoaching(record) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         kind: 'coach',
+        mode: record.mode || 'phrase',
         phrase: record.phrase,
         heard: record.heard || '',
         scores: { overall: record.score, ...(record.scores || {}) },
@@ -1052,6 +1078,7 @@ async function loadCoaching(record) {
 }
 
 function practiseDrill(text) {
+  if (practiceMode !== 'phrase') setPracticeMode('phrase');
   selectedPhrase = 'custom';
   customPhraseText = text;
   renderPhrases();
@@ -1069,6 +1096,13 @@ function practiseDrill(text) {
 function showCustomInput() {
   const area = document.getElementById('customInputArea');
   area.style.display = area.style.display === 'none' ? 'block' : 'none';
+}
+
+function useCustomPhraseText(val) {
+  document.getElementById('currentPhraseDisplay').innerHTML = `
+    <div class="phrase-main">"${escapeHtml(val)}"</div>
+    <div class="phrase-ipa">Custom phrase</div>
+    <div class="phrase-tip">Focus on crisp consonants, correct vowels, and non-rhotic quality.</div>`;
 }
 
 function useCustomPhrase() {
@@ -1090,7 +1124,11 @@ let micStarting = false;
 async function toggleRecording() {
   if (micStarting) return;
   if (!isRecording) {
-    if (selectedPhrase === null) {
+    if (practiceMode === 'free' && !freeTalkTopic) {
+      showToast('Please pick a topic first!');
+      return;
+    }
+    if (practiceMode !== 'free' && selectedPhrase === null) {
       showToast('Please select a phrase first!');
       return;
     }
@@ -1285,7 +1323,9 @@ function playRecording() {
 // Which one is used is decided by the app's small private server
 // (server/token-worker.js), which also keeps the secret keys out of this page.
 
-const MAX_RECORD_SECONDS = 25; // keep recordings short enough to score in one go
+const PHRASE_MAX_SECONDS = 25;   // a phrase is scored in one go (Azure limit is about 30 s)
+const FREE_TALK_MAX_SECONDS = 60; // free talk is scored in sections
+let MAX_RECORD_SECONDS = PHRASE_MAX_SECONDS;
 const AZURE_SDK_URL = 'https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 
 function scoringServerUrl() {
@@ -1377,12 +1417,12 @@ function arrayBufferToBase64(buf) {
   return btoa(bin);
 }
 
-async function assessWithGemini(blob, phrase) {
+async function assessWithGemini(blob, phrase, mode) {
   const wav = pcmToWav(await blobToPcm16k(blob));
   const res = await fetch(scoringServerUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase })
+    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase, mode: mode || 'phrase' })
   });
   if (!res.ok) throw await serverError(res);
   const data = await res.json();
@@ -1425,6 +1465,94 @@ async function assessWithAzure(blob, referenceText, token, region) {
       }
     }, err => { recognizer.close(); reject(new Error('azure-' + err)); });
   });
+}
+
+// Free talk: no script, so Azure scores what you actually said, section by
+// section (it splits speech at pauses), and we combine the sections.
+async function assessFreeTalkWithAzure(blob, token, region) {
+  const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
+  const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
+  speechConfig.speechRecognitionLanguage = 'en-GB';
+  const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
+  const pushStream = sdk.AudioInputStream.createPushStream(format);
+  pushStream.write(pcm);
+  pushStream.close();
+  const recognizer = new sdk.SpeechRecognizer(speechConfig, sdk.AudioConfig.fromStreamInput(pushStream));
+  const paConfig = new sdk.PronunciationAssessmentConfig('',
+    sdk.PronunciationAssessmentGradingSystem.HundredMark,
+    sdk.PronunciationAssessmentGranularity.Phoneme, false);
+  paConfig.applyTo(recognizer);
+
+  const segments = [];
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = err => {
+      if (done) return; done = true;
+      recognizer.stopContinuousRecognitionAsync(() => recognizer.close(), () => recognizer.close());
+      if (err && !segments.length) reject(err); else resolve(segments);
+    };
+    recognizer.recognized = (_, e) => {
+      if (e.result.reason === sdk.ResultReason.RecognizedSpeech) {
+        try { segments.push(JSON.parse(e.result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult))); } catch {}
+      }
+    };
+    recognizer.canceled = (_, e) => {
+      if (e.reason === sdk.CancellationReason.Error) finish(new Error('azure-' + (e.errorDetails || 'cancelled')));
+      else finish(); // end of the recording
+    };
+    recognizer.sessionStopped = () => finish();
+    recognizer.startContinuousRecognitionAsync(() => {}, err => finish(new Error('azure-' + err)));
+    setTimeout(() => finish(new Error('azure-timeout')), 90000);
+  });
+}
+
+function buildFreeTalkFeedback(segments) {
+  const words = [];
+  let heard = [];
+  let acc = 0, flu = 0, pron = 0, weight = 0;
+  for (const seg of segments) {
+    const best = (seg.NBest && seg.NBest[0]) || {};
+    const pa = best.PronunciationAssessment || {};
+    const segWords = (best.Words || []).map(w => ({
+      word: w.Word,
+      score: Math.round((w.PronunciationAssessment && w.PronunciationAssessment.AccuracyScore) || 0),
+      error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || 'None'
+    }));
+    const n = Math.max(1, segWords.length);
+    acc += (pa.AccuracyScore || 0) * n; flu += (pa.FluencyScore || 0) * n; pron += (pa.PronScore || 0) * n; weight += n;
+    words.push(...segWords);
+    if (best.Display || seg.DisplayText) heard.push(best.Display || seg.DisplayText);
+  }
+  if (!words.length) throw new Error('no-speech');
+  const score = Math.round(pron / weight);
+  const scores = { accuracy: Math.round(acc / weight), fluency: Math.round(flu / weight) };
+  return freeTalkResult(score, scores, words, heard.join(' '), 'azure');
+}
+
+function freeTalkResult(score, scores, words, heard, engine) {
+  const grade = score >= 85 ? 'excellent' : score >= 70 ? 'good' : 'needs-work';
+  // Collect each weak word once, weakest first.
+  const seen = new Set();
+  const weak = words.filter(w => w.score < 75).sort((a, b) => a.score - b.score)
+    .filter(w => { const k = w.word.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  let summary = grade === 'excellent' ? 'Excellent. You spoke clearly and very close to standard British pronunciation.'
+    : grade === 'good' ? 'Good work. You were easy to understand; a few words need polishing.'
+    : 'A good start. Several words weren\'t clear yet; the ones below are worth practising.';
+  summary += ` You said ${words.length} word${words.length === 1 ? '' : 's'}.`;
+  const tips = weak.slice(0, 3).map(w => hintForWord(w.word));
+  if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Think of your next idea before you start the sentence, and link your words smoothly.');
+  if (!tips.length) tips.push('Very clear speech. Try a harder topic, or speak a little faster while keeping every sound crisp.');
+  return { score, grade, summary, tips, scores, words: weak.slice(0, 15), wordCount: words.length, heard, engine, mode: 'free', real: true };
+}
+
+function buildFreeTalkFromGemini(r) {
+  const clamp = n => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+  const words = (Array.isArray(r.words) ? r.words : []).map(w => ({ word: String(w.word || ''), score: clamp(w.score), error: 'None', note: w.note ? String(w.note) : '' })).filter(w => w.word);
+  if (!words.length) throw new Error('no-speech');
+  const fb = freeTalkResult(clamp(r.overall), { accuracy: clamp(r.accuracy), fluency: clamp(r.fluency) }, words, String(r.heard || ''), 'gemini');
+  if (r.summary) fb.summary = String(r.summary);
+  if (Array.isArray(r.tips) && r.tips.length) fb.tips = r.tips.map(String).slice(0, 4);
+  return fb;
 }
 
 // RP coaching hints, chosen from how a weak word is spelt.
@@ -1534,11 +1662,18 @@ async function analyzeRecording() {
       return;
     }
     const eng = await getEngine();
-    const feedback = eng.engine === 'azure'
-      ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
-      : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
-    if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
-    const record = saveFeedbackAndShow(phraseText, feedback);
+    let feedback;
+    if (practiceMode === 'free') {
+      feedback = eng.engine === 'azure'
+        ? buildFreeTalkFeedback(await assessFreeTalkWithAzure(currentAudioBlob, eng.token, eng.region))
+        : buildFreeTalkFromGemini(await assessWithGemini(currentAudioBlob, freeTalkTopic, 'free'));
+    } else {
+      feedback = eng.engine === 'azure'
+        ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
+        : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
+      if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
+    }
+    const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
     if (eng.coach) loadCoaching(record);
   } catch (err) {
     console.error(err);
@@ -1652,12 +1787,93 @@ function wordChipsHtml(words) {
 function subScoresHtml(scores) {
   if (!scores) return '';
   const item = (name, v) => `<div class="sub-score"><div class="sub-score-bar"><span style="width:${v}%"></span></div><div class="sub-score-label">${name} <b>${v}</b></div></div>`;
-  return `<div class="sub-scores">${item('Accuracy', scores.accuracy)}${item('Fluency', scores.fluency)}${item('Completeness', scores.completeness)}</div>`;
+  const items = [['Accuracy', scores.accuracy], ['Fluency', scores.fluency], ['Completeness', scores.completeness]].filter(([, v]) => v !== undefined);
+  return `<div class="sub-scores" style="grid-template-columns:repeat(${items.length},1fr)">${items.map(([n, v]) => item(n, v)).join('')}</div>`;
 }
 
 
 function currentPhraseText() {
+  if (practiceMode === 'free') return freeTalkTopic;
   return selectedPhrase === 'custom' ? customPhraseText : PHRASES[selectedPhrase].text;
+}
+
+// ========== FREE TALK ==========
+const TOPICS = [
+  { t: 'Introduce yourself', hint: 'Your name, work, and what you enjoy' },
+  { t: 'Describe your hometown', hint: 'What it looks like and why people visit' },
+  { t: 'Your favourite film or book', hint: 'What happens and why you like it' },
+  { t: 'A memorable journey', hint: 'Where you went and what happened' },
+  { t: 'Your daily routine', hint: 'From morning to night' },
+  { t: 'A person who inspires you', hint: 'Who they are and why' },
+  { t: 'Your perfect weekend', hint: 'How you would spend it' },
+  { t: 'A skill you want to learn', hint: 'Why, and how you will learn it' },
+  { t: 'Explain your job to a child', hint: 'Keep it simple and clear' },
+  { t: 'The best meal you have had', hint: 'Where, when, and what made it special' },
+];
+let practiceMode = 'phrase';
+let freeTalkTopic = '';
+
+function setPracticeMode(mode) {
+  practiceMode = mode;
+  MAX_RECORD_SECONDS = mode === 'free' ? FREE_TALK_MAX_SECONDS : PHRASE_MAX_SECONDS;
+  document.getElementById('modePhrase').classList.toggle('active', mode === 'phrase');
+  document.getElementById('modeFree').classList.toggle('active', mode === 'free');
+  document.getElementById('phrasePanel').style.display = mode === 'phrase' ? '' : 'none';
+  document.getElementById('freeTalkPanel').style.display = mode === 'free' ? '' : 'none';
+  document.getElementById('pickerTitle').textContent = mode === 'free' ? 'Free Talk' : 'Choose a Practice Phrase';
+  document.getElementById('pickerDesc').textContent = mode === 'free'
+    ? 'Pick a topic and speak naturally for 30 to 60 seconds. We score the words you actually say.'
+    : 'Select a phrase to practise. Each targets key RP sounds.';
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  if (mode === 'free') {
+    renderTopics();
+    if (freeTalkTopic) showFreeTalkTopic(); else resetPhraseDisplay('Please pick a topic above');
+  } else if (selectedPhrase === 'custom') {
+    useCustomPhraseText(customPhraseText);
+  } else if (selectedPhrase !== null) {
+    selectPhrase(selectedPhrase);
+  } else {
+    resetPhraseDisplay('Please select a phrase above');
+  }
+}
+
+function resetPhraseDisplay(text) {
+  document.getElementById('currentPhraseDisplay').innerHTML = `<div class="phrase-main">${escapeHtml(text)}</div>`;
+}
+
+function renderTopics() {
+  document.getElementById('topicGrid').innerHTML = TOPICS.map((t, i) => `
+    <button class="topic-btn ${freeTalkTopic === t.t ? 'selected' : ''}" onclick="chooseTopic(${i})">${escapeHtml(t.t)}<small>${escapeHtml(t.hint)}</small></button>`).join('');
+}
+
+function chooseTopic(i) {
+  freeTalkTopic = TOPICS[i].t;
+  renderTopics();
+  showFreeTalkTopic(TOPICS[i].hint);
+}
+
+function pickRandomTopic() {
+  chooseTopic(Math.floor(Math.random() * TOPICS.length));
+}
+
+function useCustomTopic() {
+  const val = document.getElementById('customTopicInput').value.trim();
+  if (!val) return;
+  freeTalkTopic = val.slice(0, 120);
+  document.getElementById('customTopicArea').style.display = 'none';
+  renderTopics();
+  showFreeTalkTopic();
+}
+
+function showFreeTalkTopic(hint) {
+  const t = TOPICS.find(x => x.t === freeTalkTopic);
+  hint = hint || (t && t.hint) || 'Say whatever comes to mind';
+  document.getElementById('currentPhraseDisplay').innerHTML = `
+    <div class="phrase-main">${escapeHtml(freeTalkTopic)}</div>
+    <div class="phrase-ipa">${escapeHtml(hint)}</div>
+    <div class="phrase-tip">Speak for 30 to 60 seconds. Recording stops by itself at 1 minute.</div>`;
+  showToast('Topic ready! Press record when you are.');
 }
 
 function saveFeedbackAndShow(phraseText, feedback) {
@@ -1675,6 +1891,8 @@ function saveFeedbackAndShow(phraseText, feedback) {
     words: feedback.words,
     heard: feedback.heard,
     engine: feedback.engine,
+    mode: feedback.mode || 'phrase',
+    wordCount: feedback.wordCount,
     real: true
   };
 
@@ -1712,7 +1930,7 @@ function showFeedbackModal(record) {
     </div>
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
     ${subScoresHtml(record.scores)}
-    <div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Word by word</div>
+    ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
     <ul class="tip-list">${record.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
