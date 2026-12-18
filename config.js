@@ -3,5 +3,5 @@
 // between the quotes below (for example 'https://speakup-score.yourname.workers.dev').
 // Leave it empty and the app still works, but shows "scoring isn't switched on yet".
 window.SPEAKUP_CONFIG = {
-  serverUrl: ''
+  serverUrl: 'https://speakup-score.anand8486.workers.dev'
 };
