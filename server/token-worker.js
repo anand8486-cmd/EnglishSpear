@@ -25,7 +25,7 @@
 
 const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
-const MAX_AUDIO_BASE64 = 2_000_000; // about 45 seconds of 16 kHz WAV
+const MAX_AUDIO_BASE64 = 4_000_000; // about 90 seconds of 16 kHz WAV
 
 function allowedOrigin(origin, env) {
   const list = env.ALLOWED_ORIGINS
@@ -144,6 +144,17 @@ async function geminiJson(env, parts, schema, origin) {
   return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : 502, origin);
 }
 
+function geminiFreeTalkPrompt(topic) {
+  return `You are a strict, expert coach for the British Received Pronunciation (RP) accent.
+The attached audio is a learner speaking freely (no script) about: "${topic}".
+Listen carefully and judge ONLY what you really hear.
+- heard: a faithful transcript of what was said.
+- words: up to 15 words that were pronounced least like standard RP, each with a 0-100 score and a short note naming the sound that was off. Use error "None".
+- accuracy: how accurately sounds were produced overall. fluency: smoothness, pace and natural rhythm. completeness: 100. overall: overall RP pronunciation score.
+- summary: 1-2 encouraging but honest sentences. tips: 2-3 short, practical RP tips about the mistakes you heard.
+Reply with JSON only.`;
+}
+
 function geminiAssess(input, env, origin) {
   const audio = typeof input.audio === 'string' ? input.audio : '';
   const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
@@ -151,7 +162,7 @@ function geminiAssess(input, env, origin) {
   if (audio.length > MAX_AUDIO_BASE64) return json({ error: 'recording too long' }, 413, origin);
   return geminiJson(env, [
     { inline_data: { mime_type: 'audio/wav', data: audio } },
-    { text: geminiPrompt(phrase) }
+    { text: input.mode === 'free' ? geminiFreeTalkPrompt(phrase) : geminiPrompt(phrase) }
   ], GEMINI_SCHEMA, origin);
 }
 
@@ -176,11 +187,25 @@ const COACH_SCHEMA = {
 function geminiCoach(input, env, origin) {
   const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
   if (!phrase) return json({ error: 'phrase is required' }, 400, origin);
-  const heard = typeof input.heard === 'string' ? input.heard.slice(0, 400) : '';
+  const heard = typeof input.heard === 'string' ? input.heard.slice(0, 2000) : '';
   const scores = input.scores && typeof input.scores === 'object' ? input.scores : {};
   const words = (Array.isArray(input.words) ? input.words : []).slice(0, 60)
     .map(w => `${String(w.word || '').slice(0, 40)}: ${Number(w.score) || 0}${w.error && w.error !== 'None' ? ' (' + String(w.error).slice(0, 20) + ')' : ''}`)
     .join(', ');
+  if (input.mode === 'free') {
+    const topic = phrase.replace(/^Free talk:\s*/i, '');
+    const freePrompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
+The learner spoke freely, with no script, about: "${topic}".
+Speech recognition heard: "${heard}"
+Scores out of 100: overall ${Number(scores.overall) || 0}, accuracy ${Number(scores.accuracy) || 0}, fluency ${Number(scores.fluency) || 0}.
+Weakest words (accuracy): ${words || 'none below 75'}
+
+Write:
+- notes: 3 short coaching notes in simple English. Two on pronunciation: name a weak word and explain exactly how to fix the RP sound with the mouth, lips or tongue. One on how they spoke: clarity, linking, or a more natural British way to phrase one thing they said (quote it).
+- drills: exactly 3 short practice lines (3 to 8 words each) that repeat their weak sounds, ideally related to the topic. focus: 2 to 4 words naming the sound practised.
+Keep each note under 35 words. Do not repeat the scores back. Reply with JSON only.`;
+    return geminiJson(env, [{ text: freePrompt }], COACH_SCHEMA, origin);
+  }
   const prompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
 The learner tried to say: "${phrase}"
 Speech recognition heard: "${heard}"
