@@ -695,6 +695,10 @@
   .coach-box { background:var(--gold-pale); border:1px solid var(--gold-light); border-radius:10px; padding:1rem 1.1rem; margin-top:1rem; }
   .coach-loading { color:var(--ink-muted); font-size:14px; animation:coachPulse 1.4s ease-in-out infinite; }
   @keyframes coachPulse { 50% { opacity:0.5; } }
+  .wotd-card { border-top:3px solid var(--gold); }
+  .wotd-word { font-family:'Playfair Display',Georgia,serif; font-size:28px; font-weight:700; color:var(--ink); line-height:1.1; }
+  .wotd-status { font-size:14px; color:var(--ink-muted); }
+  .wotd-status.done { color:#2D6A0F; font-weight:600; }
   .coach-title { font-size:13px; font-weight:600; color:#8A6010; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem; }
   .drill { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--gold-light); }
   .drill:first-of-type { border-top:none; }
@@ -756,6 +760,8 @@
       <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to practise next.</span></div>
       <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(3)').click()">See my report</button>
     </div>
+
+    <div id="wordOfDay" class="card wotd-card"></div>
 
     <!-- PHRASE SELECTOR -->
     <div class="card">
@@ -917,7 +923,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v14</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v15</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1070,6 +1076,177 @@ function coachHtml(coach) {
       ${notes ? `<ul class="tip-list">${notes}</ul>` : ''}
       ${drills ? `<div class="coach-title" style="margin-top:1rem">🔁 Practice drills</div>${drills}` : ''}
     </div>`;
+}
+
+// ========== WORD OF THE DAY ==========
+// One richer word a day, with its British (RP) pronunciation, meaning and an
+// example. Use it in a free talk and the app notices. Same word for everyone
+// on the same date; the list repeats after about two months.
+const WORDS = [
+  { w: 'articulate', ipa: 'ɑːˈtɪkjʊlət', pos: 'adjective', m: 'Able to express ideas clearly and well.', ex: 'She gave an articulate answer to a difficult question.' },
+  { w: 'eloquent', ipa: 'ˈeləkwənt', pos: 'adjective', m: 'Fluent and persuasive in speaking.', ex: 'He made an eloquent case for the new library.' },
+  { w: 'resilient', ipa: 'rɪˈzɪliənt', pos: 'adjective', m: 'Able to recover quickly from difficulties.', ex: 'Children are often more resilient than we think.' },
+  { w: 'meticulous', ipa: 'məˈtɪkjʊləs', pos: 'adjective', m: 'Showing great attention to detail.', ex: 'She keeps meticulous notes of every meeting.' },
+  { w: 'pragmatic', ipa: 'præɡˈmætɪk', pos: 'adjective', m: 'Dealing with things sensibly and practically.', ex: 'We need a pragmatic solution, not a perfect one.' },
+  { w: 'candid', ipa: 'ˈkændɪd', pos: 'adjective', m: 'Honest and direct.', ex: 'Thank you for your candid feedback.' },
+  { w: 'diligent', ipa: 'ˈdɪlɪdʒənt', pos: 'adjective', m: 'Careful and hard-working.', ex: 'A diligent student revises a little every day.' },
+  { w: 'tenacious', ipa: 'təˈneɪʃəs', pos: 'adjective', m: 'Not giving up easily; determined.', ex: 'Her tenacious approach finally won the contract.' },
+  { w: 'succinct', ipa: 'səkˈsɪŋkt', pos: 'adjective', m: 'Briefly and clearly expressed.', ex: 'Keep your introduction succinct and friendly.' },
+  { w: 'compelling', ipa: 'kəmˈpelɪŋ', pos: 'adjective', m: 'Powerfully convincing or interesting.', ex: 'He told a compelling story about his first job.' },
+  { w: 'nuance', ipa: 'ˈnjuːɑːns', pos: 'noun', m: 'A subtle difference in meaning or tone.', ex: 'Good speakers notice the nuance in every word.' },
+  { w: 'ambiguous', ipa: 'æmˈbɪɡjuəs', pos: 'adjective', m: 'Open to more than one meaning.', ex: 'The instructions were rather ambiguous.' },
+  { w: 'plausible', ipa: 'ˈplɔːzəbl', pos: 'adjective', m: 'Seeming reasonable or likely.', ex: 'That sounds like a plausible explanation.' },
+  { w: 'profound', ipa: 'prəˈfaʊnd', pos: 'adjective', m: 'Very great or deeply felt.', ex: 'The trip had a profound effect on me.' },
+  { w: 'scrutinise', ipa: 'ˈskruːtənaɪz', pos: 'verb', m: 'To examine closely and carefully.', ex: 'Please scrutinise the figures before Monday.' },
+  { w: 'endeavour', ipa: 'ɪnˈdevə', pos: 'noun / verb', m: 'A serious attempt; to try hard.', ex: 'We shall endeavour to finish on time.' },
+  { w: 'serendipity', ipa: 'ˌserənˈdɪpəti', pos: 'noun', m: 'A happy discovery made by chance.', ex: 'Meeting my best friend was pure serendipity.' },
+  { w: 'ubiquitous', ipa: 'juːˈbɪkwɪtəs', pos: 'adjective', m: 'Found everywhere.', ex: 'Mobile phones are ubiquitous these days.' },
+  { w: 'perseverance', ipa: 'ˌpɜːsɪˈvɪərəns', pos: 'noun', m: 'Continued effort despite difficulty.', ex: 'Perseverance matters more than talent.' },
+  { w: 'gratitude', ipa: 'ˈɡrætɪtjuːd', pos: 'noun', m: 'The feeling of being thankful.', ex: 'I would like to express my gratitude to the team.' },
+  { w: 'vivid', ipa: 'ˈvɪvɪd', pos: 'adjective', m: 'Producing clear, strong images in the mind.', ex: 'I have vivid memories of my grandmother\'s kitchen.' },
+  { w: 'commendable', ipa: 'kəˈmendəbl', pos: 'adjective', m: 'Deserving praise.', ex: 'Your effort this week was commendable.' },
+  { w: 'inevitable', ipa: 'ɪnˈevɪtəbl', pos: 'adjective', m: 'Certain to happen; unavoidable.', ex: 'A few mistakes are inevitable when you learn.' },
+  { w: 'advocate', ipa: 'ˈædvəkeɪt', pos: 'verb', m: 'To publicly support an idea.', ex: 'I advocate a shorter working week.' },
+  { w: 'consensus', ipa: 'kənˈsensəs', pos: 'noun', m: 'General agreement.', ex: 'After a long debate we reached a consensus.' },
+  { w: 'bolster', ipa: 'ˈbəʊlstə', pos: 'verb', m: 'To support or strengthen.', ex: 'Daily practice will bolster your confidence.' },
+  { w: 'mitigate', ipa: 'ˈmɪtɪɡeɪt', pos: 'verb', m: 'To make something less severe.', ex: 'We planted trees to mitigate the heat.' },
+  { w: 'prudent', ipa: 'ˈpruːdnt', pos: 'adjective', m: 'Wise and careful about the future.', ex: 'It would be prudent to save a little each month.' },
+  { w: 'rapport', ipa: 'ræˈpɔː', pos: 'noun', m: 'A friendly, understanding relationship.', ex: 'A good speaker builds rapport with the audience.' },
+  { w: 'tangible', ipa: 'ˈtændʒəbl', pos: 'adjective', m: 'Real and able to be seen or measured.', ex: 'We need tangible results by March.' },
+  { w: 'versatile', ipa: 'ˈvɜːsətaɪl', pos: 'adjective', m: 'Able to adapt to many uses.', ex: 'Rice is a wonderfully versatile ingredient.' },
+  { w: 'whimsical', ipa: 'ˈwɪmzɪkl', pos: 'adjective', m: 'Playful and unusual in a charming way.', ex: 'The café had a whimsical, old-fashioned feel.' },
+  { w: 'jovial', ipa: 'ˈdʒəʊviəl', pos: 'adjective', m: 'Cheerful and friendly.', ex: 'Our host was a jovial old gentleman.' },
+  { w: 'lucid', ipa: 'ˈluːsɪd', pos: 'adjective', m: 'Clear and easy to understand.', ex: 'Her explanation was lucid and calm.' },
+  { w: 'poignant', ipa: 'ˈpɔɪnjənt', pos: 'adjective', m: 'Causing a strong feeling of sadness or regret.', ex: 'It was a poignant moment when we said goodbye.' },
+  { w: 'quintessential', ipa: 'ˌkwɪntɪˈsenʃl', pos: 'adjective', m: 'The most perfect example of something.', ex: 'Afternoon tea is quintessential British culture.' },
+  { w: 'eclectic', ipa: 'ɪˈklektɪk', pos: 'adjective', m: 'Drawn from a wide variety of sources.', ex: 'He has an eclectic taste in music.' },
+  { w: 'meander', ipa: 'miˈændə', pos: 'verb', m: 'To wander slowly without a fixed path.', ex: 'The river meanders through the valley.' },
+  { w: 'cherish', ipa: 'ˈtʃerɪʃ', pos: 'verb', m: 'To love and protect something dear.', ex: 'I cherish the time I spend with my family.' },
+  { w: 'bustling', ipa: 'ˈbʌslɪŋ', pos: 'adjective', m: 'Full of busy activity.', ex: 'Chennai is a bustling city by the sea.' },
+  { w: 'sweltering', ipa: 'ˈsweltərɪŋ', pos: 'adjective', m: 'Uncomfortably hot.', ex: 'It was a sweltering afternoon in May.' },
+  { w: 'tranquil', ipa: 'ˈtræŋkwɪl', pos: 'adjective', m: 'Calm and peaceful.', ex: 'We stayed in a tranquil village by the lake.' },
+  { w: 'picturesque', ipa: 'ˌpɪktʃəˈresk', pos: 'adjective', m: 'Pretty, like a painting.', ex: 'The Cotswolds are full of picturesque villages.' },
+  { w: 'delightful', ipa: 'dɪˈlaɪtfl', pos: 'adjective', m: 'Very pleasant and charming.', ex: 'What a delightful surprise!' },
+  { w: 'splendid', ipa: 'ˈsplendɪd', pos: 'adjective', m: 'Excellent; very impressive.', ex: 'You have done a splendid job.' },
+  { w: 'frankly', ipa: 'ˈfræŋkli', pos: 'adverb', m: 'Honestly and directly.', ex: 'Frankly, I think we can do better.' },
+  { w: 'rather', ipa: 'ˈrɑːðə', pos: 'adverb', m: 'To some degree; quite (very British).', ex: 'I rather enjoyed the film, actually.' },
+  { w: 'indeed', ipa: 'ɪnˈdiːd', pos: 'adverb', m: 'Used to agree or add emphasis.', ex: 'It was a very good year indeed.' },
+  { w: 'nevertheless', ipa: 'ˌnevəðəˈles', pos: 'adverb', m: 'In spite of that; even so.', ex: 'It was raining; nevertheless, we went for a walk.' },
+  { w: 'furthermore', ipa: 'ˌfɜːðəˈmɔː', pos: 'adverb', m: 'In addition; also.', ex: 'Furthermore, the plan saves money.' },
+  { w: 'consequently', ipa: 'ˈkɒnsɪkwəntli', pos: 'adverb', m: 'As a result.', ex: 'I missed the bus and consequently arrived late.' },
+  { w: 'elaborate', ipa: 'ɪˈlæbəreɪt', pos: 'verb', m: 'To explain in more detail.', ex: 'Could you elaborate on that point?' },
+  { w: 'emphasise', ipa: 'ˈemfəsaɪz', pos: 'verb', m: 'To give special importance to something.', ex: 'I want to emphasise how much your help meant.' },
+  { w: 'illustrate', ipa: 'ˈɪləstreɪt', pos: 'verb', m: 'To explain with examples.', ex: 'Let me illustrate this with a short story.' },
+  { w: 'anticipate', ipa: 'ænˈtɪsɪpeɪt', pos: 'verb', m: 'To expect or prepare for something.', ex: 'We anticipate a busy weekend.' },
+  { w: 'acknowledge', ipa: 'əkˈnɒlɪdʒ', pos: 'verb', m: 'To accept or recognise something.', ex: 'I acknowledge that I was wrong.' },
+  { w: 'contemplate', ipa: 'ˈkɒntəmpleɪt', pos: 'verb', m: 'To think about something deeply.', ex: 'I often contemplate moving to the coast.' },
+  { w: 'flourish', ipa: 'ˈflʌrɪʃ', pos: 'verb', m: 'To grow or develop well.', ex: 'Plants flourish in this warm climate.' },
+  { w: 'humble', ipa: 'ˈhʌmbl', pos: 'adjective', m: 'Modest; not proud.', ex: 'Despite his success, he remained humble.' },
+  { w: 'insightful', ipa: 'ˈɪnsaɪtfʊl', pos: 'adjective', m: 'Showing a deep understanding.', ex: 'Thank you for that insightful question.' },
+  { w: 'genuine', ipa: 'ˈdʒenjuɪn', pos: 'adjective', m: 'Real and sincere.', ex: 'She has a genuine interest in people.' },
+  { w: 'enthusiastic', ipa: 'ɪnˌθjuːziˈæstɪk', pos: 'adjective', m: 'Showing great excitement and interest.', ex: 'The audience was enthusiastic and kind.' },
+];
+
+function dayNumber(date) {
+  const d = date || new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+}
+function wordOfDay(date) {
+  return WORDS[((dayNumber(date) % WORDS.length) + WORDS.length) % WORDS.length];
+}
+// Did this transcript use the word (any common form: -s, -ed, -ing, -ly...)?
+function usedWord(entry, text) {
+  if (!entry || !text) return false;
+  const stem = entry.w.toLowerCase().replace(/[ey]$/, '');
+  return new RegExp(`\\b${stem}(e|y|i)?(s|es|d|ed|ing|ly|ies|ied|ness|ment|ments)?\\b`, 'i').test(text);
+}
+// Free talks on the given day that used that day's word.
+function wordUsedOn(date) {
+  const entry = wordOfDay(date), day = dayNumber(date);
+  return recordings.some(r => r.mode === 'free' && r.id && dayNumber(new Date(r.id)) === day && usedWord(entry, r.heard));
+}
+
+function renderWordOfDay() {
+  const el = document.getElementById('wordOfDay');
+  if (!el) return;
+  const e = wordOfDay();
+  const used = wordUsedOn(new Date());
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div>
+        <div class="coach-title" style="margin-bottom:0.25rem">⭐ Word of the Day</div>
+        <div class="wotd-word">${escapeHtml(e.w)}</div>
+        <div class="phrase-ipa">/${escapeHtml(e.ipa)}/ · ${escapeHtml(e.pos)}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="action-btn" onclick="speakBritish(wordOfDay().w, this)">🔊 Word</button>
+        <button class="action-btn" onclick="speakBritish(wordOfDay().ex, this)">🔊 Sentence</button>
+      </div>
+    </div>
+    <div style="margin-top:0.5rem;font-size:15px;color:var(--ink)">${escapeHtml(e.m)}</div>
+    <div style="margin-top:0.25rem;font-size:14px;color:var(--ink-muted);font-style:italic">"${escapeHtml(e.ex)}"</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:0.75rem">
+      <button class="action-btn primary" onclick="practiseWordOfDay()">Practise saying it</button>
+      <span class="wotd-status ${used ? 'done' : ''}">${used ? '✓ You used it in free talk today. Splendid!' : 'Challenge: use it in a free talk today.'}</span>
+    </div>`;
+}
+
+function practiseWordOfDay() {
+  practiseDrill(wordOfDay().ex);
+  document.querySelector('#currentPhraseDisplay .phrase-ipa').textContent = 'Word of the Day: ' + wordOfDay().w;
+}
+
+// Speak text in a British voice: Azure's neural RP voice when Azure is set up,
+// otherwise the device's own British voice.
+const ttsCache = {};
+let ttsAudio = null;
+async function speakBritish(text, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    if (ttsAudio) ttsAudio.pause();
+    let url = ttsCache[text];
+    if (!url && scoringIsConfigured()) {
+      try {
+        const eng = await getEngine();
+        if (eng.engine === 'azure') url = ttsCache[text] = await azureTts(text, eng);
+      } catch (e) { console.warn('Azure voice unavailable, using device voice', e); }
+    }
+    if (url) { ttsAudio = new Audio(url); await ttsAudio.play(); return; }
+    deviceSpeak(text);
+  } catch (e) {
+    console.warn('Playback failed', e);
+    deviceSpeak(text);
+  } finally {
+    if (btn) setTimeout(() => { btn.disabled = false; }, 600);
+  }
+}
+
+async function azureTts(text, eng) {
+  const SDK = await loadAzureSdk();
+  const cfg = SDK.SpeechConfig.fromAuthorizationToken(eng.token, eng.region);
+  cfg.speechSynthesisVoiceName = 'en-GB-RyanNeural';
+  cfg.speechSynthesisOutputFormat = SDK.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+  const synth = new SDK.SpeechSynthesizer(cfg, null);
+  try {
+    const result = await new Promise((resolve, reject) => synth.speakTextAsync(text, resolve, reject));
+    if (result.reason !== SDK.ResultReason.SynthesizingAudioCompleted || !result.audioData) throw new Error(result.errorDetails || 'tts-failed');
+    return URL.createObjectURL(new Blob([result.audioData], { type: 'audio/mpeg' }));
+  } finally {
+    synth.close();
+  }
+}
+
+function deviceSpeak(text) {
+  if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = 0.9;
+  const voices = speechSynthesis.getVoices().filter(v => /en[-_]GB/i.test(v.lang));
+  const pick = voices.find(v => /Google UK English|Daniel|Ryan|Sonia|Libby|Arthur|Serena|Kate/i.test(v.name)) || voices[0];
+  if (pick) u.voice = pick;
+  else showToast('No British voice on this device, so the accent may differ.');
+  speechSynthesis.speak(u);
 }
 
 // ========== GRAMMARIAN (free talk) ==========
@@ -2086,6 +2263,7 @@ async function analyzeRecording() {
     const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
     if (eng.coach) loadCoaching(record);
     if (eng.coach && record.mode === 'free') loadGrammar(record);
+    if (record.mode === 'free' && usedWord(wordOfDay(), record.heard)) { renderWordOfDay(); setTimeout(() => showToast('⭐ You used today\'s word "' + wordOfDay().w + '". Splendid!'), 2500); }
   } catch (err) {
     console.error(err);
     const msg = String(err && err.message || err);
@@ -2283,7 +2461,8 @@ function showFreeTalkTopic(hint) {
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">${escapeHtml(freeTalkTopic)}</div>
     <div class="phrase-ipa">${escapeHtml(hint)}</div>
-    <div class="phrase-tip">Speak for 30 to 60 seconds. Recording stops by itself at 1 minute.</div>`;
+    <div class="phrase-tip">Speak for 30 to 60 seconds. Recording stops by itself at 1 minute.</div>
+    <div class="phrase-tip">⭐ Bonus: try to use today's word, <b>${escapeHtml(wordOfDay().w)}</b>.</div>`;
   showToast('Topic ready! Press record when you are.');
 }
 
@@ -2433,6 +2612,7 @@ function scoredRecordings() {
 }
 
 function updateStats() {
+  renderWordOfDay();
   const scored = scoredRecordings();
   document.getElementById('stat-sessions').textContent = scored.length;
   if (scored.length > 0) {
@@ -2500,6 +2680,7 @@ function buildReportStats() {
     pace: avg(paces),
     voiceRange: pros.length ? Math.round(pros.reduce((s, r) => s + (r.prosody.range || 0), 0) / pros.length * 10) / 10 : null,
     lightStressed: pros.reduce((s, r) => s + ((r.prosody.lightMissed || []).length), 0),
+    wordsUsed: (() => { const days = [...new Set(recs.filter(r => r.mode === 'free').map(r => dayNumber(new Date(r.id))))]; const used = days.filter(d => recs.some(r => r.mode === 'free' && dayNumber(new Date(r.id)) === d && usedWord(wordOfDay(new Date(d * 864e5 + 12 * 3600e3)), r.heard))); return days.length ? { used: used.length, days: days.length } : null; })(),
     grammarSlips: (() => { const g = recs.filter(r => r.grammar); return g.length ? { slips: g.reduce((s, r) => s + (r.grammar.corrections || []).length, 0), talks: g.length, examples: g.flatMap(r => r.grammar.corrections || []).slice(-3) } : null; })(),
     fillersPerMin: (() => { const f = recs.filter(r => r.fillers && r.mode === 'free'); return f.length ? Math.round(f.reduce((s, r) => s + r.fillers.perMin, 0) / f.length * 10) / 10 : null; })(),
     falls, ends,
@@ -2527,6 +2708,7 @@ function reportStatsHtml(st) {
       ${line('Voice range', st.voiceRange != null ? st.voiceRange + ' semitones' : null)}
       ${line('Statements ending on a fall', st.ends ? `${st.falls} of ${st.ends}` : null)}
       ${line('Fillers in free talk', st.fillersPerMin != null ? st.fillersPerMin + ' per minute' : null)}
+      ${line('Word of the Day used', st.wordsUsed ? `${st.wordsUsed.used} of ${st.wordsUsed.days} free-talk day${st.wordsUsed.days === 1 ? '' : 's'}` : null)}
       ${line('Grammar slips in free talk', st.grammarSlips ? `${st.grammarSlips.slips} in ${st.grammarSlips.talks} talk${st.grammarSlips.talks === 1 ? '' : 's'}` : null)}
     </div>
     ${st.areas.length ? `<div class="rep-sub">Sounds to work on</div><div>${st.areas.map(a => `<span class="stress-word bad">${escapeHtml(a.area)} ×${a.n}</span>`).join(' ')}</div>` : ''}
