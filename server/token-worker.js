@@ -25,6 +25,9 @@
 
 const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+// Coaching is a quick text task, so start with the fast "lite" models.
+const COACH_MODELS = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+const GEMINI_TIMEOUT_MS = 25000; // give up on one model after 25 s and try the next
 const MAX_AUDIO_BASE64 = 4_000_000; // about 90 seconds of 16 kHz WAV
 
 function allowedOrigin(origin, env) {
@@ -103,23 +106,42 @@ Reply with JSON only.`;
 }
 
 async function callGemini(env, model, body) {
-  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY.trim() },
-    body: JSON.stringify(body)
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), GEMINI_TIMEOUT_MS);
+  try {
+    return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY.trim() },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+  } catch (e) {
+    return new Response('Gemini took too long to answer', { status: 504 }); // timed out or network error
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Ask Gemini for JSON, trying fallback models if one has been retired.
-async function geminiJson(env, parts, schema, origin) {
+async function geminiJson(env, parts, schema, origin, modelList = GEMINI_MODELS) {
   const contents = [{ role: 'user', parts }];
   const withSchema = { contents, generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: schema } };
   const plain = { contents, generationConfig: { temperature: 0.3, responseMimeType: 'application/json' } };
-  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL.trim(), ...GEMINI_MODELS] : GEMINI_MODELS;
+  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL.trim(), ...modelList] : modelList;
   let lastStatus = 0, lastText = '';
+  const deadline = Date.now() + 60000; // stop trying after a minute in total
   for (const model of models) {
+    if (Date.now() > deadline) break;
     let res = await callGemini(env, model, withSchema);
     if (res.status === 400) res = await callGemini(env, model, plain); // schema format not accepted: try without
+    if (res.status === 504 || res.status === 524) { lastStatus = 504; lastText = 'timed out'; continue; } // too slow: try the next model
+    if (res.status === 503 || res.status === 500) {
+      // Model busy ("high demand"): wait a moment and try once more, then move to the next model.
+      await new Promise(r => setTimeout(r, 1500));
+      res = await callGemini(env, model, withSchema);
+      if (!res.ok) { lastStatus = res.status; lastText = (await res.text()).slice(0, 400); continue; }
+    }
+    if (res.status === 429) { lastStatus = 429; lastText = (await res.text()).slice(0, 400); continue; } // this model's free limit: try another
     if (!res.ok) {
       lastStatus = res.status;
       lastText = (await res.text()).slice(0, 400);
@@ -136,12 +158,13 @@ async function geminiJson(env, parts, schema, origin) {
       return json({ error: 'Gemini gave an unreadable answer' }, 502, origin);
     }
   }
-  const why = lastStatus === 429 ? 'Free Gemini limit reached for now. Try again in a minute.'
+  const why = lastStatus === 503 || lastStatus === 500 || lastStatus === 504 ? 'Gemini is busy right now. Try again in a moment.'
+    : lastStatus === 429 ? 'Free Gemini limit reached for now. Try again in a minute.'
     : /API_KEY/i.test(lastText) ? 'Gemini refused the key. Check GEMINI_API_KEY.'
     : /location/i.test(lastText) ? 'Gemini is not available from the server\'s location.'
     : lastStatus === 403 ? 'Gemini refused access. Check the key and that the Generative Language API is enabled.'
     : `Gemini error (status ${lastStatus}).`;
-  return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : 502, origin);
+  return json({ error: why, details: lastText }, lastStatus === 429 ? 429 : lastStatus === 503 || lastStatus === 500 || lastStatus === 504 ? 503 : 502, origin);
 }
 
 function geminiFreeTalkPrompt(topic) {
@@ -192,6 +215,9 @@ function geminiCoach(input, env, origin) {
   const words = (Array.isArray(input.words) ? input.words : []).slice(0, 60)
     .map(w => `${String(w.word || '').slice(0, 40)}: ${Number(w.score) || 0}${w.error && w.error !== 'None' ? ' (' + String(w.error).slice(0, 20) + ')' : ''}`)
     .join(', ');
+  const pace = input.pace && Number(input.pace.wpm)
+    ? `Speaking pace: ${Math.round(Number(input.pace.wpm))} words per minute (clear British speech is about 120-160), with ${Number(input.pace.longPauses) || 0} pauses longer than a second.`
+    : '';
   if (input.mode === 'free') {
     const topic = phrase.replace(/^Free talk:\s*/i, '');
     const freePrompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
@@ -199,24 +225,26 @@ The learner spoke freely, with no script, about: "${topic}".
 Speech recognition heard: "${heard}"
 Scores out of 100: overall ${Number(scores.overall) || 0}, accuracy ${Number(scores.accuracy) || 0}, fluency ${Number(scores.fluency) || 0}.
 Weakest words (accuracy): ${words || 'none below 75'}
+${pace}
 
 Write:
 - notes: 3 short coaching notes in simple English. Two on pronunciation: name a weak word and explain exactly how to fix the RP sound with the mouth, lips or tongue. One on how they spoke: clarity, linking, or a more natural British way to phrase one thing they said (quote it).
 - drills: exactly 3 short practice lines (3 to 8 words each) that repeat their weak sounds, ideally related to the topic. focus: 2 to 4 words naming the sound practised.
 Keep each note under 35 words. Do not repeat the scores back. Reply with JSON only.`;
-    return geminiJson(env, [{ text: freePrompt }], COACH_SCHEMA, origin);
+    return geminiJson(env, [{ text: freePrompt }], COACH_SCHEMA, origin, COACH_MODELS);
   }
   const prompt = `You are a warm, expert coach for the British Received Pronunciation (RP) accent, helping an adult learner (often an Indian English speaker).
 The learner tried to say: "${phrase}"
 Speech recognition heard: "${heard}"
 Scores out of 100 from a pronunciation checker: overall ${Number(scores.overall) || 0}, accuracy ${Number(scores.accuracy) || 0}, fluency ${Number(scores.fluency) || 0}, completeness ${Number(scores.completeness) || 0}.
 Per-word accuracy: ${words}
+${pace}
 
 Write:
-- notes: 2 to 3 short coaching notes in simple English. Each names a specific word from the phrase that scored low (below 80), says which RP sound is likely off and exactly how to fix it with the mouth, lips or tongue (e.g. non-rhotic R, long BATH /ɑː/, crisp T, TH, GOAT /əʊ/, LOT /ɒ/, schwa). If all words are 80 or more, praise briefly and give one refinement. If fluency is below 70, include one note on pace and smooth linking. If words were added or skipped, mention it once.
+- notes: 2 to 3 short coaching notes in simple English. Each names a specific word from the phrase that scored low (below 80), says which RP sound is likely off and exactly how to fix it with the mouth, lips or tongue (e.g. non-rhotic R, long BATH /ɑː/, crisp T, TH, GOAT /əʊ/, LOT /ɒ/, schwa). If all words are 80 or more, praise briefly and give one refinement. If fluency is below 70 or the pace is outside 120-160 words per minute, include one note on pace and smooth linking. If words were added or skipped, mention it once.
 - drills: exactly 3 short practice lines (3 to 8 words each) that repeat the weak sounds, like tongue-twister drills. focus: 2 to 4 words naming the sound practised (e.g. "Non-rhotic R", "Long ah /ɑː/").
 Keep each note under 30 words. Do not repeat the scores back. Reply with JSON only.`;
-  return geminiJson(env, [{ text: prompt }], COACH_SCHEMA, origin);
+  return geminiJson(env, [{ text: prompt }], COACH_SCHEMA, origin, COACH_MODELS);
 }
 
 export default {
