@@ -848,7 +848,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v3</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v4</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -929,8 +929,6 @@ let recordings = JSON.parse(localStorage.getItem('rp_recordings') || '[]');
 let selectedPhrase = null;
 let customPhraseText = '';
 let isRecording = false;
-let mediaRecorder = null;
-let audioChunks = [];
 let currentAudioBlob = null;
 let timerInterval = null;
 let seconds = 0;
@@ -1018,68 +1016,110 @@ async function toggleRecording() {
   }
 }
 
-async function startRecording() {
+// Recording: we capture the raw sound straight from the microphone (no
+// compression), which avoids codec problems with some headsets and browsers,
+// and save it as a WAV file that plays back everywhere.
+const MIC_CONSTRAINTS = { echoCancellation: false, noiseSuppression: false, autoGainControl: true };
+let micStream = null;
+let captureNode = null;
+let pcmChunks = [];
+let livePeak = 0;
+
+async function openMic() {
+  const micId = localStorage.getItem('rp_mic');
   try {
-    const micId = localStorage.getItem('rp_mic');
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: micId ? { deviceId: { exact: micId } } : true });
-    } catch (e) {
-      if (!micId) throw e;
-      localStorage.removeItem('rp_mic'); // saved mic was unplugged: fall back to the default one
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    }
-    refreshMicList();
-    audioContext = new AudioContext();
-    const source = audioContext.createMediaStreamSource(stream);
-    analyser = audioContext.createAnalyser();
-    analyser.fftSize = 64;
-    source.connect(analyser);
-    dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-    mediaRecorder = new MediaRecorder(stream);
-    audioChunks = [];
-    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-    mediaRecorder.onstop = () => {
-      currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-      document.getElementById('playBtn').disabled = false;
-      document.getElementById('analyzeBtn').disabled = false;
-      stopWaveformAnimation();
-      renderIdleWaveform();
-    };
-    mediaRecorder.start();
-    isRecording = true;
-
-    document.getElementById('recordBtn').classList.add('recording');
-    document.getElementById('recLabel').textContent = 'Recording...';
-    document.getElementById('playBtn').disabled = true;
-    document.getElementById('analyzeBtn').disabled = true;
-
-    seconds = 0;
-    timerInterval = setInterval(() => {
-      seconds++;
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
-      document.getElementById('timerDisplay').textContent = `${m}:${s.toString().padStart(2,'0')}`;
-      if (seconds >= MAX_RECORD_SECONDS && isRecording) stopRecording();
-    }, 1000);
-
-    startWaveformAnimation();
-  } catch (err) {
-    showToast('Microphone access denied. Please allow microphone in your browser.');
+    return await navigator.mediaDevices.getUserMedia({ audio: micId ? { ...MIC_CONSTRAINTS, deviceId: { exact: micId } } : MIC_CONSTRAINTS });
+  } catch (e) {
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e;
+    localStorage.removeItem('rp_mic'); // saved mic unplugged or settings refused: use the default mic plainly
+    return navigator.mediaDevices.getUserMedia({ audio: true });
   }
 }
 
-function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    mediaRecorder.stop();
-    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+async function startRecording() {
+  try {
+    micStream = await openMic();
+  } catch (err) {
+    showToast('Microphone access denied. Please allow the microphone for this site in your browser.');
+    return;
   }
+  refreshMicList();
+
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioContext.state === 'suspended') await audioContext.resume();
+  const source = audioContext.createMediaStreamSource(micStream);
+  analyser = audioContext.createAnalyser();
+  analyser.fftSize = 64;
+  source.connect(analyser);
+  dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+  pcmChunks = [];
+  livePeak = 0;
+  captureNode = audioContext.createScriptProcessor(4096, 1, 1);
+  captureNode.onaudioprocess = e => {
+    if (!isRecording) return;
+    const input = e.inputBuffer.getChannelData(0);
+    const copy = new Float32Array(input);
+    for (let i = 0; i < copy.length; i++) { const v = Math.abs(copy[i]); if (v > livePeak) livePeak = v; }
+    pcmChunks.push(copy);
+  };
+  const mute = audioContext.createGain();
+  mute.gain.value = 0; // keeps the capture running without playing your voice through the speakers
+  source.connect(captureNode);
+  captureNode.connect(mute);
+  mute.connect(audioContext.destination);
+
+  isRecording = true;
+  document.getElementById('recordBtn').classList.add('recording');
+  document.getElementById('recLabel').textContent = 'Recording...';
+  document.getElementById('playBtn').disabled = true;
+  document.getElementById('analyzeBtn').disabled = true;
+
+  seconds = 0;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    document.getElementById('timerDisplay').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (seconds >= MAX_RECORD_SECONDS && isRecording) stopRecording();
+  }, 1000);
+
+  startWaveformAnimation();
+}
+
+function floatChunksToWavBlob(chunks, sampleRate) {
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const i16 = new Int16Array(total);
+  let o = 0;
+  for (const c of chunks) for (let i = 0; i < c.length; i++) {
+    const s = Math.max(-1, Math.min(1, c[i]));
+    i16[o++] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return new Blob([pcmToWav(i16.buffer, sampleRate)], { type: 'audio/wav' });
+}
+
+function stopRecording() {
+  if (!isRecording) return;
   isRecording = false;
   clearInterval(timerInterval);
+  stopWaveformAnimation();
+  const rate = audioContext ? audioContext.sampleRate : 48000;
+  try { captureNode && captureNode.disconnect(); } catch {}
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  if (audioContext) audioContext.close().catch(() => {});
+  captureNode = null; micStream = null; analyser = null;
+
+  currentAudioBlob = floatChunksToWavBlob(pcmChunks, rate);
+  currentAudioBlob.livePeak = livePeak;
+  pcmChunks = [];
+  renderIdleWaveform();
+
   document.getElementById('recordBtn').classList.remove('recording');
   document.getElementById('recLabel').textContent = 'Tap to record';
-  showToast('Recording ready! Press "Get Feedback" to score it.');
+  document.getElementById('playBtn').disabled = false;
+  document.getElementById('analyzeBtn').disabled = false;
+  if (livePeak < 0.003) showToast('That recording looks silent. Press Play Back to check.');
+  else showToast('Recording ready! Press "Get Feedback" to score it.');
 }
 
 function startWaveformAnimation() {
@@ -1364,11 +1404,11 @@ async function analyzeRecording() {
   }, 900);
 
   try {
-    const level = audioLevel(await blobToPcm16k(currentAudioBlob));
-    if (level < 0.01) {
+    const level = Math.max(audioLevel(await blobToPcm16k(currentAudioBlob)), currentAudioBlob.livePeak || 0);
+    if (level < 0.003) {
       clearInterval(textCycle);
       overlay.classList.remove('show');
-      showMicHelp();
+      showMicHelp(false, level);
       return;
     }
     const eng = await getEngine();
@@ -1398,7 +1438,7 @@ function audioLevel(pcmBuffer) {
   return peak / 32768;
 }
 
-function showMicHelp(heardSomething) {
+function showMicHelp(heardSomething, level) {
   const existing = document.getElementById('feedbackResult');
   if (existing) existing.remove();
   const div = document.createElement('div');
@@ -1421,6 +1461,7 @@ function showMicHelp(heardSomething) {
       <li><span>On Windows: open <b>Settings &gt; Privacy &amp; security &gt; Microphone</b> and switch on access for apps and for your browser. Also check <b>Settings &gt; System &gt; Sound &gt; Input</b>: the bar should move when you speak.</span></li>
       <li><span>If you use a headset, check its mute switch. Speak close to the microphone.</span></li>
     </ul>
+    ${level !== undefined ? `<div style="font-size:11px;color:var(--ink-light);margin-top:0.75rem">Mic level: ${(level * 100).toFixed(2)}%</div>` : ''}
     <div style="margin-top:1rem"><button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button></div>`;
   document.querySelector('#page-practice .container').appendChild(div);
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
