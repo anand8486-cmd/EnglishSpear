@@ -840,8 +840,8 @@
       </div>
 
       <div class="tutor-voice" id="tutorVoice" style="display:none">
-        <button class="action-btn" id="tutorBtn" onclick="playTutorVoice(false, this)">🔊 Tutor voice</button>
-        <button class="action-btn" id="tutorSlowBtn" onclick="playTutorVoice(true, this)" title="Hear it slowly">🐢 Slowly</button>
+        <button class="action-btn" id="tutorBtn" onclick="playTutorVoice(this)">🔊 Tutor voice</button>
+        <span class="voice-pick speed-pick" role="group" aria-label="Tutor's speed"></span>
         <span class="voice-pick" role="group" aria-label="Tutor's voice">
           <button id="voiceMale" onclick="setTutorVoice('male')">Male</button>
           <button id="voiceFemale" onclick="setTutorVoice('female')">Female</button>
@@ -939,7 +939,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v16</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v17</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1215,12 +1215,14 @@ function practiseWordOfDay() {
 }
 
 // Speak text in a British voice: Azure's neural RP voice when Azure is set up,
-// otherwise the device's own British voice. opts: { slow, voice: 'male'|'female', toggle }
+// otherwise the device's own British voice. opts: { speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
 const ttsCache = {};
 let ttsAudio = null;
 let ttsPlayingBtn = null;
 const TUTOR_VOICES = { male: 'en-GB-RyanNeural', female: 'en-GB-SoniaNeural' };
 let tutorVoice = localStorage.getItem('rp_tutor_voice') === 'female' ? 'female' : 'male';
+const TUTOR_SPEEDS = [1, 0.75, 0.5];
+let tutorSpeed = TUTOR_SPEEDS.includes(Number(localStorage.getItem('rp_tutor_speed'))) ? Number(localStorage.getItem('rp_tutor_speed')) : 1;
 
 function stopSpeaking() {
   if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
@@ -1230,7 +1232,7 @@ function stopSpeaking() {
 
 async function speakBritish(text, btn, opts = {}) {
   const voice = opts.voice || tutorVoice;
-  const slow = !!opts.slow;
+  const speed = TUTOR_SPEEDS.includes(opts.speed) ? opts.speed : tutorSpeed;
   const toggle = !!opts.toggle;
   if (toggle && btn && ttsPlayingBtn === btn) { stopSpeaking(); return; } // second tap stops
   stopSpeaking();
@@ -1238,12 +1240,12 @@ async function speakBritish(text, btn, opts = {}) {
   if (btn && toggle) { btn.classList.add('playing'); ttsPlayingBtn = btn; }
   const done = () => { if (btn && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
   try {
-    const key = voice + (slow ? ':slow:' : ':') + text;
+    const key = voice + ':' + speed + ':' + text;
     let url = ttsCache[key];
     if (!url && scoringIsConfigured()) {
       try {
         const eng = await getEngine();
-        if (eng.engine === 'azure') url = ttsCache[key] = await azureTts(text, eng, { voice, slow });
+        if (eng.engine === 'azure') url = ttsCache[key] = await azureTts(text, eng, { voice, speed });
       } catch (e) { console.warn('Azure voice unavailable, using device voice', e); }
     }
     if (btn && toggle && ttsPlayingBtn !== btn) return; // stopped while loading
@@ -1253,10 +1255,10 @@ async function speakBritish(text, btn, opts = {}) {
       await audio.play();
       return;
     }
-    deviceSpeak(text, { voice, slow, onend: done });
+    deviceSpeak(text, { voice, speed, onend: done });
   } catch (e) {
     console.warn('Playback failed', e);
-    deviceSpeak(text, { voice, slow, onend: done });
+    deviceSpeak(text, { voice, speed, onend: done });
   } finally {
     if (btn && !toggle) setTimeout(() => { btn.disabled = false; }, 600);
   }
@@ -1267,19 +1269,21 @@ function xmlEscape(str) {
 }
 
 // Azure neural voices speak with natural RP rhythm, stress and intonation.
-// "Slowly" lowers the pace and adds short pauses between phrases, keeping the melody.
+// Slower speeds (0.75x, 0.5x) lower the pace and add short pauses between
+// phrases, keeping the melody.
 async function azureTts(text, eng, opts = {}) {
   const SDK = await loadAzureSdk();
   const cfg = SDK.SpeechConfig.fromAuthorizationToken(eng.token, eng.region);
   const name = TUTOR_VOICES[opts.voice] || TUTOR_VOICES.male;
   cfg.speechSynthesisVoiceName = name;
   cfg.speechSynthesisOutputFormat = SDK.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
-  const rate = opts.slow ? '-30%' : '-5%';
-  const body = opts.slow
-    ? xmlEscape(text).replace(/([,;:])\s+/g, '$1 <break time="350ms"/> ')
+  const speed = opts.speed || 1;
+  const rate = speed === 0.5 ? '-50%' : speed === 0.75 ? '-25%' : '0%';
+  const body = speed < 1
+    ? xmlEscape(text).replace(/([,;:])\s+/g, `$1 <break time="${speed === 0.5 ? 500 : 300}ms"/> `)
     : xmlEscape(text);
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-GB">` +
-    `<voice name="${name}"><mstts:silence type="Sentenceboundary" value="${opts.slow ? 600 : 350}ms"/><prosody rate="${rate}">${body}</prosody></voice></speak>`;
+    `<voice name="${name}"><mstts:silence type="Sentenceboundary" value="${speed === 0.5 ? 800 : speed === 0.75 ? 550 : 350}ms"/><prosody rate="${rate}">${body}</prosody></voice></speak>`;
   const synth = new SDK.SpeechSynthesizer(cfg, null);
   try {
     const result = await new Promise((resolve, reject) => synth.speakSsmlAsync(ssml, resolve, reject));
@@ -1297,7 +1301,7 @@ function deviceSpeak(text, opts = {}) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
-  u.rate = opts.slow ? 0.7 : 0.92;
+  u.rate = opts.speed === 0.5 ? 0.5 : opts.speed === 0.75 ? 0.72 : 0.95;
   const voices = speechSynthesis.getVoices().filter(v => /en[-_]GB/i.test(v.lang));
   const want = opts.voice === 'female' ? DEVICE_FEMALE : DEVICE_MALE;
   const pick = voices.find(v => want.test(v.name)) || voices.find(v => /Google UK English/i.test(v.name)) || voices[0];
@@ -1310,7 +1314,7 @@ function deviceSpeak(text, opts = {}) {
 // ========== TUTOR VOICE ==========
 // Hear the practice phrase (or, after a free talk, what you said, with the
 // grammarian's corrections) read in a natural RP voice: male or female,
-// at a natural pace or slowly. Tap again to stop.
+// at 1.0x, 0.75x or 0.5x speed. Tap again to stop.
 let lastFreeTalkRecord = null;
 let lastFeedbackRecord = null;
 
@@ -1336,6 +1340,8 @@ function refreshTutorVoice() {
   if (!bar) return;
   const text = tutorText();
   bar.style.display = text ? '' : 'none';
+  const sp = bar.querySelector('.speed-pick');
+  if (sp && !sp.children.length) sp.innerHTML = speedPickHtml();
   document.getElementById('voiceMale').classList.toggle('on', tutorVoice === 'male');
   document.getElementById('voiceFemale').classList.toggle('on', tutorVoice === 'female');
   const fixed = practiceMode === 'free' && lastFreeTalkRecord && lastFreeTalkRecord.grammar && (lastFreeTalkRecord.grammar.corrections || []).length;
@@ -1344,10 +1350,21 @@ function refreshTutorVoice() {
     : 'Listen first, then copy the tutor’s rhythm, stress and melody.';
 }
 
-function playTutorVoice(slow, btn) {
+function playTutorVoice(btn) {
   const text = tutorText();
   if (!text) { showToast(practiceMode === 'free' ? 'Do a free talk first, then hear it in the tutor’s voice.' : 'Pick a phrase first.'); return; }
-  speakBritish(text.slice(0, 1500), btn, { slow, toggle: true });
+  speakBritish(text.slice(0, 1500), btn, { toggle: true });
+}
+
+// Speed choice (1.0x, 0.75x, 0.5x), shared by every Tutor voice button.
+function speedPickHtml() {
+  return TUTOR_SPEEDS.map(v => `<button class="speed-opt ${v === tutorSpeed ? 'on' : ''}" data-speed="${v}" onclick="setTutorSpeed(${v})">${v === 1 ? '1.0' : v}×</button>`).join('');
+}
+function setTutorSpeed(v) {
+  tutorSpeed = TUTOR_SPEEDS.includes(v) ? v : 1;
+  localStorage.setItem('rp_tutor_speed', String(tutorSpeed));
+  stopSpeaking();
+  document.querySelectorAll('.speed-opt').forEach(b => b.classList.toggle('on', Number(b.dataset.speed) === tutorSpeed));
 }
 
 function setTutorVoice(v) {
@@ -2644,7 +2661,7 @@ function showFeedbackModal(record) {
       </div>
     </div>
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
-    <div style="margin:-0.25rem 0 1rem"><button class="action-btn" onclick="tutorForRecord('live', this)">🔊 ${record.mode === 'free' ? 'Hear it from the tutor' : 'Compare with the tutor'}</button></div>
+    <div style="margin:-0.25rem 0 1rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="action-btn" onclick="tutorForRecord('live', this)">🔊 ${record.mode === 'free' ? 'Hear it from the tutor' : 'Compare with the tutor'}</button><span class="voice-pick" role="group" aria-label="Tutor's speed">${speedPickHtml()}</span></div>
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
@@ -2705,7 +2722,7 @@ function renderRecordings() {
           ${fillersHtml(r.fillers)}
           ${wordChipsHtml(r.words)}
           <div class="feedback-text">${escapeHtml(r.summary)}</div>
-          ${(r.mode === 'free' ? r.heard : r.phrase) ? `<button class="action-btn" style="margin:0.25rem 0 0.75rem" onclick="tutorForRecord(${r.id}, this)">🔊 Tutor voice</button>` : ''}
+          ${(r.mode === 'free' ? r.heard : r.phrase) ? `<div style="margin:0.25rem 0 0.75rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="action-btn" onclick="tutorForRecord(${r.id}, this)">🔊 Tutor voice</button><span class="voice-pick" role="group" aria-label="Tutor's speed">${speedPickHtml()}</span></div>` : ''}
           <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
           ${r.coach ? coachHtml(r.coach) : ''}
           ${r.grammar ? grammarHtml(r.grammar) : ''}
