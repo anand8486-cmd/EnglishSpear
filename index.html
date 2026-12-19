@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SpeakUp — Master Received Pronunciation</title>
 <meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
-<meta name="theme-color" content="#C8973A">
+<meta name="theme-color" content="#C8102E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,20 +17,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #F9F5EE;
-    --warm-white: #FEFCF8;
-    --ink: #1A1610;
-    --ink-muted: #5C4F3A;
-    --ink-light: #9C8E7A;
-    --gold: #C8973A;
-    --gold-light: #EDD898;
-    --gold-pale: #FAF3DE;
-    --british-green: #2D5016;
-    --british-green-light: #4A7A27;
-    --red-accent: #B03030;
-    --border: rgba(28,20,10,0.12);
-    --shadow: 0 2px 20px rgba(28,20,10,0.08);
-    --shadow-md: 0 8px 40px rgba(28,20,10,0.12);
+    --cream: #F3F5F9;
+    --warm-white: #FFFFFF;
+    --ink: #0E1630;
+    --ink-muted: #46506B;
+    --ink-light: #8C93A8;
+    --gold: #C8102E;
+    --gold-light: #F3B9C1;
+    --gold-pale: #FDEEF0;
+    --british-green: #012169;
+    --british-green-light: #23408F;
+    --red-accent: #C8102E;
+    --border: rgba(14,22,48,0.12);
+    --shadow: 0 2px 20px rgba(14,22,48,0.08);
+    --shadow-md: 0 8px 40px rgba(14,22,48,0.12);
     --radius: 12px;
   }
 
@@ -290,7 +290,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 0 0 rgba(176,48,48,0.3);
+    box-shadow: 0 0 0 0 rgba(200,16,46,0.3);
   }
   .record-btn:hover { transform: scale(1.05); }
   .record-btn.recording {
@@ -311,9 +311,9 @@
     height: 22px;
   }
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgba(176,48,48,0.4); }
-    70% { box-shadow: 0 0 0 16px rgba(176,48,48,0); }
-    100% { box-shadow: 0 0 0 0 rgba(176,48,48,0); }
+    0% { box-shadow: 0 0 0 0 rgba(200,16,46,0.4); }
+    70% { box-shadow: 0 0 0 16px rgba(200,16,46,0); }
+    100% { box-shadow: 0 0 0 0 rgba(200,16,46,0); }
   }
   .rec-label {
     font-size: 13px;
@@ -417,7 +417,7 @@
     font-size: 16px;
   }
   .icon-btn:hover { background: var(--gold-pale); border-color: var(--gold); }
-  .icon-btn.danger:hover { background: #FDEAEA; border-color: var(--red-accent); }
+  .icon-btn.danger:hover { background: #FDEAEC; border-color: var(--red-accent); }
 
   /* SCORE BADGE */
   .score-badge {
@@ -429,9 +429,9 @@
     font-size: 13px;
     font-weight: 600;
   }
-  .score-badge.excellent { background: #EAF4DE; color: #2D6A0F; }
-  .score-badge.good { background: var(--gold-pale); color: #8A6010; }
-  .score-badge.needs-work { background: #FDEAEA; color: var(--red-accent); }
+  .score-badge.excellent { background: #E5F3EC; color: #1E6B45; }
+  .score-badge.good { background: var(--gold-pale); color: #9B0C23; }
+  .score-badge.needs-work { background: #FDEAEC; color: var(--red-accent); }
 
   /* FEEDBACK PANEL */
   .feedback-panel {
@@ -613,7 +613,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(249,245,238,0.85);
+    background: rgba(243,245,249,0.85);
     z-index: 200;
     align-items: center;
     justify-content: center;
@@ -661,7 +661,7 @@
 
   /* RP GUIDE TOOLKIT */
   .guide-jump { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
-  .guide-jump button { border: 1px solid var(--gold-light); background: var(--gold-pale); color: #8A6010; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .guide-jump button { border: 1px solid var(--gold-light); background: var(--gold-pale); color: #9B0C23; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
   .guide-group { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 0.5rem 0 -4px; }
   .ipa-group { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin: 14px 0 6px; }
   .ipa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
@@ -732,25 +732,25 @@
   .word-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1rem; }
   .word-chip { display:inline-flex; align-items:baseline; gap:4px; padding:4px 10px; border-radius:20px; font-size:14px; font-weight:500; }
   .word-chip small { font-size:11px; opacity:0.75; }
-  .word-chip.ok { background:#EAF4DE; color:#2D6A0F; }
-  .word-chip.meh { background:var(--gold-pale); color:#8A6010; }
-  .word-chip.bad { background:#FDEAEA; color:var(--red-accent); }
-  .word-chip.missed { background:#FDEAEA; color:var(--red-accent); text-decoration:line-through; }
+  .word-chip.ok { background:#E5F3EC; color:#1E6B45; }
+  .word-chip.meh { background:var(--gold-pale); color:#9B0C23; }
+  .word-chip.bad { background:#FDEAEC; color:var(--red-accent); }
+  .word-chip.missed { background:#FDEAEC; color:var(--red-accent); text-decoration:line-through; }
   .word-chip.extra { background:var(--cream); color:var(--ink-light); border:1px dashed var(--border); }
   .demo-badge { background:var(--cream); color:var(--ink-light); border:1px solid var(--border); }
   @media (max-width:480px) { .sub-scores { grid-template-columns:1fr; } }
   .pace-box { background:var(--cream); border-radius:10px; padding:0.9rem 1rem; margin-bottom:1rem; }
   .pace-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em; }
   .pace-label { text-transform:none; letter-spacing:0; font-size:14px; }
-  .pace-label.ok { color:#2D6A0F; } .pace-label.meh { color:#8A6010; } .pace-label.slow, .pace-label.fast { color:var(--red-accent); }
+  .pace-label.ok { color:#1E6B45; } .pace-label.meh { color:#9B0C23; } .pace-label.slow, .pace-label.fast { color:var(--red-accent); }
   .pace-scale { position:relative; height:8px; background:var(--border); border-radius:4px; margin:12px 0 4px; }
-  .pace-sweet { position:absolute; left:37.5%; width:25%; top:0; bottom:0; background:#CFE6B8; border-radius:4px; }
+  .pace-sweet { position:absolute; left:37.5%; width:25%; top:0; bottom:0; background:#C2E2D1; border-radius:4px; }
   .pace-dot { position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--gold); border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.25); }
-  .pace-dot.ok { background:#4A7A27; } .pace-dot.slow, .pace-dot.fast { background:var(--red-accent); }
+  .pace-dot.ok { background:#23408F; } .pace-dot.slow, .pace-dot.fast { background:var(--red-accent); }
   .pace-ends { display:flex; justify-content:space-between; font-size:11px; color:var(--ink-light); }
   .pace-tip { font-size:13px; color:var(--ink); margin-top:8px; line-height:1.5; }
-  .stress-word { display:inline-block; padding:1px 8px; margin:2px 2px 0 0; border-radius:12px; background:#EAF4DE; color:#2D6A0F; font-weight:600; font-size:13px; }
-  .stress-word.bad { background:#FDEAEA; color:var(--red-accent); }
+  .stress-word { display:inline-block; padding:1px 8px; margin:2px 2px 0 0; border-radius:12px; background:#E5F3EC; color:#1E6B45; font-weight:600; font-size:13px; }
+  .stress-word.bad { background:#FDEAEC; color:var(--red-accent); }
   .rep-bars { display:flex; align-items:flex-end; gap:6px; height:110px; padding:0 2px 0; margin-bottom:1rem; }
   .rep-bar { flex:1; display:flex; flex-direction:column; justify-content:flex-end; height:100%; max-width:48px; }
   .rep-bar-fill { background:var(--gold-light); border-radius:6px 6px 0 0; position:relative; min-height:6px; }
@@ -761,10 +761,10 @@
   .rep-line b { color:var(--ink); font-weight:600; text-align:right; }
   .rep-sub { font-size:12px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em; margin:1rem 0 0.4rem; }
   .rep-unlock { background:var(--gold-pale); border:1px dashed var(--gold-light); border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:1rem; }
-  .gram-fix { padding:6px 0; border-top:1px solid #DCE4F1; font-size:14px; }
+  .gram-fix { padding:6px 0; border-top:1px solid #DCE3F4; font-size:14px; }
   .gram-fix:first-of-type { border-top:none; }
   .gram-said { color:var(--red-accent); text-decoration:line-through; text-decoration-thickness:1px; }
-  .gram-better { color:#2D6A0F; font-weight:600; }
+  .gram-better { color:#1E6B45; font-weight:600; }
   .mode-switch { display:flex; gap:6px; background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:1rem; }
   .mode-btn { flex:1; border:none; background:none; padding:9px 10px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; color:var(--ink-muted); cursor:pointer; }
   .mode-btn.active { background:var(--warm-white); color:var(--gold); box-shadow:var(--shadow); }
@@ -784,8 +784,8 @@
   .wotd-card { border-top:3px solid var(--gold); }
   .wotd-word { font-family:'Playfair Display',Georgia,serif; font-size:28px; font-weight:700; color:var(--ink); line-height:1.1; }
   .wotd-status { font-size:14px; color:var(--ink-muted); }
-  .wotd-status.done { color:#2D6A0F; font-weight:600; }
-  .coach-title { font-size:13px; font-weight:600; color:#8A6010; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem; }
+  .wotd-status.done { color:#1E6B45; font-weight:600; }
+  .coach-title { font-size:13px; font-weight:600; color:#9B0C23; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem; }
   .drill { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--gold-light); }
   .drill:first-of-type { border-top:none; }
   .drill-text { font-size:15px; font-weight:500; color:var(--ink); }
@@ -798,10 +798,10 @@
 <nav>
   <div class="nav-brand">
     <svg class="nav-crown" viewBox="0 0 32 32" fill="none">
-      <path d="M5 24h22M8 24l-2-12 6 6 4-10 4 10 6-6-2 12H8z" stroke="#C8973A" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
-      <circle cx="5" cy="11" r="2" fill="#C8973A"/>
-      <circle cx="16" cy="8" r="2" fill="#C8973A"/>
-      <circle cx="27" cy="11" r="2" fill="#C8973A"/>
+      <path d="M5 24h22M8 24l-2-12 6 6 4-10 4 10 6-6-2 12H8z" stroke="#C8102E" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+      <circle cx="5" cy="11" r="2" fill="#C8102E"/>
+      <circle cx="16" cy="8" r="2" fill="#C8102E"/>
+      <circle cx="27" cy="11" r="2" fill="#C8102E"/>
     </svg>
     <div>
       <div class="nav-title">SpeakUp</div>
@@ -900,7 +900,7 @@
         </div>
         <div class="timer-display" id="timerDisplay">0:00</div>
         <button class="action-btn" id="playBtn" onclick="playRecording()" disabled>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 3l8 5-8 5V3z" fill="#5C4F3A"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 3l8 5-8 5V3z" fill="#46506B"/></svg>
           Play Back
         </button>
         <button class="action-btn primary" id="analyzeBtn" onclick="analyzeRecording()" disabled>
@@ -984,7 +984,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v18</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v19</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1255,7 +1255,7 @@ function ipaChartHtml() {
 }
 
 function mouthHtml() {
-  const dots = VOWEL_MAP.map(([s, x, y, w]) => `<g style="cursor:pointer" onclick="speakBritish('${w}', null)"><circle cx="${x}" cy="${y}" r="15" fill="#FAF3DE" stroke="#C8973A"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="#1A1610">${s}</text></g>`).join('');
+  const dots = VOWEL_MAP.map(([s, x, y, w]) => `<g style="cursor:pointer" onclick="speakBritish('${w}', null)"><circle cx="${x}" cy="${y}" r="15" fill="#FDEEF0" stroke="#C8102E"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="#0E1630">${s}</text></g>`).join('');
   const rows = [
     ["Lips together", "p b m", "Press both lips together. /p/ and /b/ pop open; /m/ hums through the nose."],
     ["Lip to teeth", "f v", "Top teeth rest lightly on the lower lip; push air through."],
@@ -1272,9 +1272,9 @@ function mouthHtml() {
   ];
   return `
     <svg class="vowel-chart" viewBox="0 0 320 196" role="img" aria-label="RP vowel chart">
-      <polygon points="18,10 306,10 306,184 120,184" fill="none" stroke="rgba(28,20,10,0.25)" stroke-width="1.5"/>
-      <line x1="56" y1="68" x2="306" y2="68" stroke="rgba(28,20,10,0.12)"/><line x1="88" y1="126" x2="306" y2="126" stroke="rgba(28,20,10,0.12)"/>
-      <line x1="162" y1="10" x2="213" y2="184" stroke="rgba(28,20,10,0.12)"/>
+      <polygon points="18,10 306,10 306,184 120,184" fill="none" stroke="rgba(14,22,48,0.25)" stroke-width="1.5"/>
+      <line x1="56" y1="68" x2="306" y2="68" stroke="rgba(14,22,48,0.12)"/><line x1="88" y1="126" x2="306" y2="126" stroke="rgba(14,22,48,0.12)"/>
+      <line x1="162" y1="10" x2="213" y2="184" stroke="rgba(14,22,48,0.12)"/>
       ${dots}
     </svg>
     <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-light);max-width:420px;margin:0 auto 12px"><span>← front of mouth · tongue high at the top</span><span>back →</span></div>
@@ -1715,8 +1715,8 @@ function grammarHtml(g) {
     <div class="gram-fix"><div><span class="gram-said">${escapeHtml(c.said)}</span> → <span class="gram-better">${escapeHtml(c.better)}</span></div>
     ${c.why ? `<div class="drill-focus">${escapeHtml(c.why)}</div>` : ''}</div>`).join('');
   return `
-    <div class="coach-box" style="background:#F1F5FB;border-color:#C9D6EA">
-      <div class="coach-title" style="color:#2F4B7C">📝 Grammarian</div>
+    <div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA">
+      <div class="coach-title" style="color:#012169">📝 Grammarian</div>
       ${g.summary ? `<div style="font-size:14px;color:var(--ink);margin-bottom:0.5rem;line-height:1.5">${escapeHtml(g.summary)}</div>` : ''}
       ${fixes ? `<div class="rep-sub" style="margin-top:0.5rem">Grammar to fix</div>${fixes}` : '<div class="pace-tip">No grammar slips spotted. Well done.</div>'}
       ${(g.goodWords || []).length ? `<div class="rep-sub">Well chosen</div><div>${g.goodWords.map(w => `<span class="stress-word">${escapeHtml(w)}</span>`).join(' ')}</div>` : ''}
@@ -1728,7 +1728,7 @@ let lastGrammarRecord = null;
 async function loadGrammar(record, attempt = 1) {
   const box = document.getElementById('grammarBox');
   if (!record.heard || record.heard.split(/\s+/).length < 5) { if (box) box.innerHTML = ''; return; }
-  if (box) box.innerHTML = `<div class="coach-box coach-loading" style="background:#F1F5FB;border-color:#C9D6EA">📝 The grammarian is reading what you said...</div>`;
+  if (box) box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading what you said...</div>`;
   try {
     const res = await fetch(scoringServerUrl(), {
       method: 'POST',
@@ -1764,7 +1764,7 @@ async function loadGrammar(record, attempt = 1) {
     const live = document.getElementById('grammarBox');
     if (live) {
       lastGrammarRecord = record;
-      live.innerHTML = `<div class="coach-box" style="background:#F1F5FB;border-color:#C9D6EA;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(String(err && err.message || err))}">
+      live.innerHTML = `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(String(err && err.message || err))}">
         <span style="font-size:14px;color:var(--ink-muted)">📝 ${err && err.busy ? 'The grammarian is busy right now.' : "The grammar check didn't load: " + escapeHtml(String(err && err.message || err).slice(0, 120))}</span>
         <button class="action-btn" onclick="loadGrammar(lastGrammarRecord)">Try again</button></div>`;
     }
@@ -3203,7 +3203,7 @@ function reportStatsHtml(st) {
       ${line('Grammar slips in free talk', st.grammarSlips ? `${st.grammarSlips.slips} in ${st.grammarSlips.talks} talk${st.grammarSlips.talks === 1 ? '' : 's'}` : null)}
     </div>
     ${st.areas.length ? `<div class="rep-sub">Sounds to work on</div><div>${st.areas.map(a => `<span class="stress-word bad">${escapeHtml(a.area)} ×${a.n}</span>`).join(' ')}</div>` : ''}
-    ${st.weakWords.length ? `<div class="rep-sub">Words that keep tripping you up</div><div>${st.weakWords.map(w => `<span class="stress-word" style="background:var(--gold-pale);color:#8A6010">${escapeHtml(w.word)}${w.n > 1 ? ' ×' + w.n : ''}</span>`).join(' ')}</div>` : ''}`;
+    ${st.weakWords.length ? `<div class="rep-sub">Words that keep tripping you up</div><div>${st.weakWords.map(w => `<span class="stress-word" style="background:var(--gold-pale);color:#9B0C23">${escapeHtml(w.word)}${w.n > 1 ? ' ×' + w.n : ''}</span>`).join(' ')}</div>` : ''}`;
 }
 
 function coachReportHtml(rep) {
@@ -3350,7 +3350,7 @@ function renderGuide() {
     <div class="guide-section" id="gs${i}">
       <div class="guide-section-header" onclick="toggleGuideSection(${i})">
         <div class="guide-section-title">${section.title}</div>
-        <svg id="arrow${i}" width="18" height="18" viewBox="0 0 18 18" fill="none" style="transition:transform 0.2s;flex-shrink:0"><path d="M5 7l4 4 4-4" stroke="#C8973A" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg id="arrow${i}" width="18" height="18" viewBox="0 0 18 18" fill="none" style="transition:transform 0.2s;flex-shrink:0"><path d="M5 7l4 4 4-4" stroke="#C8102E" stroke-width="1.8" stroke-linecap="round"/></svg>
       </div>
       <div class="guide-section-body" id="gsb${i}">
         <p style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;line-height:1.6">${section.body}</p>
