@@ -692,6 +692,12 @@
   .topic-btn { text-align:left; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; background:var(--cream); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); cursor:pointer; }
   .topic-btn:hover, .topic-btn.selected { border-color:var(--gold); background:var(--gold-pale); }
   .topic-btn small { display:block; color:var(--ink-light); font-size:12px; margin-top:3px; }
+  .tutor-voice { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin:-0.25rem 0 1rem; }
+  .action-btn.playing { background:var(--gold); color:#fff; border-color:var(--gold); }
+  .voice-pick { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .voice-pick button { border:0; background:var(--cream); padding:7px 11px; font-family:'DM Sans',sans-serif; font-size:13px; color:var(--ink-muted); cursor:pointer; }
+  .voice-pick button.on { background:var(--gold-pale); color:var(--ink); font-weight:600; }
+  .tutor-note { width:100%; text-align:center; font-size:12px; color:var(--ink-light); }
   .coach-box { background:var(--gold-pale); border:1px solid var(--gold-light); border-radius:10px; padding:1rem 1.1rem; margin-top:1rem; }
   .coach-loading { color:var(--ink-muted); font-size:14px; animation:coachPulse 1.4s ease-in-out infinite; }
   @keyframes coachPulse { 50% { opacity:0.5; } }
@@ -833,6 +839,16 @@
         <div class="phrase-tip" id="currentTip"></div>
       </div>
 
+      <div class="tutor-voice" id="tutorVoice" style="display:none">
+        <button class="action-btn" id="tutorBtn" onclick="playTutorVoice(false, this)">🔊 Tutor voice</button>
+        <button class="action-btn" id="tutorSlowBtn" onclick="playTutorVoice(true, this)" title="Hear it slowly">🐢 Slowly</button>
+        <span class="voice-pick" role="group" aria-label="Tutor's voice">
+          <button id="voiceMale" onclick="setTutorVoice('male')">Male</button>
+          <button id="voiceFemale" onclick="setTutorVoice('female')">Female</button>
+        </span>
+        <div class="tutor-note" id="tutorNote"></div>
+      </div>
+
       <div class="waveform-container" id="waveform">
         <div style="color:var(--ink-light);font-size:13px;">Press record to begin</div>
       </div>
@@ -923,7 +939,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v15</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v16</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1014,6 +1030,8 @@ let dataArray = null;
 
 // ========== INIT ==========
 function init() {
+  new MutationObserver(refreshTutorVoice).observe(document.getElementById('currentPhraseDisplay'), { childList: true, subtree: true });
+  refreshTutorVoice();
   renderPhrases();
   renderGuide();
   updateStats();
@@ -1197,38 +1215,74 @@ function practiseWordOfDay() {
 }
 
 // Speak text in a British voice: Azure's neural RP voice when Azure is set up,
-// otherwise the device's own British voice.
+// otherwise the device's own British voice. opts: { slow, voice: 'male'|'female', toggle }
 const ttsCache = {};
 let ttsAudio = null;
-async function speakBritish(text, btn) {
-  if (btn) btn.disabled = true;
+let ttsPlayingBtn = null;
+const TUTOR_VOICES = { male: 'en-GB-RyanNeural', female: 'en-GB-SoniaNeural' };
+let tutorVoice = localStorage.getItem('rp_tutor_voice') === 'female' ? 'female' : 'male';
+
+function stopSpeaking() {
+  if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (ttsPlayingBtn) { ttsPlayingBtn.classList.remove('playing'); ttsPlayingBtn = null; }
+}
+
+async function speakBritish(text, btn, opts = {}) {
+  const voice = opts.voice || tutorVoice;
+  const slow = !!opts.slow;
+  const toggle = !!opts.toggle;
+  if (toggle && btn && ttsPlayingBtn === btn) { stopSpeaking(); return; } // second tap stops
+  stopSpeaking();
+  if (btn && !toggle) btn.disabled = true;
+  if (btn && toggle) { btn.classList.add('playing'); ttsPlayingBtn = btn; }
+  const done = () => { if (btn && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
   try {
-    if (ttsAudio) ttsAudio.pause();
-    let url = ttsCache[text];
+    const key = voice + (slow ? ':slow:' : ':') + text;
+    let url = ttsCache[key];
     if (!url && scoringIsConfigured()) {
       try {
         const eng = await getEngine();
-        if (eng.engine === 'azure') url = ttsCache[text] = await azureTts(text, eng);
+        if (eng.engine === 'azure') url = ttsCache[key] = await azureTts(text, eng, { voice, slow });
       } catch (e) { console.warn('Azure voice unavailable, using device voice', e); }
     }
-    if (url) { ttsAudio = new Audio(url); await ttsAudio.play(); return; }
-    deviceSpeak(text);
+    if (btn && toggle && ttsPlayingBtn !== btn) return; // stopped while loading
+    if (url) {
+      const audio = ttsAudio = new Audio(url);
+      audio.onended = audio.onerror = done;
+      await audio.play();
+      return;
+    }
+    deviceSpeak(text, { voice, slow, onend: done });
   } catch (e) {
     console.warn('Playback failed', e);
-    deviceSpeak(text);
+    deviceSpeak(text, { voice, slow, onend: done });
   } finally {
-    if (btn) setTimeout(() => { btn.disabled = false; }, 600);
+    if (btn && !toggle) setTimeout(() => { btn.disabled = false; }, 600);
   }
 }
 
-async function azureTts(text, eng) {
+function xmlEscape(str) {
+  return String(str).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+}
+
+// Azure neural voices speak with natural RP rhythm, stress and intonation.
+// "Slowly" lowers the pace and adds short pauses between phrases, keeping the melody.
+async function azureTts(text, eng, opts = {}) {
   const SDK = await loadAzureSdk();
   const cfg = SDK.SpeechConfig.fromAuthorizationToken(eng.token, eng.region);
-  cfg.speechSynthesisVoiceName = 'en-GB-RyanNeural';
+  const name = TUTOR_VOICES[opts.voice] || TUTOR_VOICES.male;
+  cfg.speechSynthesisVoiceName = name;
   cfg.speechSynthesisOutputFormat = SDK.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+  const rate = opts.slow ? '-30%' : '-5%';
+  const body = opts.slow
+    ? xmlEscape(text).replace(/([,;:])\s+/g, '$1 <break time="350ms"/> ')
+    : xmlEscape(text);
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-GB">` +
+    `<voice name="${name}"><mstts:silence type="Sentenceboundary" value="${opts.slow ? 600 : 350}ms"/><prosody rate="${rate}">${body}</prosody></voice></speak>`;
   const synth = new SDK.SpeechSynthesizer(cfg, null);
   try {
-    const result = await new Promise((resolve, reject) => synth.speakTextAsync(text, resolve, reject));
+    const result = await new Promise((resolve, reject) => synth.speakSsmlAsync(ssml, resolve, reject));
     if (result.reason !== SDK.ResultReason.SynthesizingAudioCompleted || !result.audioData) throw new Error(result.errorDetails || 'tts-failed');
     return URL.createObjectURL(new Blob([result.audioData], { type: 'audio/mpeg' }));
   } finally {
@@ -1236,17 +1290,79 @@ async function azureTts(text, eng) {
   }
 }
 
-function deviceSpeak(text) {
-  if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); return; }
+const DEVICE_MALE = /Daniel|Ryan|Arthur|Oliver|George|Thomas|UK English Male|\bMale\b/i;
+const DEVICE_FEMALE = /Sonia|Libby|Serena|Kate|Stephanie|Martha|Hazel|Susan|UK English Female|Female/i;
+function deviceSpeak(text, opts = {}) {
+  if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); if (opts.onend) opts.onend(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
-  u.rate = 0.9;
+  u.rate = opts.slow ? 0.7 : 0.92;
   const voices = speechSynthesis.getVoices().filter(v => /en[-_]GB/i.test(v.lang));
-  const pick = voices.find(v => /Google UK English|Daniel|Ryan|Sonia|Libby|Arthur|Serena|Kate/i.test(v.name)) || voices[0];
+  const want = opts.voice === 'female' ? DEVICE_FEMALE : DEVICE_MALE;
+  const pick = voices.find(v => want.test(v.name)) || voices.find(v => /Google UK English/i.test(v.name)) || voices[0];
   if (pick) u.voice = pick;
   else showToast('No British voice on this device, so the accent may differ.');
+  if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
   speechSynthesis.speak(u);
+}
+
+// ========== TUTOR VOICE ==========
+// Hear the practice phrase (or, after a free talk, what you said, with the
+// grammarian's corrections) read in a natural RP voice: male or female,
+// at a natural pace or slowly. Tap again to stop.
+let lastFreeTalkRecord = null;
+let lastFeedbackRecord = null;
+
+function correctedTranscript(record) {
+  let text = (record && record.heard) || '';
+  ((record && record.grammar && record.grammar.corrections) || []).forEach(c => {
+    const i = text.toLowerCase().indexOf(String(c.said).toLowerCase());
+    if (i >= 0) text = text.slice(0, i) + c.better + text.slice(i + c.said.length);
+  });
+  text = text.trim();
+  if (text && !/[.!?]$/.test(text)) text += '.';
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+}
+
+function tutorText() {
+  if (practiceMode === 'free') return lastFreeTalkRecord && lastFreeTalkRecord.phrase === 'Free talk: ' + freeTalkTopic ? correctedTranscript(lastFreeTalkRecord) : '';
+  if (selectedPhrase === null || selectedPhrase === undefined) return '';
+  return currentPhraseText() || '';
+}
+
+function refreshTutorVoice() {
+  const bar = document.getElementById('tutorVoice');
+  if (!bar) return;
+  const text = tutorText();
+  bar.style.display = text ? '' : 'none';
+  document.getElementById('voiceMale').classList.toggle('on', tutorVoice === 'male');
+  document.getElementById('voiceFemale').classList.toggle('on', tutorVoice === 'female');
+  const fixed = practiceMode === 'free' && lastFreeTalkRecord && lastFreeTalkRecord.grammar && (lastFreeTalkRecord.grammar.corrections || []).length;
+  document.getElementById('tutorNote').textContent = practiceMode === 'free'
+    ? 'Hear your free talk spoken in RP' + (fixed ? ', with the grammar fixed.' : '.')
+    : 'Listen first, then copy the tutor’s rhythm, stress and melody.';
+}
+
+function playTutorVoice(slow, btn) {
+  const text = tutorText();
+  if (!text) { showToast(practiceMode === 'free' ? 'Do a free talk first, then hear it in the tutor’s voice.' : 'Pick a phrase first.'); return; }
+  speakBritish(text.slice(0, 1500), btn, { slow, toggle: true });
+}
+
+function setTutorVoice(v) {
+  tutorVoice = v === 'female' ? 'female' : 'male';
+  localStorage.setItem('rp_tutor_voice', tutorVoice);
+  stopSpeaking();
+  refreshTutorVoice();
+}
+
+// The tutor's version from a feedback card (practice page or recordings list).
+function tutorForRecord(id, btn) {
+  const r = id === 'live' ? lastFeedbackRecord : recordings.find(x => x.id === id);
+  if (!r) return;
+  const text = r.mode === 'free' ? correctedTranscript(r) : r.phrase;
+  if (text) speakBritish(text.slice(0, 1500), btn, { toggle: true });
 }
 
 // ========== GRAMMARIAN (free talk) ==========
@@ -1301,6 +1417,7 @@ async function loadGrammar(record, attempt = 1) {
     if (saved) { saved.grammar = g; localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50))); }
     const live = document.getElementById('grammarBox');
     if (live && document.getElementById('feedbackResult')) live.innerHTML = grammarHtml(g);
+    refreshTutorVoice();
   } catch (err) {
     console.warn('Grammarian unavailable', err);
     if (err && err.busy && attempt < 2) { setTimeout(() => loadGrammar(record, attempt + 1), 4000); return; }
@@ -2425,6 +2542,8 @@ function setPracticeMode(mode) {
   } else {
     resetPhraseDisplay('Please select a phrase above');
   }
+  stopSpeaking();
+  refreshTutorVoice();
 }
 
 function resetPhraseDisplay(text) {
@@ -2503,6 +2622,8 @@ function showFeedbackModal(record) {
 
   const existing = document.getElementById('feedbackResult');
   if (existing) existing.remove();
+  lastFeedbackRecord = record;
+  if (record.mode === 'free') { lastFreeTalkRecord = record; setTimeout(refreshTutorVoice, 0); }
 
   const div = document.createElement('div');
   div.id = 'feedbackResult';
@@ -2523,6 +2644,7 @@ function showFeedbackModal(record) {
       </div>
     </div>
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
+    <div style="margin:-0.25rem 0 1rem"><button class="action-btn" onclick="tutorForRecord('live', this)">🔊 ${record.mode === 'free' ? 'Hear it from the tutor' : 'Compare with the tutor'}</button></div>
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
@@ -2583,6 +2705,7 @@ function renderRecordings() {
           ${fillersHtml(r.fillers)}
           ${wordChipsHtml(r.words)}
           <div class="feedback-text">${escapeHtml(r.summary)}</div>
+          ${(r.mode === 'free' ? r.heard : r.phrase) ? `<button class="action-btn" style="margin:0.25rem 0 0.75rem" onclick="tutorForRecord(${r.id}, this)">🔊 Tutor voice</button>` : ''}
           <ul class="tip-list">${(r.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
           ${r.coach ? coachHtml(r.coach) : ''}
           ${r.grammar ? grammarHtml(r.grammar) : ''}
