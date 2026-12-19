@@ -6,6 +6,7 @@
 <title>SpeakUp — Master Received Pronunciation</title>
 <meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
 <meta name="theme-color" content="#C8102E">
+<script>try{var b=localStorage.getItem('rp_bg');if(b&&b!=='navy')document.documentElement.dataset.bg=b;}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,8 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #F3F5F9;
-    --warm-white: #FFFFFF;
+    --cream: #C9D6EE;
+    --warm-white: #E8EEF9;
     --ink: #0E1630;
     --ink-muted: #46506B;
     --ink-light: #8C93A8;
@@ -608,12 +609,30 @@
     50% { opacity: 0.3; }
   }
 
+
+  /* BACKGROUND PICKER: Pale Navy is the default (:root); others are chosen by the user */
+  html[data-bg="white"] { --cream: #F3F5F9; --warm-white: #FFFFFF; }
+  html[data-bg="parchment"] { --cream: #E6D8B8; --warm-white: #F6EEDC; }
+  html[data-bg="stone"] { --cream: #D3D0C8; --warm-white: #EEECE7; }
+  html[data-bg="rose"] { --cream: #F0CDD2; --warm-white: #FBEDEF; }
+  .bg-pick { position: relative; order: 3; margin-left: 12px; }
+  .bg-pick-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--cream); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); }
+  .bg-pick-btn:hover, .bg-pick-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .bg-menu { display: none; position: absolute; right: 0; top: 48px; background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 10px; width: 220px; z-index: 150; }
+  .bg-menu.open { display: block; }
+  .bg-menu-title { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 6px 8px; }
+  .bg-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+  .bg-opt:hover, .bg-opt:focus-visible { background: #F3F5F9; outline: none; }
+  .bg-opt i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); flex: none; }
+  .bg-opt .tick { margin-left: auto; color: var(--gold); font-weight: 700; visibility: hidden; }
+  .bg-opt[aria-checked="true"] .tick { visibility: visible; }
+
   /* LOADING OVERLAY */
   .loading-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(243,245,249,0.85);
+    background: color-mix(in srgb, var(--cream) 85%, transparent);
     z-index: 200;
     align-items: center;
     justify-content: center;
@@ -693,7 +712,8 @@
     .nav-crown { width: 26px; height: 26px; }
     .nav-title { font-size: 17px; }
     .nav-subtitle { font-size: 10px; }
-    .nav-tabs { width: 100%; gap: 2px; overflow-x: auto; }
+    .nav-tabs { width: 100%; gap: 2px; overflow-x: auto; order: 2; }
+    .bg-pick { order: 1; margin-left: auto; }
     .nav-tab { flex: 1; padding: 10px 4px; font-size: 13px; white-space: nowrap; border-radius: 8px 8px 0 0; }
     .nav-tab.active { box-shadow: inset 0 -2px 0 var(--gold); }
     .container { padding: 1rem 0.75rem; }
@@ -813,6 +833,12 @@
     <button class="nav-tab" onclick="showPage('recordings', this)">Recordings</button>
     <button class="nav-tab" onclick="showPage('progress', this)">Progress</button>
     <button class="nav-tab" onclick="showPage('guide', this)">RP Guide</button>
+  </div>
+  <div class="bg-pick">
+    <button class="bg-pick-btn" id="bgPickBtn" aria-label="Background colour" aria-haspopup="true" aria-expanded="false" title="Background colour">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>
+    </button>
+    <div class="bg-menu" id="bgMenu" role="menu" aria-label="Background colour"></div>
   </div>
 </nav>
 
@@ -984,7 +1010,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v19</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v20</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -3451,6 +3477,38 @@ refreshMicList().catch(() => {});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {}));
 }
+
+// ===== BACKGROUND PICKER =====
+(function () {
+  const BGS = [
+    { id: 'navy', name: 'Pale Navy', swatch: '#C9D6EE' },
+    { id: 'white', name: 'Cool White', swatch: '#F3F5F9' },
+    { id: 'parchment', name: 'Parchment', swatch: '#E6D8B8' },
+    { id: 'stone', name: 'Portland Stone', swatch: '#D3D0C8' },
+    { id: 'rose', name: 'Rose Mist', swatch: '#F0CDD2' }
+  ];
+  const btn = document.getElementById('bgPickBtn');
+  const menu = document.getElementById('bgMenu');
+  if (!btn || !menu) return;
+  let current = 'navy';
+  try { const s = localStorage.getItem('rp_bg'); if (BGS.some(b => b.id === s)) current = s; } catch (e) {}
+  function apply(id) {
+    current = id;
+    if (id === 'navy') delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = id;
+    try { localStorage.setItem('rp_bg', id); } catch (e) {}
+    render();
+  }
+  function render() {
+    menu.innerHTML = '<div class="bg-menu-title">Background</div>' + BGS.map(b =>
+      `<button class="bg-opt" role="menuitemradio" aria-checked="${b.id === current}" data-bg="${b.id}"><i style="background:${b.swatch}"></i>${b.name}<span class="tick">✓</span></button>`).join('');
+  }
+  function setOpen(open) { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); }
+  btn.addEventListener('click', e => { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+  menu.addEventListener('click', e => { const o = e.target.closest('.bg-opt'); if (o) { apply(o.dataset.bg); } e.stopPropagation(); });
+  document.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); btn.focus(); } });
+  render();
+})();
 </script>
 </body>
 </html>
