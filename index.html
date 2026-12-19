@@ -636,11 +636,91 @@
     color: var(--ink-muted);
   }
 
-  @media (max-width: 600px) {
-    .hero-stats { gap: 1.5rem; }
-    .nav-tabs { gap: 2px; }
-    .nav-tab { padding: 6px 10px; font-size: 13px; }
-    .phrase-grid { grid-template-columns: 1fr 1fr; }
+  /* COMPACT PRACTICE HEADER */
+  .hero.compact { padding: 1.25rem 1.25rem 1rem; }
+  .hero.compact h1 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin-bottom: 0.6rem; }
+  .stat-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .stat-pill { background: var(--cream); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink-muted); }
+  .stat-pill b { font-family: 'Playfair Display', serif; color: var(--ink); font-size: 15px; margin-right: 3px; }
+
+  /* PHRASE / TOPIC DROPDOWN */
+  .picker-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 0.75rem; }
+  .picker-toggle { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left; }
+  .picker-toggle span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-toggle:hover, .picker-toggle.open { border-color: var(--gold); background: var(--gold-pale); }
+  .picker-toggle .chev { color: var(--gold); transition: transform 0.2s; flex-shrink: 0; }
+  .picker-toggle.open .chev { transform: rotate(180deg); }
+  .picker-mini { padding: 0 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--warm-white); font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
+  .picker-mini:hover { background: var(--cream); }
+  .picker-drop { display: none; max-height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--warm-white); padding: 8px; margin-bottom: 0.75rem; }
+  .picker-drop.open { display: block; }
+  .picker-drop .phrase-grid, .picker-drop .topic-grid { margin-bottom: 0; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+  .picker-drop .phrase-btn { padding: 10px 12px; }
+  .drill-nav { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .drill-nav button { padding: 7px 14px; font-size: 13px; }
+
+  /* RP GUIDE TOOLKIT */
+  .guide-jump { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .guide-jump button { border: 1px solid var(--gold-light); background: var(--gold-pale); color: #8A6010; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .guide-group { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 0.5rem 0 -4px; }
+  .ipa-group { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin: 14px 0 6px; }
+  .ipa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  .ipa-key { border: 1px solid var(--border); background: var(--cream); border-radius: 8px; padding: 8px 4px; text-align: center; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .ipa-key:hover, .ipa-key.playing { border-color: var(--gold); background: var(--gold-pale); }
+  .ipa-key b { display: block; font-size: 20px; color: var(--gold); font-weight: 500; font-family: 'Charis SIL', 'Doulos SIL', 'Lucida Sans Unicode', 'DM Sans', sans-serif; }
+  .ipa-key small { font-size: 12px; color: var(--ink-muted); }
+  .vowel-chart { width: 100%; max-width: 420px; display: block; margin: 6px auto 4px; }
+  .mouth-list { display: grid; gap: 8px; }
+  .mouth-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--border); font-size: 14px; }
+  .mouth-row:first-child { border-top: none; }
+  .mouth-row b { color: var(--ink); }
+  .mouth-row .sym { color: var(--gold); font-weight: 600; }
+  .pair-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+  .pair { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--border); background: var(--cream); border-radius: 8px; padding: 6px 8px; }
+  .pair button { border: 1px solid var(--border); background: var(--warm-white); border-radius: 6px; padding: 6px 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; }
+  .pair button.playing { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .pair small { font-size: 11px; color: var(--ink-light); text-align: center; }
+  .res-list { display: grid; gap: 8px; }
+  .res-item { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); text-decoration: none; color: var(--ink); font-size: 14px; }
+  .res-item:hover { border-color: var(--gold); background: var(--gold-pale); }
+  .res-item span { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .guide-list { padding-left: 1.1rem; font-size: 14px; line-height: 1.6; color: var(--ink); }
+  .guide-list li { margin-bottom: 6px; }
+  .guide-list i { color: var(--ink-muted); }
+
+  @media (max-width: 640px) {
+    nav { flex-wrap: wrap; height: auto; padding: 8px 12px 0; gap: 4px; }
+    .nav-crown { width: 26px; height: 26px; }
+    .nav-title { font-size: 17px; }
+    .nav-subtitle { font-size: 10px; }
+    .nav-tabs { width: 100%; gap: 2px; overflow-x: auto; }
+    .nav-tab { flex: 1; padding: 10px 4px; font-size: 13px; white-space: nowrap; border-radius: 8px 8px 0 0; }
+    .nav-tab.active { box-shadow: inset 0 -2px 0 var(--gold); }
+    .container { padding: 1rem 0.75rem; }
+    .card { padding: 1rem; margin-bottom: 0.9rem; }
+    .card-header { margin-bottom: 0.9rem; }
+    .hero.compact { padding: 1rem 0.75rem 0.85rem; }
+    .page > div:first-child:not(.hero) { padding: 1.25rem 1rem 1rem !important; }
+    .page > div:first-child:not(.hero) h2 { font-size: 23px !important; }
+    .current-phrase-box { padding: 1rem; margin-bottom: 0.9rem; }
+    .current-phrase-box .phrase-main { font-size: 19px; }
+    .waveform-container { height: 44px; margin-bottom: 0.75rem; }
+    .recorder-controls { gap: 10px 12px; }
+    .recorder-controls .action-btn { flex: 1 1 40%; justify-content: center; padding: 11px 12px; }
+    .record-btn { width: 64px; height: 64px; }
+    .mode-btn { font-size: 13px; padding: 9px 6px; }
+    .mini-txt { display: none; }
+    .picker-mini { padding: 0 14px; font-size: 16px; }
+    .ipa-grid { grid-template-columns: repeat(4, 1fr); }
+    .drill-nav button { padding: 7px 10px; }
+    .picker-drop .phrase-grid, .picker-drop .topic-grid, .phrase-grid { grid-template-columns: 1fr; }
+    .sound-cards { grid-template-columns: 1fr 1fr !important; }
+    .guide-section-header { padding: 14px 14px !important; }
+    .guide-section-body { padding: 0 14px 14px !important; }
+    .mouth-row { grid-template-columns: 1fr; gap: 2px; }
+    .action-btn { padding: 10px 16px; }
+    .toast { left: 12px; right: 12px; transform: translateY(120px); max-width: none; }
+    .toast.show { transform: translateY(0); }
   }
 
   /* REAL SCORING */
@@ -740,96 +820,53 @@
 
 <!-- PRACTICE PAGE -->
 <div id="page-practice" class="page active">
-  <div class="hero">
-    <div class="hero-badge">SpeakUp — British RP Accent Trainer</div>
-    <h1>Speak with <span>Received</span> Pronunciation</h1>
-    <p>Record yourself speaking, get real word-by-word pronunciation scores, and track your progress towards a polished British RP accent.</p>
-    <div class="hero-stats">
-      <div class="stat-item">
-        <span class="stat-num" id="stat-sessions">0</span>
-        <span class="stat-label">sessions recorded</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num" id="stat-phrases">12</span>
-        <span class="stat-label">practice phrases</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num" id="stat-avg">—</span>
-        <span class="stat-label">avg. score</span>
-      </div>
+  <div class="hero compact">
+    <h1>Speak <span>RP</span></h1>
+    <div class="stat-pills">
+      <span class="stat-pill"><b id="stat-sessions">0</b>sessions</span>
+      <span class="stat-pill"><b id="stat-phrases">12</b>phrases</span>
+      <span class="stat-pill"><b id="stat-avg">—</b>avg. score</span>
     </div>
   </div>
 
   <div class="container">
 
-    <div id="reportReady" class="card" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid var(--gold)">
-      <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to practise next.</span></div>
-      <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(3)').click()">See my report</button>
-    </div>
-
-    <div id="wordOfDay" class="card wotd-card"></div>
-
-    <!-- PHRASE SELECTOR -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M3 6h14M3 10h10M3 14h6" stroke="#C8973A" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <div class="card-title" id="pickerTitle">Choose a Practice Phrase</div>
-          <div class="card-desc" id="pickerDesc">Select a phrase to practise. Each targets key RP sounds.</div>
-        </div>
-      </div>
+    <!-- PICK + RECORD -->
+    <div class="card" id="practiceCard">
       <div class="mode-switch">
         <button class="mode-btn active" id="modePhrase" onclick="setPracticeMode('phrase')">Practise a phrase</button>
         <button class="mode-btn" id="modeFree" onclick="setPracticeMode('free')">🗣 Free talk</button>
       </div>
-      <div id="freeTalkPanel" style="display:none">
-        <div class="topic-grid" id="topicGrid"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="action-btn" onclick="pickRandomTopic()">Random Topic</button>
-          <button class="action-btn" onclick="document.getElementById('customTopicArea').style.display='block'">My Own Topic</button>
+
+      <div id="phrasePanel">
+        <div class="picker-row">
+          <button class="picker-toggle" id="phraseToggle" onclick="togglePicker('phrase')" aria-expanded="false" aria-controls="phraseDrop"><span id="phraseToggleLabel">Choose a phrase (12)</span><span class="chev">▾</span></button>
+          <button class="picker-mini" onclick="pickRandomPhrase()" title="Random phrase" aria-label="Random phrase">🎲<span class="mini-txt"> Random</span></button>
+          <button class="picker-mini" onclick="showCustomInput()" title="Type my own" aria-label="Type my own phrase">✎<span class="mini-txt"> Own</span></button>
         </div>
-        <div id="customTopicArea" style="display:none;margin-top:12px;">
+        <div class="picker-drop" id="phraseDrop">
+          <div class="phrase-grid" id="phraseGrid"></div>
+        </div>
+        <div id="customInputArea" style="display:none;margin-bottom:0.75rem;">
+          <input type="text" id="customPhraseInput" placeholder="Type any sentence to practise..."
+            style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
+          <button class="action-btn primary" style="margin-top:8px" onclick="useCustomPhrase()">Use This Phrase</button>
+        </div>
+      </div>
+
+      <div id="freeTalkPanel" style="display:none">
+        <div class="picker-row">
+          <button class="picker-toggle" id="topicToggle" onclick="togglePicker('topic')" aria-expanded="false" aria-controls="topicDrop"><span id="topicToggleLabel">Choose a topic</span><span class="chev">▾</span></button>
+          <button class="picker-mini" onclick="pickRandomTopic()" title="Random topic" aria-label="Random topic">🎲<span class="mini-txt"> Random</span></button>
+          <button class="picker-mini" onclick="toggleCustomTopic()" title="My own topic" aria-label="My own topic">✎<span class="mini-txt"> Own</span></button>
+        </div>
+        <div class="picker-drop" id="topicDrop">
+          <div class="topic-grid" id="topicGrid"></div>
+        </div>
+        <div id="customTopicArea" style="display:none;margin-bottom:0.75rem;">
           <input type="text" id="customTopicInput" maxlength="120" placeholder="What would you like to talk about?"
             style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
           <button class="action-btn primary" style="margin-top:8px" onclick="useCustomTopic()">Use This Topic</button>
-        </div>
-      </div>
-      <div id="phrasePanel">
-      <div class="phrase-grid" id="phraseGrid"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="action-btn" onclick="pickRandomPhrase()">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8z" stroke="#5C4F3A" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="#5C4F3A" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Random Phrase
-        </button>
-        <button class="action-btn" onclick="showCustomInput()">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12L4 4l4 6 4-6 2 8" stroke="#5C4F3A" stroke-width="1.5" stroke-linejoin="round"/></svg>
-          Type My Own
-        </button>
-      </div>
-      <div id="customInputArea" style="display:none;margin-top:12px;">
-        <input type="text" id="customPhraseInput" placeholder="Type any sentence to practise..." 
-          style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
-        <button class="action-btn primary" style="margin-top:8px" onclick="useCustomPhrase()">Use This Phrase</button>
-      </div>
-      </div>
-    </div>
-
-    <!-- CURRENT PHRASE + RECORDER -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <rect x="7" y="2" width="6" height="11" rx="3" stroke="#C8973A" stroke-width="1.8"/>
-            <path d="M4 10a6 6 0 0 0 12 0M10 16v2M7 18h6" stroke="#C8973A" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <div class="card-title">Record Your Voice</div>
-          <div class="card-desc">Press the red button to start recording</div>
         </div>
       </div>
 
@@ -838,6 +875,7 @@
         <div class="phrase-ipa" id="currentIPA"></div>
         <div class="phrase-tip" id="currentTip"></div>
       </div>
+      <div class="drill-nav" id="drillNav" style="display:none;margin:-0.5rem 0 1rem"></div>
 
       <div class="tutor-voice" id="tutorVoice" style="display:none">
         <button class="action-btn" id="tutorBtn" onclick="playTutorVoice(this)">🔊 Tutor voice</button>
@@ -876,6 +914,13 @@
           style="margin-left:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);max-width:260px"></select>
       </div>
     </div>
+
+    <div id="reportReady" class="card" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid var(--gold)">
+      <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to practise next.</span></div>
+      <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(3)').click()">See my report</button>
+    </div>
+
+    <div id="wordOfDay" class="card wotd-card"></div>
 
   </div>
 </div>
@@ -939,7 +984,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v17</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v18</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -965,24 +1010,171 @@ const PHRASES = [
 ];
 
 const RP_GUIDE = [
+  // ---------- TOOLKIT ----------
   {
+    group: "Toolkit", jump: "IPA chart",
+    title: "Interactive IPA Chart — All 44 RP Sounds",
+    body: `The International Phonetic Alphabet (IPA) gives every sound one symbol, so you can read exactly how a word is said, whatever the spelling. Dictionaries use it, and so does every phrase in this app. Tap a sound to hear it in a word.`,
+    html: () => ipaChartHtml(),
+    drills: [
+      { text: "She sees cheap sheep", ipa: "/ʃiː siːz tʃiːp ʃiːp/", tip: "Long /iː/: spread your lips slightly, tongue high and forward." },
+      { text: "Put the good book on the wooden hook", ipa: "/pʊt ðə ɡʊd bʊk ɒn ðə ˈwʊdn hʊk/", tip: "Short /ʊ/: lips loosely rounded, never the long /uː/ of 'food'." },
+      { text: "The boy enjoys noisy toys", ipa: "/ðə bɔɪ ɪnˈdʒɔɪz ˈnɔɪzi tɔɪz/", tip: "/ɔɪ/ glides from rounded /ɔ/ to /ɪ/." },
+      { text: "A pleasant measure of leisure", ipa: "/ə ˈpleznt ˈmeʒər əv ˈleʒə/", tip: "/ʒ/ is the voiced partner of /ʃ/, like the 's' in 'vision'." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Mouth positions",
+    title: "Mouth Positions — Tongue, Lips and Jaw",
+    body: `Every sound comes from a position of the tongue, lips and jaw. Practise in front of a mirror: if the position is right, the sound follows. The chart shows where each RP vowel sits in your mouth (tap one to hear it).`,
+    html: () => mouthHtml(),
+    drills: [
+      { text: "Feet, fit, fat, foot, food", ipa: "/fiːt fɪt fæt fʊt fuːd/", tip: "Feel the tongue move from high-front to low, then back and round." },
+      { text: "Peter picked a pepper", ipa: "/ˈpiːtə pɪkt ə ˈpepə/", tip: "/p/: press the lips together, then release a small puff of air." },
+      { text: "Very few vowels vanish", ipa: "/ˈveri fjuː ˈvaʊəlz ˈvænɪʃ/", tip: "/f/ and /v/: top teeth rest lightly on the lower lip." },
+      { text: "Get the cat a cake", ipa: "/ɡet ðə kæt ə keɪk/", tip: "/k/ and /ɡ/: the back of the tongue presses up on the soft palate." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Minimal pairs",
+    title: "Minimal Pairs — Train Your Ear",
+    body: `Minimal pairs are two words that differ by one sound. If you can hear the difference, you can make it. Tap each word, then say both aloud. Practise the pairs that sound the same to you.`,
+    html: () => pairsHtml(),
+    drills: [
+      { text: "Ship or sheep? Live or leave?", ipa: "/ʃɪp ɔː ʃiːp lɪv ɔː liːv/", tip: "Short /ɪ/ is relaxed; long /iː/ is tense and held." },
+      { text: "A full pool, a foolish pull", ipa: "/ə fʊl puːl ə ˈfuːlɪʃ pʊl/", tip: "/ʊ/ is short and loose; /uː/ is long, with rounder lips." },
+      { text: "The cat cut the cart", ipa: "/ðə kæt kʌt ðə kɑːt/", tip: "Three different vowels: /æ/, /ʌ/ and /ɑː/." },
+      { text: "Think, sink, fink — only think is right", ipa: "/θɪŋk sɪŋk fɪŋk/", tip: "/θ/ needs the tongue between the teeth, not behind them." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Connected speech",
+    title: "Connected Speech — How RP Flows",
+    body: `Native RP speakers don't say words one at a time. Sounds link, weaken and blend. These patterns make you sound fluent rather than careful.`,
+    html: () => listHtml([
+      ["Linking R", "An 'r' that's silent at the end of a word comes back when the next word starts with a vowel.", "far away /fɑːr əˈweɪ/, water is /ˈwɔːtər ɪz/"],
+      ["Weak forms", "Small words lose their full vowel and use schwa /ə/ when unstressed.", "to /tə/, for /fə/, and /ən/, of /əv/, can /kən/, was /wəz/"],
+      ["Consonant to vowel", "A final consonant joins on to the next word's vowel.", "an apple /ə ˈnæpl/, turn it off /tɜːn ɪ ˈtɒf/"],
+      ["Elision", "A /t/ or /d/ between two consonants often drops out.", "next day /neks deɪ/, handbag /ˈhæmbæɡ/"],
+      ["Assimilation", "A sound changes to suit the next one.", "ten boys /tem bɔɪz/, did you /ˈdɪdʒuː/"],
+      ["Keep the yod", "RP keeps a /j/ sound after t, d and n in many words.", "tune /tjuːn/, duke /djuːk/, news /njuːz/"]
+    ]),
+    drills: [
+      { text: "Her answer is far away", ipa: "/hər ˈɑːnsər ɪz fɑːr əˈweɪ/", tip: "Linking R: let each 'r' join on to the vowel that follows." },
+      { text: "I want to go for a cup of tea", ipa: "/aɪ wɒnt tə ɡəʊ fər ə kʌp əv tiː/", tip: "Weak forms: 'to', 'for', 'a' and 'of' all use schwa." },
+      { text: "Turn it off and on again", ipa: "/tɜːn ɪ ˈtɒf ən ɒn əˈɡen/", tip: "Join each final consonant to the next word's vowel." },
+      { text: "The new tune on the news", ipa: "/ðə njuː tjuːn ɒn ðə njuːz/", tip: "Keep the /j/: 'nyoo', 'tyoon', not 'noo', 'toon'." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Stress & intonation",
+    title: "Word Stress, Rhythm and Intonation",
+    body: `RP is stress-timed: stressed syllables come at a steady beat, and the syllables in between are squeezed and weakened. The melody of your voice carries meaning, too.`,
+    html: () => listHtml([
+      ["Stress content words", "Nouns, main verbs, adjectives and adverbs carry the beat. Small words stay light.", "I'd LIKE a CUP of TEA."],
+      ["Word stress moves", "The stressed syllable can change in a word family. Stressed vowels are full; the others become schwa.", "PHOtograph, phoTOgraphy, photoGRAPHic"],
+      ["Compounds stress the first part", "A compound noun puts the stress at the front.", "a GREENhouse (for plants) vs a green HOUSE (painted green)"],
+      ["Fall for statements", "Statements and wh-questions fall at the end.", "I live in London ↘. Where do you work ↘?"],
+      ["Rise for yes/no questions", "Yes/no questions usually rise.", "Are you coming ↗?"],
+      ["Fall-rise for politeness", "A fall-rise sounds polite, tentative or 'but…'.", "Well, I suppose so ↘↗."]
+    ]),
+    drills: [
+      { text: "I'd like a cup of tea, please", ipa: "/aɪd ˈlaɪk ə ˈkʌp əv ˈtiː pliːz/", tip: "Stress LIKE, CUP and TEA; keep the small words light." },
+      { text: "Photograph, photography, photographic", ipa: "/ˈfəʊtəɡrɑːf fəˈtɒɡrəfi ˌfəʊtəˈɡræfɪk/", tip: "The stress moves, and so do the full vowels." },
+      { text: "Where do you work? Are you coming?", ipa: "/weə də juː ˈwɜːk ɑː juː ˈkʌmɪŋ/", tip: "Fall on 'work', rise on 'coming'." },
+      { text: "Well, I suppose so", ipa: "/wel aɪ səˈpəʊz səʊ/", tip: "A gentle fall-rise sounds polite and a little unsure." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Common mistakes",
+    title: "Common Mistakes to Avoid",
+    body: `These habits from other accents give the game away. Listen for them in your recordings.`,
+    html: () => listHtml([
+      ["Pronouncing the R", "Saying the 'r' in car, water, bird.", "car /kɑː/, not /kɑːr/"],
+      ["The 'd' sound for T", "Turning water into 'wadder' (the American flap).", "water /ˈwɔːtə/ with a clean /t/"],
+      ["Glottal stops", "Swallowing T: 'bo'le' for bottle. Fine in casual London speech, not in RP.", "bottle /ˈbɒtl/"],
+      ["TH as F or D", "'fink' for think, 'dis' for this.", "think /θɪŋk/, this /ðɪs/"],
+      ["Short A in BATH words", "Using the vowel of 'cat' in bath, path, dance.", "bath /bɑːθ/"],
+      ["A flat GOAT vowel", "A single 'oh' instead of the RP glide.", "go /ɡəʊ/: start at schwa, then round"],
+      ["Dropping H", "'ouse' for house.", "house /haʊs/"],
+      ["Full vowels everywhere", "Giving every syllable equal weight.", "banana /bəˈnɑːnə/, not 'ba-na-na'"]
+    ]),
+    drills: [
+      { text: "The water bottle is in the car", ipa: "/ðə ˈwɔːtə ˈbɒtl ɪz ɪn ðə kɑː/", tip: "Clean /t/ in water and bottle; no R in water or car." },
+      { text: "I think this is the path home", ipa: "/aɪ θɪŋk ðɪs ɪz ðə pɑːθ həʊm/", tip: "Real TH sounds, a long /ɑː/ in path, and an RP /əʊ/ in home." },
+      { text: "Harry's house has a huge hall", ipa: "/ˈhæriz haʊs hæz ə hjuːdʒ hɔːl/", tip: "Say every H." },
+      { text: "A banana and a potato", ipa: "/ə bəˈnɑːnə ənd ə pəˈteɪtəʊ/", tip: "Only one strong syllable in each word; the rest are schwa." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "Daily warm-up",
+    title: "Five-Minute Daily Warm-Up",
+    body: `Like a singer, warm up your mouth before you practise. Five minutes a day beats an hour once a week.`,
+    html: () => `<ol class="guide-list">
+      <li><b>Lip trills (30 s).</b> Blow through loose lips so they buzz, sliding your voice up and down.</li>
+      <li><b>Jaw drops (30 s).</b> Say "ah" /ɑː/ and let your jaw fall open, then relax. RP needs a looser jaw than many accents.</li>
+      <li><b>Tongue taps (30 s).</b> "t-d-n-l, t-d-n-l", quick and crisp on the ridge behind your top teeth.</li>
+      <li><b>Vowel ladder (1 min).</b> Slowly: <i>heed, hid, head, had, hard, hod, hoard, hood, who'd, heard</i>.</li>
+      <li><b>Tongue twisters (1 min).</b> <i>Red lorry, yellow lorry. She sells seashells by the seashore. Thirty-three thousand thoughts.</i></li>
+      <li><b>Shadowing (1 min).</b> Play the Tutor voice, then say the phrase along with it, matching its rhythm and melody.</li>
+      <li><b>Record and compare (30 s).</b> Record one phrase here and compare it with the tutor.</li>
+    </ol>`,
+    drills: [
+      { text: "Heed, hid, head, had, hard, hod, hoard, hood, who'd, heard", ipa: "/hiːd hɪd hed hæd hɑːd hɒd hɔːd hʊd huːd hɜːd/", tip: "The vowel ladder: only the vowel changes." },
+      { text: "Red lorry, yellow lorry", ipa: "/red ˈlɒri ˈjeləʊ ˈlɒri/", tip: "Crisp /r/ and /l/, a short /ɒ/, and a gliding /əʊ/." },
+      { text: "She sells seashells by the seashore", ipa: "/ʃiː selz ˈsiːʃelz baɪ ðə ˈsiːʃɔː/", tip: "Keep /s/ and /ʃ/ apart." },
+      { text: "Thirty-three thousand thoughts", ipa: "/ˈθɜːti θriː ˈθaʊzənd θɔːts/", tip: "Tongue between the teeth for every TH." }
+    ]
+  },
+  {
+    group: "Toolkit", jump: "More resources",
+    title: "Trusted Resources to Go Further",
+    body: `Free, reliable places to hear and check British pronunciation. They open in a new tab.`,
+    html: () => `<div class="res-list">${[
+      ["https://dictionary.cambridge.org/", "Cambridge Dictionary", "UK audio and IPA for any word: tap the UK speaker icon."],
+      ["https://www.oxfordlearnersdictionaries.com/", "Oxford Learner's Dictionaries", "British recordings and IPA, with example sentences."],
+      ["https://www.seeingspeech.ac.uk/", "Seeing Speech (University of Glasgow)", "MRI videos and animations that show the tongue and lips making each sound."],
+      ["https://www.ipachart.com/", "Interactive IPA chart", "Hear every IPA symbol spoken by a phonetician."],
+      ["https://youglish.com/", "YouGlish", "Hear a word in hundreds of real videos: set the accent to UK."],
+      ["https://tophonetics.com/", "toPhonetics", "Paste any English text and get its British IPA transcription."],
+      ["https://www.bbc.co.uk/learningenglish/", "BBC Learning English", "Short pronunciation lessons and videos, in British English."]
+    ].map(([u, t, d]) => `<a class="res-item" href="${u}" target="_blank" rel="noopener noreferrer"><b>${t} ↗</b><span>${d}</span></a>`).join('')}</div>`
+  },
+
+  // ---------- SOUND GUIDE ----------
+  {
+    group: "Sound guide",
     title: "The TRAP-BATH Split — A Key RP Feature",
     body: `In RP, certain words use /ɑː/ where other accents use /æ/. This is often the first thing people notice about an RP accent.`,
     sounds: [
       { sym: "/æ/", name: "TRAP vowel", ex: "cat, man, hand, flat", tip: "Short, front of mouth — 'trap' a vowel in your cat" },
       { sym: "/ɑː/", name: "BATH vowel", ex: "bath, grass, pass, ask", tip: "Long, back of throat — like 'ahh' at the doctor" },
+    ],
+    drills: [
+      { text: "Ask for a glass", ipa: "/ɑːsk fər ə ɡlɑːs/", tip: "Both 'ask' and 'glass' take the long /ɑː/." },
+      { text: "The last path past the castle", ipa: "/ðə lɑːst pɑːθ pɑːst ðə ˈkɑːsl/", tip: "Four BATH words in a row: open your throat for each /ɑː/." },
+      { text: "Pat the cat, then pass the glass", ipa: "/pæt ðə kæt ðen pɑːs ðə ɡlɑːs/", tip: "Contrast: short /æ/ in 'pat, cat', long /ɑː/ in 'pass, glass'." },
+      { text: "Can't you dance after class?", ipa: "/kɑːnt juː dɑːns ˈɑːftə klɑːs/", tip: "Every stressed vowel here is /ɑː/." }
     ]
   },
   {
+    group: "Sound guide",
     title: "Non-Rhotic — Don't Pronounce Final R",
     body: `RP is non-rhotic, meaning the letter 'r' is only pronounced before a vowel. After a vowel or at the end of a word, it disappears and becomes a schwa.`,
     sounds: [
       { sym: "/ə/", name: "Schwa (replaces R)", ex: "butter, water, better", tip: "Unstressed neutral vowel — the most common sound in English" },
       { sym: "/ɪə/", name: "NEAR diphthong", ex: "beer, here, ear, fear", tip: "Two sounds: /ɪ/ gliding into /ə/" },
       { sym: "/ʊə/", name: "CURE diphthong", ex: "pure, cure, sure, tour", tip: "/ʊ/ gliding into /ə/ — many RP speakers use /ɔː/" },
+    ],
+    drills: [
+      { text: "Her brother never parks the car", ipa: "/hə ˈbrʌðə ˈnevə pɑːks ðə kɑː/", tip: "No R sound anywhere: every 'er' is schwa, every 'ar' is /ɑː/." },
+      { text: "Here's a beer for the dear doctor", ipa: "/hɪəz ə bɪə fə ðə dɪə ˈdɒktə/", tip: "NEAR words glide /ɪə/ with no R at the end." },
+      { text: "Are you sure about the tour?", ipa: "/ɑː juː ʃɔːr əˈbaʊt ðə tʊə/", tip: "'Sure' links to 'about' with a light R; 'tour' ends in /ʊə/." },
+      { text: "The water is far away", ipa: "/ðə ˈwɔːtər ɪz fɑːr əˈweɪ/", tip: "Linking R: the R returns only before a vowel." }
     ]
   },
   {
+    group: "Sound guide",
     title: "Pure RP Vowels",
     body: `RP has a rich vowel system with many pure sounds (monophthongs) that are held steady without movement.`,
     sounds: [
@@ -990,9 +1182,16 @@ const RP_GUIDE = [
       { sym: "/ɔː/", name: "THOUGHT vowel", ex: "law, all, thought, war", tip: "Long, rounded — like /ɒ/ but held longer" },
       { sym: "/ɜː/", name: "NURSE vowel", ex: "bird, word, fur, stir", tip: "Long, central — lips unrounded, middle of mouth" },
       { sym: "/uː/", name: "GOOSE vowel", ex: "moon, food, blue, true", tip: "Long, back, rounded — but in RP starts slightly forward" },
+    ],
+    drills: [
+      { text: "Not a lot of hot coffee", ipa: "/nɒt ə lɒt əv hɒt ˈkɒfi/", tip: "Short, rounded /ɒ/ every time, never 'naht'." },
+      { text: "Paul saw all four walls", ipa: "/pɔːl sɔː ɔːl fɔː wɔːlz/", tip: "Long, rounded /ɔː/: hold it steady." },
+      { text: "The third bird heard a word", ipa: "/ðə θɜːd bɜːd hɜːd ə wɜːd/", tip: "/ɜː/ is central and unrounded, with no R." },
+      { text: "Blue moon, cool food", ipa: "/bluː muːn kuːl fuːd/", tip: "Long /uː/, lips rounded but relaxed." }
     ]
   },
   {
+    group: "Sound guide",
     title: "Crisp Consonants",
     body: `RP consonants are precisely articulated. Avoid dropping sounds or blurring them together.`,
     sounds: [
@@ -1000,9 +1199,16 @@ const RP_GUIDE = [
       { sym: "/θ/", name: "TH sound", ex: "think, three, bath", tip: "Tongue tip between teeth — breathe out gently" },
       { sym: "/ð/", name: "Voiced TH", ex: "the, this, father", tip: "Same as /θ/ but voice is on — vibrate the throat" },
       { sym: "/h/", name: "H sound", ex: "house, have, here", tip: "Always pronounce H at the start of words in RP" },
+    ],
+    drills: [
+      { text: "A bit of better butter", ipa: "/ə bɪt əv ˈbetə ˈbʌtə/", tip: "Crisp /t/ in the middle of words, never a 'd' or a glottal stop." },
+      { text: "Thirty-three thousand thoughts", ipa: "/ˈθɜːti θriː ˈθaʊzənd θɔːts/", tip: "Tongue tip between the teeth, breathe out gently." },
+      { text: "This father and that mother", ipa: "/ðɪs ˈfɑːðər ənd ðæt ˈmʌðə/", tip: "Voiced /ð/: same position, with your voice on." },
+      { text: "Harry's hat is in the hall", ipa: "/ˈhæriz hæt ɪz ɪn ðə hɔːl/", tip: "Say every H." }
     ]
   },
   {
+    group: "Sound guide",
     title: "RP Diphthongs — Moving Vowels",
     body: `Diphthongs are sounds that glide from one vowel position to another. RP has many and they are key to the accent's character.`,
     sounds: [
@@ -1010,14 +1216,90 @@ const RP_GUIDE = [
       { sym: "/əʊ/", name: "GOAT diphthong", ex: "go, home, coat, know", tip: "Starts at schwa /ə/, rounds to /ʊ/ — very characteristic of RP" },
       { sym: "/aɪ/", name: "PRICE diphthong", ex: "time, like, high, by", tip: "Open /a/ glides to /ɪ/ — starts quite open in RP" },
       { sym: "/aʊ/", name: "MOUTH diphthong", ex: "how, now, town, house", tip: "Open /a/ glides to /ʊ/ — keep the start sound open" },
+    ],
+    drills: [
+      { text: "Make the cake on a rainy day", ipa: "/meɪk ðə keɪk ɒn ə ˈreɪni deɪ/", tip: "Glide /e/ to /ɪ/ in every FACE word." },
+      { text: "Go home and phone Joe", ipa: "/ɡəʊ həʊm ən fəʊn dʒəʊ/", tip: "Start at schwa, then round: the classic RP /əʊ/." },
+      { text: "Five fine white kites", ipa: "/faɪv faɪn waɪt kaɪts/", tip: "Open start, glide up to /ɪ/." },
+      { text: "How now, brown cow, round the town", ipa: "/haʊ naʊ braʊn kaʊ raʊnd ðə taʊn/", tip: "Open /a/, then round the lips to /ʊ/." }
     ]
   }
 ];
+
+const IPA_SOUNDS = {
+  "Short vowels": [["ɪ","sit"],["e","bed"],["æ","cat"],["ʌ","cup"],["ɒ","hot"],["ʊ","put"],["ə","about"]],
+  "Long vowels": [["iː","see"],["ɑː","car"],["ɔː","saw"],["uː","too"],["ɜː","bird"]],
+  "Diphthongs": [["eɪ","day"],["aɪ","my"],["ɔɪ","boy"],["əʊ","go"],["aʊ","now"],["ɪə","near"],["eə","hair"],["ʊə","pure"]],
+  "Consonants": [["p","pen"],["b","bad"],["t","tea"],["d","did"],["k","cat"],["ɡ","get"],["tʃ","chair"],["dʒ","jam"],
+    ["f","fall"],["v","van"],["θ","thin"],["ð","this"],["s","see"],["z","zoo"],["ʃ","shoe"],["ʒ","vision"],
+    ["h","hat"],["m","man"],["n","now"],["ŋ","sing"],["l","leg"],["r","red"],["j","yes"],["w","wet"]]
+};
+
+// Where each RP vowel sits: x = front (left) to back (right), y = close (top) to open (bottom).
+const VOWEL_MAP = [["iː",40,22,"see"],["ɪ",72,48,"sit"],["e",70,104,"bed"],["æ",96,150,"cat"],["ʌ",214,146,"cup"],["ɑː",262,170,"car"],
+  ["ɒ",292,152,"hot"],["ɔː",282,92,"saw"],["ʊ",226,52,"put"],["uː",262,22,"too"],["ɜː",170,84,"bird"],["ə",150,120,"about"]];
+
+const MINIMAL_PAIRS = [["ship","sheep","ɪ / iː"],["full","fool","ʊ / uː"],["cat","cut","æ / ʌ"],["heart","hut","ɑː / ʌ"],
+  ["cot","caught","ɒ / ɔː"],["bed","bad","e / æ"],["word","ward","ɜː / ɔː"],["coat","caught","əʊ / ɔː"],["here","hair","ɪə / eə"],
+  ["thin","fin","θ / f"],["think","sink","θ / s"],["they","day","ð / d"],["vest","west","v / w"],["light","right","l / r"]];
+
+function speakBtn(word, label) {
+  return `<button class="ipa-key" onclick="speakBritish(${escapeHtml(JSON.stringify(word))}, this, { toggle: true })">${label}</button>`;
+}
+
+function ipaChartHtml() {
+  return Object.entries(IPA_SOUNDS).map(([group, list]) => `
+    <div class="ipa-group">${group}</div>
+    <div class="ipa-grid">${list.map(([sym, w]) => speakBtn(w, `<b>${sym}</b><small>${w}</small>`)).join('')}</div>`).join('') +
+    `<p style="font-size:12px;color:var(--ink-light);margin-top:10px">ː means a long sound. Modern RP speakers often say /eə/ (hair) as a long /ɛː/.</p>`;
+}
+
+function mouthHtml() {
+  const dots = VOWEL_MAP.map(([s, x, y, w]) => `<g style="cursor:pointer" onclick="speakBritish('${w}', null)"><circle cx="${x}" cy="${y}" r="15" fill="#FAF3DE" stroke="#C8973A"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="#1A1610">${s}</text></g>`).join('');
+  const rows = [
+    ["Lips together", "p b m", "Press both lips together. /p/ and /b/ pop open; /m/ hums through the nose."],
+    ["Lip to teeth", "f v", "Top teeth rest lightly on the lower lip; push air through."],
+    ["Tongue between teeth", "θ ð", "Tongue tip just between the teeth. Blow gently; not /f/, /s/ or /d/."],
+    ["Tongue on the ridge", "t d n l s z", "Tongue tip touches (or nearly touches) the bony ridge behind the top teeth. Crisp release for /t/ and /d/."],
+    ["Tongue near the ridge", "r", "Tongue tip comes close to the ridge but doesn't touch or curl back. Lips slightly rounded."],
+    ["Behind the ridge, lips rounded", "ʃ ʒ tʃ dʒ", "Tongue blade raised further back; push the lips forward a little."],
+    ["Back of tongue up", "k ɡ ŋ", "The back of the tongue presses on the soft palate."],
+    ["Open throat", "h", "Mouth ready for the next vowel; just breathe out."],
+    ["Lips spread", "iː ɪ eɪ", "A slight smile; tongue high and forward."],
+    ["Lips rounded", "uː ʊ ɔː ɒ əʊ", "Round the lips; tongue pulled back. /ɔː/ and /ɒ/ are more open."],
+    ["Jaw open, relaxed", "ɑː æ ʌ", "Drop the jaw. /ɑː/ is far back, like 'ahh' at the doctor's."],
+    ["Everything relaxed", "ə ɜː", "Tongue in the middle, lips neutral. The schwa is the laziest sound in English."]
+  ];
+  return `
+    <svg class="vowel-chart" viewBox="0 0 320 196" role="img" aria-label="RP vowel chart">
+      <polygon points="18,10 306,10 306,184 120,184" fill="none" stroke="rgba(28,20,10,0.25)" stroke-width="1.5"/>
+      <line x1="56" y1="68" x2="306" y2="68" stroke="rgba(28,20,10,0.12)"/><line x1="88" y1="126" x2="306" y2="126" stroke="rgba(28,20,10,0.12)"/>
+      <line x1="162" y1="10" x2="213" y2="184" stroke="rgba(28,20,10,0.12)"/>
+      ${dots}
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-light);max-width:420px;margin:0 auto 12px"><span>← front of mouth · tongue high at the top</span><span>back →</span></div>
+    <div class="mouth-list">${rows.map(([a, s, d]) => `<div class="mouth-row"><div><b>${a}</b><br><span class="sym">${s}</span></div><div>${d}</div></div>`).join('')}</div>
+    <p style="font-size:13px;color:var(--ink-muted);margin-top:10px">Want to see it? <a href="https://www.seeingspeech.ac.uk/" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Seeing Speech ↗</a> has MRI videos of a real mouth making each sound.</p>`;
+}
+
+function pairsHtml() {
+  return `<div class="pair-list">${MINIMAL_PAIRS.map(([a, b, s]) => `
+    <div class="pair">
+      <button onclick="speakBritish('${a}', this, { toggle: true })">🔊 ${a}</button>
+      <small>${s}</small>
+      <button onclick="speakBritish('${b}', this, { toggle: true })">🔊 ${b}</button>
+    </div>`).join('')}</div>`;
+}
+
+function listHtml(rows) {
+  return `<div class="mouth-list">${rows.map(([a, d, ex]) => `<div class="mouth-row"><div><b>${a}</b></div><div>${d}<br><i style="color:var(--gold)">${ex}</i></div></div>`).join('')}</div>`;
+}
 
 
 // ========== STATE ==========
 let recordings = JSON.parse(localStorage.getItem('rp_recordings') || '[]');
 let selectedPhrase = null;
+let guideDrill = null; // a drill set opened from the RP Guide: { section, idx }
 let customPhraseText = '';
 let isRecording = false;
 let currentAudioBlob = null;
@@ -1063,7 +1345,10 @@ function renderPhrases() {
 
 function selectPhrase(i) {
   selectedPhrase = i;
+  guideDrill = null;
   renderPhrases();
+  closePickers();
+  updatePickerLabels();
   const p = PHRASES[i];
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">"${p.text}"</div>
@@ -1071,6 +1356,44 @@ function selectPhrase(i) {
     <div class="phrase-tip">${p.tip}</div>
   `;
   showToast('Phrase selected — press record when ready!');
+}
+
+// The phrase and topic lists open like a drop-down, and close once you choose.
+function togglePicker(kind) {
+  const drop = document.getElementById(kind === 'topic' ? 'topicDrop' : 'phraseDrop');
+  const btn = document.getElementById(kind === 'topic' ? 'topicToggle' : 'phraseToggle');
+  const open = !drop.classList.contains('open');
+  closePickers();
+  drop.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) {
+    const sel = drop.querySelector('.selected');
+    if (sel) sel.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function closePickers() {
+  ['phrase', 'topic'].forEach(k => {
+    const drop = document.getElementById(k + 'Drop');
+    const btn = document.getElementById(k + 'Toggle');
+    if (drop) drop.classList.remove('open');
+    if (btn) { btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+}
+
+function updatePickerLabels() {
+  const pl = document.getElementById('phraseToggleLabel');
+  if (pl) pl.textContent = typeof selectedPhrase === 'number'
+    ? 'Phrase ' + (selectedPhrase + 1) + '/' + PHRASES.length + ' · ' + PHRASES[selectedPhrase].category
+    : 'Choose a phrase (' + PHRASES.length + ')';
+  const tl = document.getElementById('topicToggleLabel');
+  if (tl) tl.textContent = freeTalkTopic ? 'Topic: ' + freeTalkTopic : 'Choose a topic (' + TOPICS.length + ')';
+}
+
+function placeUnderPractice(div) {
+  const card = document.getElementById('practiceCard');
+  card.parentNode.insertBefore(div, card.nextSibling);
 }
 
 function pickRandomPhrase() {
@@ -1511,11 +1834,15 @@ async function loadCoaching(record, attempt = 1) {
   }
 }
 
-function practiseDrill(text) {
+function practiseDrill(text, fromGuide) {
   if (practiceMode !== 'phrase') setPracticeMode('phrase');
+  if (!fromGuide) guideDrill = null;
   selectedPhrase = 'custom';
   customPhraseText = text;
   renderPhrases();
+  closePickers();
+  updatePickerLabels();
+  renderDrillNav();
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">"${escapeHtml(text)}"</div>
     <div class="phrase-ipa">Coach's drill</div>
@@ -1530,6 +1857,15 @@ function practiseDrill(text) {
 function showCustomInput() {
   const area = document.getElementById('customInputArea');
   area.style.display = area.style.display === 'none' ? 'block' : 'none';
+  closePickers();
+  if (area.style.display === 'block') document.getElementById('customPhraseInput').focus();
+}
+
+function toggleCustomTopic() {
+  const area = document.getElementById('customTopicArea');
+  area.style.display = area.style.display === 'none' ? 'block' : 'none';
+  closePickers();
+  if (area.style.display === 'block') document.getElementById('customTopicInput').focus();
 }
 
 function useCustomPhraseText(val) {
@@ -1544,6 +1880,10 @@ function useCustomPhrase() {
   if (!val) return;
   selectedPhrase = 'custom';
   customPhraseText = val;
+  guideDrill = null;
+  renderPhrases();
+  renderDrillNav();
+  updatePickerLabels();
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">"${escapeHtml(val)}"</div>
     <div class="phrase-ipa">Custom phrase</div>
@@ -1666,7 +2006,7 @@ async function startRecording() {
 
   isRecording = true;
   document.getElementById('recordBtn').classList.add('recording');
-  document.getElementById('recLabel').textContent = 'Recording...';
+  document.getElementById('recLabel').textContent = 'Tap to stop';
   document.getElementById('playBtn').disabled = true;
   document.getElementById('analyzeBtn').disabled = true;
 
@@ -1676,7 +2016,8 @@ async function startRecording() {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
     document.getElementById('timerDisplay').textContent = `${m}:${s.toString().padStart(2,'0')}`;
-    if (seconds >= MAX_RECORD_SECONDS && isRecording) stopRecording();
+    // No time limit: you stop when you're done. A very long safety stop keeps the phone's memory safe.
+    if (seconds >= SAFETY_STOP_SECONDS && isRecording) { stopRecording(); showToast('Stopped at 15 minutes to keep your phone running smoothly.'); }
   }, 1000);
 
   startWaveformAnimation();
@@ -1757,9 +2098,11 @@ function playRecording() {
 // Which one is used is decided by the app's small private server
 // (server/token-worker.js), which also keeps the secret keys out of this page.
 
-const PHRASE_MAX_SECONDS = 25;   // a phrase is scored in one go (Azure limit is about 30 s)
-const FREE_TALK_MAX_SECONDS = 60; // free talk is scored in sections
-let MAX_RECORD_SECONDS = PHRASE_MAX_SECONDS;
+// Recording runs until you press Stop. Only a 15-minute safety stop remains.
+const SAFETY_STOP_SECONDS = 15 * 60;
+// The Gemini scoring server takes up to about 90 seconds of audio; longer
+// recordings are scored on their first 85 seconds.
+const GEMINI_MAX_SCORED_SECONDS = 85;
 const AZURE_SDK_URL = 'https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 
 function scoringServerUrl() {
@@ -1852,7 +2195,13 @@ function arrayBufferToBase64(buf) {
 }
 
 async function assessWithGemini(blob, phrase, mode) {
-  const wav = pcmToWav(await blobToPcm16k(blob));
+  let pcm = await blobToPcm16k(blob);
+  const maxBytes = GEMINI_MAX_SCORED_SECONDS * 16000 * 2;
+  if (pcm.byteLength > maxBytes) {
+    pcm = pcm.slice(0, maxBytes);
+    setTimeout(() => showToast('Long recording: the first ' + GEMINI_MAX_SCORED_SECONDS + ' seconds were scored.'), 2500);
+  }
+  const wav = pcmToWav(pcm);
   const res = await fetch(scoringServerUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1936,7 +2285,7 @@ async function assessFreeTalkWithAzure(blob, token, region) {
     };
     recognizer.sessionStopped = () => finish();
     recognizer.startContinuousRecognitionAsync(() => {}, err => finish(new Error('azure-' + err)));
-    setTimeout(() => finish(new Error('azure-timeout')), 90000);
+    setTimeout(() => finish(new Error('azure-timeout')), Math.max(90000, (pcm.byteLength / 32000) * 1000 + 60000));
   });
 }
 
@@ -2444,7 +2793,7 @@ function showMicHelp(heardSomething, level) {
     </ul>
     ${level !== undefined ? `<div style="font-size:11px;color:var(--ink-light);margin-top:0.75rem">Mic level: ${(level * 100).toFixed(2)}%</div>` : ''}
     <div style="margin-top:1rem"><button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button></div>`;
-  document.querySelector('#page-practice .container').appendChild(div);
+  placeUnderPractice(div);
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -2494,7 +2843,7 @@ function showSetupNeeded() {
       once the app's scoring server is connected. We no longer show made-up scores.
     </div>
     <div style="margin-top:1rem"><button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button></div>`;
-  document.querySelector('#page-practice .container').appendChild(div);
+  placeUnderPractice(div);
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -2538,15 +2887,14 @@ let freeTalkTopic = '';
 
 function setPracticeMode(mode) {
   practiceMode = mode;
-  MAX_RECORD_SECONDS = mode === 'free' ? FREE_TALK_MAX_SECONDS : PHRASE_MAX_SECONDS;
   document.getElementById('modePhrase').classList.toggle('active', mode === 'phrase');
   document.getElementById('modeFree').classList.toggle('active', mode === 'free');
   document.getElementById('phrasePanel').style.display = mode === 'phrase' ? '' : 'none';
   document.getElementById('freeTalkPanel').style.display = mode === 'free' ? '' : 'none';
-  document.getElementById('pickerTitle').textContent = mode === 'free' ? 'Free Talk' : 'Choose a Practice Phrase';
-  document.getElementById('pickerDesc').textContent = mode === 'free'
-    ? 'Pick a topic and speak naturally for 30 to 60 seconds. We score the words you actually say.'
-    : 'Select a phrase to practise. Each targets key RP sounds.';
+  closePickers();
+  if (mode === 'free') { guideDrill = null; }
+  renderDrillNav();
+  updatePickerLabels();
   const fb = document.getElementById('feedbackResult');
   if (fb) fb.remove();
   if (mode === 'free') {
@@ -2575,6 +2923,8 @@ function renderTopics() {
 function chooseTopic(i) {
   freeTalkTopic = TOPICS[i].t;
   renderTopics();
+  closePickers();
+  updatePickerLabels();
   showFreeTalkTopic(TOPICS[i].hint);
 }
 
@@ -2588,6 +2938,7 @@ function useCustomTopic() {
   freeTalkTopic = val.slice(0, 120);
   document.getElementById('customTopicArea').style.display = 'none';
   renderTopics();
+  updatePickerLabels();
   showFreeTalkTopic();
 }
 
@@ -2597,7 +2948,7 @@ function showFreeTalkTopic(hint) {
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">${escapeHtml(freeTalkTopic)}</div>
     <div class="phrase-ipa">${escapeHtml(hint)}</div>
-    <div class="phrase-tip">Speak for 30 to 60 seconds. Recording stops by itself at 1 minute.</div>
+    <div class="phrase-tip">Speak for as long as you like (30 to 90 seconds works well), then tap Stop.</div>
     <div class="phrase-tip">⭐ Bonus: try to use today's word, <b>${escapeHtml(wordOfDay().w)}</b>.</div>`;
   showToast('Topic ready! Press record when you are.');
 }
@@ -2679,7 +3030,7 @@ function showFeedbackModal(record) {
     </div>
   `;
 
-  document.querySelector('#page-practice .container').appendChild(div);
+  placeUnderPractice(div);
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   showToast(`Score: ${record.score}/100 — ${record.grade}!`);
 
@@ -2989,15 +3340,21 @@ function renderProgress() {
 
 // ========== RP GUIDE ==========
 function renderGuide() {
-  document.getElementById('guideSections').innerHTML = RP_GUIDE.map((section, i) => `
-    <div class="guide-section">
+  let lastGroup = '';
+  const jumps = RP_GUIDE.map((s, i) => s.jump ? `<button onclick="openGuideSection(${i})">${s.jump}</button>` : '').join('');
+  document.getElementById('guideSections').innerHTML = `<div class="guide-jump">${jumps}<button onclick="openGuideSection(${RP_GUIDE.findIndex(s => s.group === 'Sound guide')})">Key RP sounds</button></div>` +
+    RP_GUIDE.map((section, i) => {
+      const head = section.group !== lastGroup ? `<div class="guide-group">${section.group === 'Toolkit' ? 'Toolkit' : 'Key RP sounds'}</div>` : '';
+      lastGroup = section.group;
+      return head + `
+    <div class="guide-section" id="gs${i}">
       <div class="guide-section-header" onclick="toggleGuideSection(${i})">
         <div class="guide-section-title">${section.title}</div>
         <svg id="arrow${i}" width="18" height="18" viewBox="0 0 18 18" fill="none" style="transition:transform 0.2s;flex-shrink:0"><path d="M5 7l4 4 4-4" stroke="#C8973A" stroke-width="1.8" stroke-linecap="round"/></svg>
       </div>
       <div class="guide-section-body" id="gsb${i}">
         <p style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;line-height:1.6">${section.body}</p>
-        <div class="sound-cards">
+        ${section.sounds ? `<div class="sound-cards">
           ${section.sounds.map(s => `
             <div class="sound-card">
               <span class="sound-symbol">${s.sym}</span>
@@ -3006,13 +3363,14 @@ function renderGuide() {
               <div class="sound-tip">${s.tip}</div>
             </div>
           `).join('')}
-        </div>
-        <button class="action-btn" style="margin-top:14px" onclick="practiceThisSection('${section.title}')">
-          Practise These Sounds ↗
-        </button>
+        </div>` : ''}
+        ${section.html ? section.html() : ''}
+        ${section.drills ? `<button class="action-btn primary" style="margin-top:14px" onclick="practiceThisSection(${i})">
+          Practise These Sounds ↗ <span style="opacity:0.8;font-weight:400">(${section.drills.length} drills)</span>
+        </button>` : ''}
       </div>
-    </div>
-  `).join('');
+    </div>`;
+    }).join('');
 }
 
 function toggleGuideSection(i) {
@@ -3023,10 +3381,55 @@ function toggleGuideSection(i) {
   arrow.style.transform = isOpen ? '' : 'rotate(180deg)';
 }
 
-function practiceThisSection(title) {
-  showPage('practice');
-  document.querySelector('.nav-tab').click();
-  showToast('Select a phrase and start recording!');
+function openGuideSection(i) {
+  if (!document.getElementById('gsb' + i).classList.contains('open')) toggleGuideSection(i);
+  document.getElementById('gs' + i).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// "Practise These Sounds" opens the practice page with that section's drills
+// loaded one at a time, with Previous / Next to step through them.
+
+function practiceThisSection(i) {
+  guideDrill = { section: i, idx: 0 };
+  loadGuideDrill();
+}
+
+function loadGuideDrill() {
+  if (!guideDrill) return;
+  const sec = RP_GUIDE[guideDrill.section];
+  const d = sec.drills[guideDrill.idx];
+  practiseDrill(d.text, true);
+  document.getElementById('currentPhraseDisplay').innerHTML = `
+    <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(sec.jump || sec.title.split(' — ')[0])} · drill ${guideDrill.idx + 1} of ${sec.drills.length}</div>
+    <div class="phrase-main">"${escapeHtml(d.text)}"</div>
+    <div class="phrase-ipa">${escapeHtml(d.ipa)}</div>
+    <div class="phrase-tip">${escapeHtml(d.tip)}</div>`;
+}
+
+function stepGuideDrill(delta) {
+  if (!guideDrill) return;
+  const n = RP_GUIDE[guideDrill.section].drills.length;
+  guideDrill.idx = (guideDrill.idx + delta + n) % n;
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  loadGuideDrill();
+}
+
+function backToGuide() {
+  const i = guideDrill ? guideDrill.section : 0;
+  document.querySelector('.nav-tab:nth-child(4)').click();
+  setTimeout(() => openGuideSection(i), 50);
+}
+
+function renderDrillNav() {
+  const nav = document.getElementById('drillNav');
+  if (!nav) return;
+  if (!guideDrill || practiceMode !== 'phrase') { nav.style.display = 'none'; nav.innerHTML = ''; return; }
+  nav.style.display = '';
+  nav.innerHTML = `
+    <button class="action-btn" onclick="stepGuideDrill(-1)">‹ Previous</button>
+    <button class="action-btn" onclick="stepGuideDrill(1)">Next drill ›</button>
+    <button class="action-btn" onclick="backToGuide()">↩ Back to guide</button>`;
 }
 
 // ========== UTILS ==========
