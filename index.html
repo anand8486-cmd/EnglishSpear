@@ -2219,6 +2219,9 @@ function updatePickerLabels() {
 function placeUnderPractice(div) {
   const dockEl = document.getElementById('soundDock');
   if (dockEl && dockEl.contains(document.getElementById('recorderBlock'))) { dockEl.appendChild(div); return; }
+  // Read Aloud: show the result right under the passage being read.
+  const reader = document.getElementById('readerPanel');
+  if (reader && reader.contains(document.getElementById('recorderBlock'))) { reader.appendChild(div); return; }
   const card = document.getElementById('practiceCard');
   card.parentNode.insertBefore(div, card.nextSibling);
 }
