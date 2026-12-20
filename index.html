@@ -2438,8 +2438,22 @@ async function azureTts(text, eng, opts = {}) {
 
 const DEVICE_MALE = /Daniel|Ryan|Arthur|Oliver|George|Thomas|UK English Male|\bMale\b/i;
 const DEVICE_FEMALE = /Sonia|Libby|Serena|Kate|Stephanie|Martha|Hazel|Susan|UK English Female|Female/i;
-function deviceSpeak(text, opts = {}) {
+function deviceSpeak(text, opts = {}, waited) {
   if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); if (opts.onend) opts.onend(); return; }
+  // Some browsers (Chrome on Windows) load their voices a moment after the
+  // page opens: wait for them once, up to a second, before speaking.
+  if (!waited && !speechSynthesis.getVoices().length) {
+    let go = () => { if (go) { const f = go; go = null; speechSynthesis.removeEventListener('voiceschanged', f); deviceSpeak(text, opts, true); } };
+    speechSynthesis.addEventListener('voiceschanged', go);
+    setTimeout(() => go && go(), 1000);
+    return;
+  }
+  // Chrome can drop speech that starts straight after cancel(), so give it a beat.
+  if (!waited && (speechSynthesis.speaking || speechSynthesis.pending)) {
+    speechSynthesis.cancel();
+    setTimeout(() => deviceSpeak(text, opts, true), 120);
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
@@ -2450,7 +2464,9 @@ function deviceSpeak(text, opts = {}) {
   if (pick) u.voice = pick;
   else showToast('No British voice on this device, so the accent may differ.');
   if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
+  deviceSpeak.last = u; // keep a reference so the browser doesn't drop it mid-sentence
   speechSynthesis.speak(u);
+  speechSynthesis.resume(); // Chrome sometimes leaves speech paused
 }
 
 // ========== TUTOR VOICE ==========
@@ -4240,6 +4256,9 @@ function renderDrillNav() {
 // Five levels, each split into short sessions. A session is a few phrases
 // (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
 const PASS_MARK = 75;
+// While the app is being built, every level, session and Read Aloud is open.
+// Set this to true at public launch to switch the locks and the Pro screen back on.
+const LOCKS_ON = false;
 const LEVELS = [
   { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
     { t: 'The short "a" /æ/', words: 'cat · hand · black', tip: 'Open your mouth wide and keep the sound short: /æ/, not "e" and not the long "ah".', items: [
@@ -4345,10 +4364,11 @@ const isDone = (L, s) => lv.done.includes(sKey(L, s));
 const levelDone = L => LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
 function highestDone() { let h = 0; LEVELS.forEach(l => { if (levelDone(l.n)) h = Math.max(h, l.n); }); return h; }
 function frontier() { return Math.min(LEVELS.length, Math.max(lv.placement || 1, highestDone() + 1)); }
-const proLocked = L => !LEVELS[L - 1].free && !proPreview;
+const proLocked = L => LOCKS_ON && !LEVELS[L - 1].free && !proPreview;
 function sessionState(L, s) {
   if (proLocked(L)) return 'pro';
   if (isDone(L, s)) return 'done';
+  if (!LOCKS_ON) return 'open';
   const f = frontier();
   if (L < f) return 'open';
   if (L > f) return 'locked';
@@ -4368,8 +4388,9 @@ function renderLevels() {
   const f = frontier();
   host.querySelector('#lvList').innerHTML = LEVELS.map(l => {
     const d = l.sessions.filter((x, s) => isDone(l.n, s)).length;
-    const lock = proLocked(l.n) ? 'Pro' : l.n > f ? 'Locked' : (l.free ? 'Free' : 'Pro');
-    return `<button class="lv-btn ${selLevel === l.n ? 'sel' : ''} ${l.n > f || proLocked(l.n) ? 'locked' : ''}" onclick="pickLevel(${l.n})">
+    const shut = LOCKS_ON && (l.n > f || proLocked(l.n));
+    const lock = proLocked(l.n) ? 'Pro' : shut ? 'Locked' : (l.free ? 'Free' : 'Pro');
+    return `<button class="lv-btn ${selLevel === l.n ? 'sel' : ''} ${shut ? 'locked' : ''}" onclick="pickLevel(${l.n})">
       <span class="lv-num">${l.n}</span>
       <span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>${d} of ${l.sessions.length} sessions done</small>
       <span class="lv-bar"><i style="width:${Math.round(d / l.sessions.length * 100)}%"></i></span></span>
@@ -4557,7 +4578,7 @@ function placementQuestion() {
   lvModal(`<p class="lvm-small">Question ${pq + 1} of ${PLACEMENT.length} · checks Level ${L}</p>
     <div class="lvm-prog"><i style="width:${pq / PLACEMENT.length * 100}%"></i></div>
     <h3>${escapeHtml(t)}</h3>
-    ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this)">🔊 Hear it</button>` : ''}
+    ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this, { toggle: true })">🔊 Hear it</button>` : ''}
     <div class="lvm-opts">${opts.map((o, i) => `<button onclick="placementAnswer(${i})">${escapeHtml(o)}</button>`).join('')}</div>
     <div class="lvm-row"><button class="action-btn" onclick="closeLvModal()">Stop the check</button></div>`);
 }
@@ -4582,7 +4603,7 @@ function placementAnswer(i) {
 // ========== READ ALOUD ==========
 let readBook = null; // { meta, data, ch, passages, idx }
 let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
-const readUnlocked = () => frontier() >= 4 || highestDone() >= 3;
+const readUnlocked = () => !LOCKS_ON || frontier() >= 4 || highestDone() >= 3;
 
 function renderShelf() {
   const el = document.getElementById('bookShelf');
@@ -4639,13 +4660,13 @@ function makePassages(paras) {
     let cur = '';
     sents.forEach(s => {
       s = s.trim(); if (!s) return;
-      if (s.length > 320) {
+      if (s.length > 300) {
         if (cur) { out.push(cur); cur = ''; }
         let part = '';
         s.split(/(?<=[,;:])\s+/).forEach(w => { if ((part + ' ' + w).length > 300 && part) { out.push(part); part = w; } else part = part ? part + ' ' + w : w; });
         if (part) out.push(part);
         // A very long stretch with no commas: break it between words.
-        for (let k = out.length - 1; k >= 0 && out[k].length > 320; k--) {
+        for (let k = out.length - 1; k >= 0 && out[k].length > 300; k--) {
           const words = out[k].split(' '); const pieces = []; let cur2 = '';
           words.forEach(w => { if ((cur2 + ' ' + w).length > 280 && cur2) { pieces.push(cur2); cur2 = w; } else cur2 = cur2 ? cur2 + ' ' + w : w; });
           if (cur2) pieces.push(cur2);
