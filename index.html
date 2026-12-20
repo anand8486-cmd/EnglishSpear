@@ -2438,8 +2438,22 @@ async function azureTts(text, eng, opts = {}) {
 
 const DEVICE_MALE = /Daniel|Ryan|Arthur|Oliver|George|Thomas|UK English Male|\bMale\b/i;
 const DEVICE_FEMALE = /Sonia|Libby|Serena|Kate|Stephanie|Martha|Hazel|Susan|UK English Female|Female/i;
-function deviceSpeak(text, opts = {}) {
+function deviceSpeak(text, opts = {}, waited) {
   if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); if (opts.onend) opts.onend(); return; }
+  // Some browsers (Chrome on Windows) load their voices a moment after the
+  // page opens: wait for them once, up to a second, before speaking.
+  if (!waited && !speechSynthesis.getVoices().length) {
+    let go = () => { if (go) { const f = go; go = null; speechSynthesis.removeEventListener('voiceschanged', f); deviceSpeak(text, opts, true); } };
+    speechSynthesis.addEventListener('voiceschanged', go);
+    setTimeout(() => go && go(), 1000);
+    return;
+  }
+  // Chrome can drop speech that starts straight after cancel(), so give it a beat.
+  if (!waited && (speechSynthesis.speaking || speechSynthesis.pending)) {
+    speechSynthesis.cancel();
+    setTimeout(() => deviceSpeak(text, opts, true), 120);
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
@@ -2450,7 +2464,9 @@ function deviceSpeak(text, opts = {}) {
   if (pick) u.voice = pick;
   else showToast('No British voice on this device, so the accent may differ.');
   if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
+  deviceSpeak.last = u; // keep a reference so the browser doesn't drop it mid-sentence
   speechSynthesis.speak(u);
+  speechSynthesis.resume(); // Chrome sometimes leaves speech paused
 }
 
 // ========== TUTOR VOICE ==========
@@ -4557,7 +4573,7 @@ function placementQuestion() {
   lvModal(`<p class="lvm-small">Question ${pq + 1} of ${PLACEMENT.length} · checks Level ${L}</p>
     <div class="lvm-prog"><i style="width:${pq / PLACEMENT.length * 100}%"></i></div>
     <h3>${escapeHtml(t)}</h3>
-    ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this)">🔊 Hear it</button>` : ''}
+    ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this, { toggle: true })">🔊 Hear it</button>` : ''}
     <div class="lvm-opts">${opts.map((o, i) => `<button onclick="placementAnswer(${i})">${escapeHtml(o)}</button>`).join('')}</div>
     <div class="lvm-row"><button class="action-btn" onclick="closeLvModal()">Stop the check</button></div>`);
 }
