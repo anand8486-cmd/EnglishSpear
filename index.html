@@ -1002,13 +1002,21 @@
   .read-title b { display: block; font: 700 22px 'Playfair Display', serif; }
   .read-title small { color: var(--ink-muted); font-size: 13px; }
   .read-ch { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 14px; color: var(--ink-muted); }
-  .read-ch select { flex: 1; max-width: 420px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); font: 15px 'DM Sans', sans-serif; color: var(--ink); }
+  .read-ch select { flex: 1; min-width: 0; width: 100%; max-width: 420px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); font: 15px 'DM Sans', sans-serif; color: var(--ink); }
   .read-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); margin-bottom: 14px; }
   .read-prog i { flex: 1; height: 5px; border-radius: 3px; background: var(--cream); }
   .read-prog i b { display: block; height: 100%; border-radius: 3px; background: var(--british-green-light); }
   .read-passage { font-size: clamp(18px, 2.3vw, 22px) !important; line-height: 1.6 !important; text-align: left; }
   .read-loading { color: var(--ink-muted); }
   #readNav { margin-top: 0.5rem; }
+  .book-page { background: #FFFDF8; color: #1E1A14; border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem; max-height: 52vh; overflow-y: auto; font: 18px/1.75 'Playfair Display', Georgia, serif; position: relative; }
+  .book-page h4 { font: 700 20px 'Playfair Display', serif; text-align: center; margin-bottom: 1rem; }
+  .book-page p { margin: 0 0 1em; text-indent: 1.5em; }
+  .book-page .bp { cursor: pointer; border-radius: 4px; transition: background 0.15s; }
+  .book-page .bp:hover { background: rgba(1,33,105,0.08); }
+  .book-page .bp.on { background: #FCE3A6; box-shadow: 0 0 0 2px #FCE3A6; }
+  .book-hint { font-size: 13px; color: var(--ink-muted); margin: 6px 0 14px; }
+  @media (max-width: 560px) { .book-page { padding: 1rem; font-size: 17px; max-height: 45vh; } }
 
   @media (max-width: 860px) {
     .home-hero-grid, .levels-grid { grid-template-columns: minmax(0,1fr); }
@@ -4683,7 +4691,8 @@ function makePassages(paras) {
 
 function loadChapter(c, p) {
   readBook.ch = c;
-  readBook.passages = makePassages(readBook.data.chapters[c].paras);
+  readBook.passages = []; readBook.paraOf = [];
+  readBook.data.chapters[c].paras.forEach((para, pi) => makePassages([para]).forEach(t => { readBook.passages.push(t); readBook.paraOf.push(pi); }));
   readBook.idx = Math.max(0, Math.min(p || 0, readBook.passages.length - 1));
 }
 
@@ -4695,7 +4704,11 @@ function showPassage() {
   document.getElementById('readerHead').innerHTML = `
     <div class="read-title"><b>${escapeHtml(meta.title)}</b><small>${escapeHtml(meta.author)}, ${meta.year} · from ${escapeHtml(data.source)}</small></div>
     <label class="read-ch">Chapter <select onchange="loadChapter(Number(this.value), 0); showPassage()">${data.chapters.map((c, k) => `<option value="${k}" ${k === ch ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}</select></label>
-    <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>`;
+    <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>
+    <div class="book-page" id="bookPage" aria-label="Chapter text">${bookPageHtml()}</div>
+    <p class="book-hint">The highlighted passage is the one you are reading. Tap any passage to read from there.</p>`;
+  const cur = document.querySelector('#bookPage .bp.on'), page = document.getElementById('bookPage');
+  if (cur && page) page.scrollTop = Math.max(0, cur.offsetTop - page.clientHeight / 3);
   if (practiceMode !== 'phrase') setPracticeMode('phrase');
   guideDrill = null;
   selectedPhrase = 'custom';
@@ -4711,6 +4724,17 @@ function showPassage() {
     <button class="action-btn" onclick="stepPassage(-1)" ${idx === 0 && ch === 0 ? 'disabled' : ''}>‹ Previous</button>
     <button class="action-btn primary" onclick="stepPassage(1)" ${idx === passages.length - 1 && ch === data.chapters.length - 1 ? 'disabled' : ''}>Next passage ›</button>`;
   refreshTutorVoice();
+}
+
+// The whole chapter, laid out like a book page, with each passage tappable.
+function bookPageHtml() {
+  const { data, ch, passages, paraOf, idx } = readBook;
+  let html = `<h4>${escapeHtml(data.chapters[ch].title)}</h4>`, open = -1;
+  passages.forEach((t, i) => {
+    if (paraOf[i] !== open) { if (open >= 0) html += '</p>'; html += '<p>'; open = paraOf[i]; }
+    html += `<span class="bp ${i === idx ? 'on' : ''}" onclick="readBook.idx = ${i}; showPassage()">${escapeHtml(t)}</span> `;
+  });
+  return html + (open >= 0 ? '</p>' : '');
 }
 
 function stepPassage(d) {
