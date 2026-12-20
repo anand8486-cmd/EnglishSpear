@@ -4639,13 +4639,13 @@ function makePassages(paras) {
     let cur = '';
     sents.forEach(s => {
       s = s.trim(); if (!s) return;
-      if (s.length > 320) {
+      if (s.length > 300) {
         if (cur) { out.push(cur); cur = ''; }
         let part = '';
         s.split(/(?<=[,;:])\s+/).forEach(w => { if ((part + ' ' + w).length > 300 && part) { out.push(part); part = w; } else part = part ? part + ' ' + w : w; });
         if (part) out.push(part);
         // A very long stretch with no commas: break it between words.
-        for (let k = out.length - 1; k >= 0 && out[k].length > 320; k--) {
+        for (let k = out.length - 1; k >= 0 && out[k].length > 300; k--) {
           const words = out[k].split(' '); const pieces = []; let cur2 = '';
           words.forEach(w => { if ((cur2 + ' ' + w).length > 280 && cur2) { pieces.push(cur2); cur2 = w; } else cur2 = cur2 ? cur2 + ' ' + w : w; });
           if (cur2) pieces.push(cur2);
