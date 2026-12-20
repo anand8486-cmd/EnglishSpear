@@ -4256,6 +4256,9 @@ function renderDrillNav() {
 // Five levels, each split into short sessions. A session is a few phrases
 // (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
 const PASS_MARK = 75;
+// While the app is being built, every level, session and Read Aloud is open.
+// Set this to true at public launch to switch the locks and the Pro screen back on.
+const LOCKS_ON = false;
 const LEVELS = [
   { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
     { t: 'The short "a" /æ/', words: 'cat · hand · black', tip: 'Open your mouth wide and keep the sound short: /æ/, not "e" and not the long "ah".', items: [
@@ -4361,10 +4364,11 @@ const isDone = (L, s) => lv.done.includes(sKey(L, s));
 const levelDone = L => LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
 function highestDone() { let h = 0; LEVELS.forEach(l => { if (levelDone(l.n)) h = Math.max(h, l.n); }); return h; }
 function frontier() { return Math.min(LEVELS.length, Math.max(lv.placement || 1, highestDone() + 1)); }
-const proLocked = L => !LEVELS[L - 1].free && !proPreview;
+const proLocked = L => LOCKS_ON && !LEVELS[L - 1].free && !proPreview;
 function sessionState(L, s) {
   if (proLocked(L)) return 'pro';
   if (isDone(L, s)) return 'done';
+  if (!LOCKS_ON) return 'open';
   const f = frontier();
   if (L < f) return 'open';
   if (L > f) return 'locked';
@@ -4384,8 +4388,9 @@ function renderLevels() {
   const f = frontier();
   host.querySelector('#lvList').innerHTML = LEVELS.map(l => {
     const d = l.sessions.filter((x, s) => isDone(l.n, s)).length;
-    const lock = proLocked(l.n) ? 'Pro' : l.n > f ? 'Locked' : (l.free ? 'Free' : 'Pro');
-    return `<button class="lv-btn ${selLevel === l.n ? 'sel' : ''} ${l.n > f || proLocked(l.n) ? 'locked' : ''}" onclick="pickLevel(${l.n})">
+    const shut = LOCKS_ON && (l.n > f || proLocked(l.n));
+    const lock = proLocked(l.n) ? 'Pro' : shut ? 'Locked' : (l.free ? 'Free' : 'Pro');
+    return `<button class="lv-btn ${selLevel === l.n ? 'sel' : ''} ${shut ? 'locked' : ''}" onclick="pickLevel(${l.n})">
       <span class="lv-num">${l.n}</span>
       <span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>${d} of ${l.sessions.length} sessions done</small>
       <span class="lv-bar"><i style="width:${Math.round(d / l.sessions.length * 100)}%"></i></span></span>
@@ -4598,7 +4603,7 @@ function placementAnswer(i) {
 // ========== READ ALOUD ==========
 let readBook = null; // { meta, data, ch, passages, idx }
 let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
-const readUnlocked = () => frontier() >= 4 || highestDone() >= 3;
+const readUnlocked = () => !LOCKS_ON || frontier() >= 4 || highestDone() >= 3;
 
 function renderShelf() {
   const el = document.getElementById('bookShelf');
