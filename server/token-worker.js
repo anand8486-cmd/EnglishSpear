@@ -96,7 +96,10 @@ The attached audio is a learner trying to say exactly this phrase:
 "${phrase}"
 
 Listen carefully to the actual audio. Judge ONLY what you really hear; never assume.
+- heard: a word-for-word transcript of exactly what the learner said, including any changed, added or missing words. Never copy the phrase: if they said "it's" where the phrase has "it", write "it's".
 - If the audio is silent, noise, or a different sentence, say so in "heard", give low scores, and mark unspoken words as "Omission".
+- If the learner said a different word instead of the phrase's word (for example "it's" instead of "it", or "the" instead of "a"), score that word below 50, set error to "Mispronunciation", and set note to say what they said instead (for example 'said "it's" instead of "it"').
+- Reading the exact words matters: changed, added or skipped words must lower completeness and overall.
 - Score each word of the phrase, in order, from 0 to 100 for how close it sounds to standard RP
   (90+ = native-like RP, 75-89 = clear with a small accent, 60-74 = noticeable error, below 60 = wrong sound or unclear).
 - error: "Mispronunciation" if score < 60, "Omission" if the word was not said, "Insertion" for an extra word the learner added (add it in the position heard), otherwise "None".
