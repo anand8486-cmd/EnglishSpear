@@ -871,29 +871,174 @@
   .drill:first-of-type { border-top:none; }
   .drill-text { font-size:15px; font-weight:500; color:var(--ink); }
   .drill-focus { font-size:12px; color:var(--ink-muted); margin-top:2px; }
+
+  /* ===== LOGO ===== */
+  .nav-logo { height: 42px; width: auto; display: block; }
+  #levelsCard, #practiceCard, #readerPanel, #homeLevels { scroll-margin-top: 80px; }
+
+  /* ===== HOME ===== */
+  .home-wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.5rem; }
+  .home-hero { background: var(--british-green); color: #fff; padding: 3rem 0 3.5rem; }
+  .home-hero-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: 3rem; align-items: center; }
+  .home-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.1rem, 5.5vw, 3.3rem); line-height: 1.08; margin-bottom: 1rem; }
+  .home-hero p { color: #D5DDF2; font-size: 18px; line-height: 1.6; max-width: 34em; }
+  .home-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 1.5rem; }
+  .home-btn { min-height: 46px; padding: 0 22px; border-radius: 10px; border: 0; background: var(--red-accent); color: #fff; font: 600 16px 'DM Sans', sans-serif; cursor: pointer; }
+  .home-btn.ghost { background: transparent; border: 1.5px solid #fff; }
+  .home-btn:focus-visible, .home-step:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .home-card { position: relative; background: var(--warm-white); color: var(--ink); border-radius: 18px; padding: 1.5rem; box-shadow: 0 12px 50px rgba(0,0,0,0.25); }
+  .home-score { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; }
+  .home-score small { color: var(--ink-muted); }
+  .home-ring { width: 88px; height: 88px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(#1F8A4C 0 82%, var(--cream) 0); }
+  .home-ring span { width: 70px; height: 70px; border-radius: 50%; background: var(--warm-white); display: grid; place-items: center; font: 700 26px 'Playfair Display', serif; }
+  .home-phrase { font: 600 clamp(19px, 2.6vw, 24px)/1.6 'Playfair Display', serif; margin: 6px 0 12px; }
+  .hw { padding: 0 3px; border-radius: 5px; }
+  .hw.g { background: rgba(31,138,76,0.15); color: #1F7A44; } .hw.m { background: rgba(201,138,0,0.18); color: #8A5D00; } .hw.b { background: rgba(200,16,46,0.13); color: var(--red-accent); }
+  .home-bars div, .lvm-bars div { display: grid; grid-template-columns: 7em minmax(0,1fr) 2.5em; gap: 10px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .home-bars i, .lvm-bars i { display: block; height: 8px; border-radius: 4px; background: var(--cream); }
+  .home-bars i b, .lvm-bars i b { display: block; height: 100%; border-radius: 4px; background: var(--british-green-light); }
+  .home-note { background: var(--gold-pale); border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-top: 12px; }
+  .home-note strong { color: var(--red-accent); }
+  .home-sample { position: absolute; top: 12px; right: 14px; font-size: 12px; color: var(--ink-light); }
+  .home-sec { padding: 3.5rem 0; }
+  .home-sec h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.1; margin-bottom: 0.5rem; }
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 1.5rem; }
+  .home-feat { background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .home-feat svg { width: 30px; height: 30px; color: var(--red-accent); margin-bottom: 8px; }
+  .home-feat h3 { font-family: 'Playfair Display', serif; font-size: 19px; margin-bottom: 4px; }
+  .home-feat p { color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+  .home-steps { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 1.5rem; }
+  .home-steps div { border-top: 4px solid var(--british-green-light); padding-top: 12px; }
+  .home-steps b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .home-steps span { color: var(--ink-muted); font-size: 15px; }
+  .home-red { background: var(--red-accent); color: #fff; }
+  .home-lead { color: #FFE1E6; font-size: 17px; max-width: 42em; }
+  .home-ladder { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-top: 1.5rem; align-items: end; }
+  .home-step { height: var(--h); text-align: left; border: 0; border-radius: 12px 12px 0 0; padding: 14px; background: rgba(255,255,255,0.15); color: #fff; font: 15px 'DM Sans', sans-serif; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; }
+  .home-step:hover { background: rgba(255,255,255,0.25); }
+  .home-step b { font: 700 22px 'Playfair Display', serif; }
+  .home-step small { opacity: 0.9; font-size: 13px; }
+  .home-price { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 1.5rem; max-width: 760px; }
+  .home-plan { background: var(--warm-white); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; }
+  .home-plan.hi { border: 2px solid var(--red-accent); }
+  .home-plan h3 { font-family: 'Playfair Display', serif; font-size: 22px; }
+  .home-amt { font: 700 30px 'Playfair Display', serif; margin: 4px 0; }
+  .home-plan ul { padding-left: 20px; color: var(--ink-muted); flex: 1; margin: 8px 0 16px; }
+  .home-plan li { margin: 4px 0; }
+
+  /* ===== LEVELS ===== */
+  .place-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .place-row p { flex: 1 1 260px; font-size: 15px; }
+  .levels-grid { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 18px; }
+  .lv-btn { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--cream); color: var(--ink); border: 2px solid transparent; border-radius: 12px; padding: 10px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .lv-btn.sel { border-color: var(--red-accent); background: var(--warm-white); }
+  .lv-num { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 18px 'Playfair Display', serif; background: var(--british-green); color: #fff; }
+  .lv-btn.locked .lv-num { background: rgba(14,22,48,0.12); color: var(--ink-muted); }
+  .lv-txt { flex: 1; min-width: 0; }
+  .lv-txt b { display: block; font-size: 15px; }
+  .lv-txt small { font-size: 12px; color: var(--ink-muted); }
+  .lv-bar { display: block; height: 5px; border-radius: 3px; background: rgba(14,22,48,0.1); margin-top: 4px; }
+  .lv-bar i { display: block; height: 100%; border-radius: 3px; background: #1F8A4C; }
+  .lv-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: var(--gold-pale); color: var(--red-accent); flex: none; }
+  .lv-tag.free { background: rgba(31,138,76,0.14); color: #1F7A44; }
+  .lv-h { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 4px; }
+  .lv-blurb { color: var(--ink-muted); font-size: 15px; margin-bottom: 14px; }
+  .sess-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .sess { text-align: left; background: var(--cream); color: var(--ink); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-height: 120px; }
+  .sess small { font-size: 12px; color: var(--ink-muted); }
+  .sess b { font-size: 15px; }
+  .sess i { font: italic 14px/1.35 'Playfair Display', serif; margin-top: 2px; }
+  .sess-st { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 700; }
+  .sess.done { border-color: #1F8A4C; } .sess.done .sess-st { color: #1F7A44; }
+  .sess.open { border: 2px solid var(--red-accent); background: var(--gold-pale); } .sess.open .sess-st { color: var(--red-accent); }
+  .sess.locked, .sess.pro { opacity: 0.62; }
+  .sess-flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; font-size: 13px; }
+  .sess-flow span { background: var(--cream); border-radius: 8px; padding: 5px 10px; }
+  .sess-flow span + span::before { content: '→ '; color: var(--ink-light); }
+
+  /* Session bar (inside the practice card) */
+  .in-session .mode-switch, .in-session #phrasePanel, .in-session #freeTalkPanel { display: none !important; }
+  #sessionBar { background: var(--cream); border-radius: 12px; padding: 12px 14px; margin-bottom: 1rem; }
+  .sb-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .sb-head small { display: block; font-size: 12px; color: var(--ink-muted); }
+  .sb-head b { font-family: 'Playfair Display', serif; font-size: 19px; }
+  .sb-x { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--ink-muted); width: 36px; height: 36px; border-radius: 8px; }
+  .sb-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .sb-chip { min-width: 40px; min-height: 34px; padding: 0 10px; border-radius: 17px; border: 1.5px solid var(--border); background: var(--warm-white); font: 600 13px 'DM Sans', sans-serif; cursor: pointer; color: var(--ink); }
+  .sb-chip.on { border-color: var(--red-accent); }
+  .sb-chip.good { background: rgba(31,138,76,0.15); color: #1F7A44; } .sb-chip.mid { background: rgba(201,138,0,0.18); color: #8A5D00; } .sb-chip.low { background: var(--gold-pale); color: var(--red-accent); }
+  .sb-result { background: var(--warm-white); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; border-left: 4px solid #C98A00; }
+  .sb-result.pass { border-left-color: #1F8A4C; }
+  .sb-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sb-row .action-btn[disabled] { opacity: 0.45; cursor: default; }
+
+  /* Modal for levels, upgrade and Find my level */
+  .lvm { position: fixed; inset: 0; background: rgba(5,10,30,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 300; }
+  .lvm.show { display: flex; }
+  .lvm-box { background: var(--warm-white); color: var(--ink); border-radius: 18px; max-width: 480px; width: 100%; padding: 24px; max-height: 92vh; overflow: auto; }
+  .lvm-box h3 { font-family: 'Playfair Display', serif; font-size: 24px; line-height: 1.15; margin-bottom: 10px; }
+  .lvm-box p { margin-bottom: 10px; font-size: 15px; }
+  .lvm-box ul { padding-left: 20px; color: var(--ink-muted); margin-bottom: 10px; }
+  .lvm-small { font-size: 13px !important; color: var(--ink-muted); }
+  .lvm-note { background: var(--gold-pale); border-radius: 10px; padding: 10px 12px; }
+  .lvm-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .lvm-prog { height: 6px; border-radius: 3px; background: var(--cream); margin: 4px 0 14px; }
+  .lvm-prog i { display: block; height: 100%; border-radius: 3px; background: var(--red-accent); }
+  .lvm-opts { display: grid; gap: 8px; margin-top: 12px; }
+  .lvm-opts button { text-align: left; min-height: 46px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--cream); color: var(--ink); font: 500 15px 'DM Sans', sans-serif; cursor: pointer; }
+  .lvm-opts button:hover, .lvm-opts button:focus-visible { border-color: var(--red-accent); outline: none; }
+  .lvm-bars div { grid-template-columns: 9em minmax(0,1fr) 2.5em; }
+
+  /* ===== READ ALOUD ===== */
+  .read-lock { border-left: 4px solid var(--red-accent); }
+  #readBody.locked { opacity: 0.55; }
+  .book-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .book-btn { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--cream); color: var(--ink); border: 2px solid transparent; border-radius: 12px; padding: 10px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .book-btn.sel { border-color: var(--red-accent); background: var(--warm-white); }
+  .book-btn b { display: block; font: 700 16px 'Playfair Display', serif; }
+  .book-btn small { font-size: 13px; color: var(--ink-muted); }
+  .book-spine { width: 14px; height: 50px; border-radius: 3px; flex: none; }
+  .read-src { font-size: 13px; color: var(--ink-light); margin-top: 10px; }
+  .read-title b { display: block; font: 700 22px 'Playfair Display', serif; }
+  .read-title small { color: var(--ink-muted); font-size: 13px; }
+  .read-ch { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 14px; color: var(--ink-muted); }
+  .read-ch select { flex: 1; max-width: 420px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); font: 15px 'DM Sans', sans-serif; color: var(--ink); }
+  .read-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); margin-bottom: 14px; }
+  .read-prog i { flex: 1; height: 5px; border-radius: 3px; background: var(--cream); }
+  .read-prog i b { display: block; height: 100%; border-radius: 3px; background: var(--british-green-light); }
+  .read-passage { font-size: clamp(18px, 2.3vw, 22px) !important; line-height: 1.6 !important; text-align: left; }
+  .read-loading { color: var(--ink-muted); }
+  #readNav { margin-top: 0.5rem; }
+
+  @media (max-width: 860px) {
+    .home-hero-grid, .levels-grid { grid-template-columns: minmax(0,1fr); }
+    .home-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .home-ladder { grid-template-columns: repeat(5, minmax(110px,1fr)); overflow-x: auto; }
+    #lvList { display: flex; gap: 8px; overflow-x: auto; }
+    #lvList .lv-btn { flex: 0 0 210px; margin-bottom: 0; }
+  }
+  @media (max-width: 560px) {
+    .home-steps, .home-price { grid-template-columns: minmax(0,1fr); }
+    .home-sec { padding: 2.5rem 0; }
+    .home-wrap { padding: 0 1rem; }
+    .nav-logo { height: 34px; }
+  }
 </style>
 </head>
 <body>
 
 <!-- NAV -->
 <nav>
-  <div class="nav-brand">
-    <svg class="nav-crown" viewBox="0 0 32 32" fill="none">
-      <path d="M5 24h22M8 24l-2-12 6 6 4-10 4 10 6-6-2 12H8z" stroke="#C8102E" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
-      <circle cx="5" cy="11" r="2" fill="#C8102E"/>
-      <circle cx="16" cy="8" r="2" fill="#C8102E"/>
-      <circle cx="27" cy="11" r="2" fill="#C8102E"/>
-    </svg>
-    <div>
-      <div class="nav-title">SpeakUp</div>
-      <div class="nav-subtitle">Received Pronunciation</div>
-    </div>
-  </div>
+  <a class="nav-brand" href="#" onclick="goPage('home'); return false" aria-label="SpeakUp home">
+    <img class="nav-logo" src="logo.svg" alt="SpeakUp">
+  </a>
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('practice', this)">Practice</button>
-    <button class="nav-tab" onclick="showPage('recordings', this)">Recordings</button>
-    <button class="nav-tab" onclick="showPage('progress', this)">Progress</button>
-    <button class="nav-tab" onclick="showPage('guide', this)">RP Guide</button>
+    <button class="nav-tab active" id="tab-home" onclick="showPage('home', this)">Home</button>
+    <button class="nav-tab" id="tab-practice" onclick="showPage('practice', this)">Practice</button>
+    <button class="nav-tab" id="tab-read" onclick="showPage('read', this)">Read Aloud</button>
+    <button class="nav-tab" id="tab-recordings" onclick="showPage('recordings', this)">Recordings</button>
+    <button class="nav-tab" id="tab-progress" onclick="showPage('progress', this)">Progress</button>
+    <button class="nav-tab" id="tab-guide" onclick="showPage('guide', this)">RP Guide</button>
   </div>
   <div class="bg-pick">
     <button class="bg-pick-btn" id="bgPickBtn" aria-label="Background colour" aria-haspopup="true" aria-expanded="false" title="Background colour">
@@ -905,8 +1050,72 @@
 
 <!-- PAGES -->
 
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="home-hero">
+    <div class="home-wrap home-hero-grid">
+      <div>
+        <h1>Speak British English the way it sounds in London</h1>
+        <p>Record a phrase, get a real pronunciation score for every word, and a coach that tells you exactly which sound to fix. Built for non-native speakers learning RP.</p>
+        <div class="home-ctas">
+          <button class="home-btn" onclick="startLevelOne()">Start Level 1</button>
+          <button class="home-btn ghost" onclick="document.getElementById('homeLevels').scrollIntoView({behavior:'smooth'})">See the levels</button>
+        </div>
+      </div>
+      <div class="home-card" aria-label="Example of a scored phrase">
+        <div class="home-score"><div class="home-ring"><span>82</span></div><div><b>Level 1 · Session 2</b><br><small>The long "ah" vowel /ɑː/</small></div></div>
+        <div class="home-phrase"><span class="hw g">Can't</span> <span class="hw g">you</span> <span class="hw m">ask</span> <span class="hw g">your</span> <span class="hw b">father</span> <span class="hw g">after</span> <span class="hw m">class?</span></div>
+        <div class="home-bars">
+          <div>Accuracy<i><b style="width:84%"></b></i>84</div>
+          <div>Fluency<i><b style="width:79%"></b></i>79</div>
+          <div>Intonation<i><b style="width:71%"></b></i>71</div>
+        </div>
+        <div class="home-note"><strong>Coach's note:</strong> "father" came out as /fɑːðər/. In RP the final r is silent: say /ˈfɑːðə/ and let the word end on a soft "uh".</div>
+        <div class="home-sample">Example result</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-sec">
+    <div class="home-wrap">
+      <h2>Everything a speaking coach does, in your pocket</h2>
+      <div class="home-grid" id="homeFeatures"></div>
+    </div>
+  </section>
+
+  <section class="home-sec" style="padding-top:0">
+    <div class="home-wrap">
+      <h2>How a session works</h2>
+      <div class="home-steps">
+        <div><b>Listen</b><span>Hear the Tutor voice say each phrase, at normal or slow speed.</span></div>
+        <div><b>Record</b><span>Say it yourself. Five phrases per session, about 10 minutes.</span></div>
+        <div><b>See your score</b><span>Every word is coloured green, amber or red, with an overall score.</span></div>
+        <div><b>Fix and move on</b><span>Follow the coach's tip. Score 75 or more to unlock the next session.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-sec home-red" id="homeLevels">
+    <div class="home-wrap">
+      <h2>Five levels, from single sounds to real conversation</h2>
+      <p class="home-lead">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
+      <div class="home-ladder" id="homeLadder"></div>
+    </div>
+  </section>
+
+  <section class="home-sec">
+    <div class="home-wrap">
+      <h2>Start free. Go Pro when you're ready for Level 2</h2>
+      <div class="home-price">
+        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li>RP Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
+        <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All five levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- PRACTICE PAGE -->
-<div id="page-practice" class="page active">
+<div id="page-practice" class="page">
   <div class="hero compact">
     <h1>Speak <span>RP</span></h1>
     <div class="stat-pills">
@@ -917,9 +1126,17 @@
   </div>
 
   <div class="container">
-
+    <!-- LEVELS -->
+    <div class="card levels-card" id="levelsCard">
+      <div class="place-row"><p><b>Not a beginner?</b> Take a 2-minute check: answer 10 quick questions and we'll suggest where to start.</p><button class="action-btn" onclick="startPlacement()">Find my level</button></div>
+      <div class="levels-grid">
+        <div id="lvList"></div>
+        <div id="lvDetail"></div>
+      </div>
+    </div>
     <!-- PICK + RECORD -->
     <div class="card" id="practiceCard">
+      <div id="sessionBar" style="display:none"></div>
       <div class="mode-switch">
         <button class="mode-btn active" id="modePhrase" onclick="setPracticeMode('phrase')">Practise a phrase</button>
         <button class="mode-btn" id="modeFree" onclick="setPracticeMode('free')">🗣 Free talk</button>
@@ -1006,11 +1223,37 @@
 
     <div id="reportReady" class="card" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid var(--gold)">
       <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to practise next.</span></div>
-      <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(3)').click()">See my report</button>
+      <button class="action-btn primary" onclick="document.getElementById('tab-progress').click()">See my report</button>
     </div>
 
     <div id="wordOfDay" class="card wotd-card"></div>
 
+  </div>
+</div>
+
+<!-- READ ALOUD PAGE -->
+<div id="page-read" class="page">
+  <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Read Aloud</h2>
+    <p style="color:var(--ink-muted);font-size:15px">Read whole classic books, a passage at a time. Listen to the Tutor voice, then record yourself and get feedback.</p>
+  </div>
+  <div class="container">
+    <div class="card read-lock" id="readLock">
+      <p><b>Read Aloud unlocks when you finish Level 3.</b> If you are already confident, take the "Find my level" check: start at Level 4 or 5 and it opens straight away.</p>
+      <div class="lvm-row"><button class="action-btn primary" onclick="startPlacement()">Find my level</button><button class="action-btn" onclick="goPage('practice')">Go to Practice</button></div>
+    </div>
+    <div id="readBody">
+      <div class="card">
+        <h3 class="lv-h" style="margin-bottom:12px">Choose a book</h3>
+        <div class="book-shelf" id="bookShelf"></div>
+        <p class="read-src">All books are in the public domain, from Project Gutenberg.</p>
+      </div>
+      <div class="card" id="readerPanel" style="display:none">
+        <div id="readerHead"></div>
+        <div id="readRecorder"></div>
+        <div class="drill-nav" id="readNav"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1071,9 +1314,11 @@
   </div>
 </div>
 
+<div class="lvm" id="lvModal" role="dialog" aria-modal="true"><div class="lvm-box"></div></div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v21</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v22</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1899,6 +2144,8 @@ function showPage(name, el) {
   if (name !== 'guide') closeDock();
   if (name === 'progress') renderProgress();
   if (name === 'recordings') renderRecordings();
+  if (name === 'practice') { renderLevels(); renderSessionBar(); }
+  if (name === 'read') onReadPage();
 }
 
 // ========== PHRASES ==========
@@ -2421,7 +2668,7 @@ function practiseDrill(text, fromGuide) {
     <div class="phrase-tip">Say it slowly first, then at normal speed.</div>`;
   const fb = document.getElementById('feedbackResult');
   if (fb) fb.remove();
-  if (!document.getElementById('page-practice').classList.contains('active')) document.querySelector('.nav-tab:nth-child(1)').click();
+  if (!document.getElementById('page-practice').classList.contains('active')) document.getElementById('tab-practice').click();
   document.getElementById('currentPhraseDisplay').scrollIntoView({ behavior: 'smooth', block: 'center' });
   showToast('Drill ready! Press record when you are.');
 }
@@ -3551,6 +3798,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
   recordings.unshift(record);
   localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50)));
   updateStats();
+  levelsOnRecord(record);
   showFeedbackModal(record);
   maybeShowReportReady();
   return record;
@@ -3598,7 +3846,7 @@ function showFeedbackModal(record) {
     <div id="grammarBox">${record.grammar ? grammarHtml(record.grammar) : ''}</div>
     <div style="margin-top:1.25rem;display:flex;gap:10px;flex-wrap:wrap">
       <button class="action-btn" onclick="document.getElementById('feedbackResult').remove()">Close</button>
-      <button class="action-btn primary" onclick="document.querySelector('.nav-tab:nth-child(2)').click()">View All Recordings →</button>
+      <button class="action-btn primary" onclick="document.getElementById('tab-recordings').click()">View All Recordings →</button>
     </div>
   `;
 
@@ -3988,6 +4236,513 @@ function renderDrillNav() {
     <button class="action-btn" onclick="backToGuide()">↩ Back to guide</button>`;
 }
 
+// ========== LEVELS ==========
+// Five levels, each split into short sessions. A session is a few phrases
+// (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
+const PASS_MARK = 75;
+const LEVELS = [
+  { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
+    { t: 'The short "a" /æ/', words: 'cat · hand · black', tip: 'Open your mouth wide and keep the sound short: /æ/, not "e" and not the long "ah".', items: [
+      'The black cat sat on my hat.', 'Pack your bag and catch the tram.', 'Sally has a happy family.', 'Can I have a glass of apple juice?', 'That man planned a fantastic match.'] },
+    { t: 'The long "ah" /ɑː/', words: 'bath · father · can\'t', tip: 'In RP, words like bath, ask and after use the long open /ɑː/, as in "father".', items: [
+      'Can\'t you ask your father after class?', 'The bath is past the dark garden path.', 'Half the class laughed at the last part.', 'Grass grows fast in the park in March.', 'Rather a large car, wasn\'t it?'] },
+    { t: 'Silent r at the end', words: 'car · water · better', tip: 'RP does not say an r at the end of a word or before a consonant. End softly on "uh" or a long vowel.', items: [
+      'Park the car near the water.', 'My mother is a better teacher.', 'Four more doors on the first floor.', 'Her sister works here every winter.', 'The weather is warmer by the shore.'] },
+    { t: '"th" sounds /θ/ and /ð/', words: 'think · this · weather', tip: 'Put the tip of your tongue lightly between your teeth. /θ/ is breath only; /ð/ uses your voice.', items: [
+      'I think the weather is better this Thursday.', 'Thank you for those three things.', 'My mother and father gathered together.', 'There are thirty-three thieves over there.', 'Both brothers think the theatre is worth it.'] },
+    { t: '"v" and "w"', words: 'very · wet · vine', tip: '"v": top teeth touch your lower lip. "w": round your lips, teeth do not touch.', items: [
+      'We were very wet on the way to Wales.', 'Victor waved from the van window.', 'Vera wore a white woollen vest.', 'We value every vote we win.', 'Will you visit the village in winter?'] },
+    { t: 'Level 1 check', words: 'All five sounds', check: true }
+  ] },
+  { n: 2, name: 'Words', blurb: 'Word stress, the schwa and silent letters.', sessions: [
+    { t: 'Word stress basics', words: 'PHOtograph · phoTOgraphy', tip: 'One syllable in each word is louder and longer. Moving it changes how British the word sounds.', items: [
+      'The photographer loves photography.', 'I need a hotel near the station.', 'An important economic decision.', 'Comfortable vegetables in the market.', 'She is an interesting character.'] },
+    { t: 'The schwa /ə/', words: 'about · banana · doctor', tip: 'Unstressed syllables relax to a short, soft "uh" sound: /ə/. It is the most common sound in English.', items: [
+      'The doctor gave a banana to the actor.', 'A cup of tea for the teacher.', 'We arrived at about seven.', 'The camera is on the sofa.', 'Today\'s pasta is from Italy.'] },
+    { t: 'Silent letters', words: 'knife · listen · Wednesday', tip: 'Some letters are written but never said: the k in knife, the t in listen, the d in Wednesday.', items: [
+      'Listen, I need a knife on Wednesday.', 'The knight knew the island well.', 'Doubt the climber on the castle wall.', 'Write an honest answer, please.', 'The salmon was half the price.'] },
+    { t: 'Tricky place names', words: 'Leicester · Worcester · Greenwich', tip: 'Many British place names are shorter than they look: Leicester is "LESS-tuh", Greenwich is "GREN-itch".', items: [
+      'I took the train from Leicester to Greenwich.', 'Worcester sauce comes from Worcester.', 'We drove through Edinburgh to Loughborough.', 'Is Southwark near Marylebone?', 'Gloucester is not far from Warwick.'] },
+    { t: 'Clusters', words: 'strengths · sixths · crisps', tip: 'Say every consonant in a group, smoothly, without adding an extra vowel between them.', items: [
+      'Know your strengths and your weaknesses.', 'He asked for six crisps and some texts.', 'The script describes the sculptor.', 'She texts me twelfths of the facts.', 'Splendid street lights in spring.'] },
+    { t: 'Level 2 check', words: 'All word skills', check: true }
+  ] },
+  { n: 3, name: 'Phrases', blurb: 'Linking words together the way native speakers do.', sessions: [
+    { t: 'Linking consonant to vowel', words: 'turn it off', tip: 'When a word ends in a consonant and the next starts with a vowel, join them: "tur-ni-toff".', items: [
+      'Turn it off and on again.', 'Pick it up and put it away.', 'An apple and an orange.', 'Look at all of us.', 'Hold on a minute.'] },
+    { t: 'Weak forms', words: 'fish and chips', tip: 'Small words like and, of, to and for are usually short and soft: "fish \'n\' chips", "a cup \'v\' tea".', items: [
+      'A cup of tea and a slice of cake.', 'I have to go to the shops for some bread.', 'Fish and chips for two, please.', 'What are you looking for?', 'She was at the bank from nine to five.'] },
+    { t: 'Linking r', words: 'far away · law and order', tip: 'The r at the end of a word comes back when the next word starts with a vowel: "far-r-away".', items: [
+      'The car is far away from here.', 'Law and order matter.', 'Here and there, for ever and ever.', 'Is the answer on the paper or not?', 'Where are your other shoes?'] },
+    { t: 'Dropped sounds', words: 'next please · last time', tip: 'In natural speech a t or d between consonants often disappears: "nex\' please", "las\' time".', items: [
+      'Next please, I\'ll be with you in a moment.', 'Last time we went to the old bridge.', 'I just wanted to ask a question.', 'He kept the soft blanket.', 'The best man left first.'] },
+    { t: 'Level 3 check', words: 'All linking skills', check: true }
+  ] },
+  { n: 4, name: 'Sentences', blurb: 'Intonation, stress in sentences and natural pace.', sessions: [
+    { t: 'Rising and falling tones', words: 'questions and statements', tip: 'Statements and wh-questions usually fall at the end. Yes or no questions usually rise.', items: [
+      'Are you coming tonight? Yes, I am.', 'Where do you live? I live in London.', 'Is this your bag? No, it isn\'t.', 'What time is it? It\'s half past four.', 'Did you enjoy it? Very much, thank you.'] },
+    { t: 'Stressing the key word', words: 'stress changes the meaning', tip: 'Make the most important word louder, longer and higher. It is often the new information.', items: [
+      'I said Tuesday, not Thursday.', 'She didn\'t take the red car, she took the blue one.', 'I asked for tea, not coffee.', 'It\'s my book, not yours.', 'We\'re meeting at the station, not the airport.'] },
+    { t: 'Polite requests', words: 'could · would · might', tip: 'British politeness lives in the melody: start high, fall gently and soften the end.', items: [
+      'Could you possibly open the window?', 'Would you mind passing the salt?', 'I wonder if you might help me.', 'Would it be all right if I sat here?', 'Sorry to bother you, but could I ask a favour?'] },
+    { t: 'Pace and pauses', words: 'reading the news', tip: 'Pause at commas and full stops, and do not rush. Clear speech is calm speech.', items: [
+      'Good evening. Here is the news at six.', 'Heavy rain is expected across the south tonight.', 'The Prime Minister will speak later this evening.', 'Trains are running, but there are some delays.', 'And finally, a cat has been elected mayor.'] },
+    { t: 'Level 4 check', words: 'Read a short paragraph', check: true }
+  ] },
+  { n: 5, name: 'Real conversation', blurb: 'Free talk on real situations, scored with the Ah-counter and Grammarian.', talk: true, sessions: [
+    { t: 'Introduce yourself', words: '1-minute free talk', tip: 'Speak for about a minute. Keep "um" and "you know" to a minimum.', items: [
+      ['Introduce yourself', 'Your name, where you are from and what you do'], ['Describe your home town', 'What it looks like and what you love about it'], ['Your typical day', 'From waking up to going to bed']] },
+    { t: 'Job interview answers', words: 'Tell me about yourself', tip: 'Answer clearly in two or three parts. Pause instead of saying "um".', items: [
+      ['Tell me about yourself', 'Your experience and what you are good at'], ['Why do you want this job?', 'What attracts you and what you can offer'], ['Describe a challenge you solved', 'The problem, what you did and the result']] },
+    { t: 'Phone call', words: 'Booking a table', tip: 'Be polite and clear: greet, ask, confirm the details and thank them.', items: [
+      ['Book a table at a restaurant', 'Day, time, number of people and any requests'], ['Make a doctor\'s appointment', 'Explain the problem and find a time'], ['Complain about a late delivery', 'Stay polite and say what you would like']] },
+    { t: 'Short presentation', words: '2-minute free talk', tip: 'Give an opening, two or three points and a short conclusion.', items: [
+      ['Present your favourite book or film', 'What it is about and why you recommend it'], ['Present an idea to improve your city', 'The problem, your idea and its benefits'], ['Teach us something you know well', 'Explain it step by step']] },
+    { t: 'Final check', words: 'A 2-minute talk on everything', check: true, items: [
+      ['Talk about a person who inspired you', 'Who they are, what they did and how they changed you']] }
+  ] }
+];
+// A level check is one phrase from each session of the level.
+LEVELS.forEach(l => l.sessions.forEach(s => {
+  if (s.check && !s.items) {
+    s.items = l.sessions.filter(x => !x.check).map(x => x.items[1]);
+    if (l.n === 4) s.items = ['Good evening. Heavy rain is expected across the south tonight, but tomorrow will be bright. Could you possibly take an umbrella, just in case? I said tomorrow, not today.'];
+    s.tip = 'Use everything from this level. Score ' + PASS_MARK + ' or more to pass the level.';
+  }
+}));
+
+const PLACEMENT = [
+  [1, 'In RP, which word has the same vowel sound as "father"?', ['bath', 'cat', 'hat'], 0, 'father. bath. cat. hat.'],
+  [1, 'In RP, is the r at the end of "water" pronounced?', ['Yes, clearly', 'No, it is silent'], 1, 'water'],
+  [2, 'Where is the stress in "photography"?', ['PHO-to-gra-phy', 'pho-TO-gra-phy', 'pho-to-GRA-phy'], 1, 'photography'],
+  [2, 'How is "Wednesday" said in RP?', ['WED-NES-day, three syllables', 'WENZ-day, two syllables'], 1, 'Wednesday'],
+  [3, 'How is "and" usually said in "fish and chips"?', ['A full "and"', 'A short "n": fish \'n\' chips'], 1, 'fish and chips'],
+  [3, 'In "far away", what joins the two words in RP?', ['A short pause', 'A soft r sound', 'A w sound'], 1, 'far away'],
+  [4, 'In "I said Tuesday, not Thursday", which word gets the strongest stress?', ['I', 'said', 'Tuesday'], 2, 'I said Tuesday, not Thursday.'],
+  [4, 'A yes or no question like "Are you coming?" usually ends with the voice…', ['going up', 'going down', 'staying flat'], 0, 'Are you coming?'],
+  [5, 'Which answer sounds better in a British job interview?', ['"Um, so, like, I basically did sales and stuff."', '"I spent five years in sales, mostly with retail clients."'], 1, ''],
+  [5, 'Can you speak for two minutes on a topic without notes, with few "ums"?', ['Yes, easily', 'Sometimes', 'Not yet'], 0, '']
+];
+
+const BOOKS = [
+  { slug: 'pride-and-prejudice', title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813, colour: '#7A2E3B' },
+  { slug: 'a-christmas-carol', title: 'A Christmas Carol', author: 'Charles Dickens', year: 1843, colour: '#1F4D3A' },
+  { slug: 'alice-in-wonderland', title: 'Alice\'s Adventures in Wonderland', author: 'Lewis Carroll', year: 1865, colour: '#23408F' },
+  { slug: 'the-wind-in-the-willows', title: 'The Wind in the Willows', author: 'Kenneth Grahame', year: 1908, colour: '#5B4A1F' },
+  { slug: 'adventures-of-sherlock-holmes', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', year: 1892, colour: '#2B2B3A' },
+  { slug: 'the-tale-of-peter-rabbit', title: 'The Tale of Peter Rabbit', author: 'Beatrix Potter', year: 1902, colour: '#3D6B4A' }
+];
+
+// Progress through the levels is kept on this device.
+let lv = (() => { try { return Object.assign({ best: {}, done: [], placement: 0 }, JSON.parse(localStorage.getItem('rp_levels') || '{}')); } catch (e) { return { best: {}, done: [], placement: 0 }; } })();
+let proPreview = (() => { try { return localStorage.getItem('rp_pro_preview') === '1'; } catch (e) { return false; } })();
+let selLevel = null;
+let activeSess = null; // { L, s, i }
+function saveLevels() { try { localStorage.setItem('rp_levels', JSON.stringify(lv)); } catch (e) {} }
+const sKey = (L, s) => L + '-' + s;
+const iKey = (L, s, i) => L + '-' + s + '-' + i;
+const isDone = (L, s) => lv.done.includes(sKey(L, s));
+const levelDone = L => LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
+function highestDone() { let h = 0; LEVELS.forEach(l => { if (levelDone(l.n)) h = Math.max(h, l.n); }); return h; }
+function frontier() { return Math.min(LEVELS.length, Math.max(lv.placement || 1, highestDone() + 1)); }
+const proLocked = L => !LEVELS[L - 1].free && !proPreview;
+function sessionState(L, s) {
+  if (proLocked(L)) return 'pro';
+  if (isDone(L, s)) return 'done';
+  const f = frontier();
+  if (L < f) return 'open';
+  if (L > f) return 'locked';
+  return s === 0 || isDone(L, s - 1) ? 'open' : 'locked';
+}
+function sessionBestAvg(L, s) {
+  const items = LEVELS[L - 1].sessions[s].items;
+  const sc = items.map((x, i) => lv.best[iKey(L, s, i)]).filter(v => typeof v === 'number');
+  return { n: sc.length, of: items.length, avg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null };
+}
+const itemText = (L, it) => LEVELS[L - 1].talk ? it[0] : it;
+
+function renderLevels() {
+  const host = document.getElementById('levelsCard');
+  if (!host) return;
+  if (!selLevel) selLevel = frontier();
+  const f = frontier();
+  host.querySelector('#lvList').innerHTML = LEVELS.map(l => {
+    const d = l.sessions.filter((x, s) => isDone(l.n, s)).length;
+    const lock = proLocked(l.n) ? 'Pro' : l.n > f ? 'Locked' : (l.free ? 'Free' : 'Pro');
+    return `<button class="lv-btn ${selLevel === l.n ? 'sel' : ''} ${l.n > f || proLocked(l.n) ? 'locked' : ''}" onclick="pickLevel(${l.n})">
+      <span class="lv-num">${l.n}</span>
+      <span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>${d} of ${l.sessions.length} sessions done</small>
+      <span class="lv-bar"><i style="width:${Math.round(d / l.sessions.length * 100)}%"></i></span></span>
+      <span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span></button>`;
+  }).join('');
+  const l = LEVELS[selLevel - 1];
+  host.querySelector('#lvDetail').innerHTML = `
+    <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
+    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of SpeakUp Pro.'}</p>
+    <div class="sess-grid">${l.sessions.map((s, i) => {
+      const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
+      const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
+      const ex = s.items[0];
+      return `<button class="sess ${st}" onclick="openSession(${l.n}, ${i})">
+        <small>${s.check ? 'Level check' : 'Session ' + (i + 1)}</small><b>${escapeHtml(s.t)}</b>
+        <small>${escapeHtml(s.words)}</small>
+        <i>“${escapeHtml(itemText(l.n, ex))}”</i>
+        <span class="sess-st">${lab}</span></button>`;
+    }).join('')}</div>
+    <div class="sess-flow"><span>Listen to the Tutor voice</span><span>Record each ${l.talk ? 'talk' : 'phrase'}</span><span>Score and Coach's notes</span><span>${PASS_MARK}+ unlocks the next session</span></div>`;
+}
+
+function pickLevel(n) { selLevel = n; renderLevels(); }
+
+function openSession(L, s) {
+  const st = sessionState(L, s);
+  if (st === 'pro') return showUpgrade(L);
+  if (st === 'locked') {
+    const f = frontier();
+    return lvModal(`<h3>Locked for now</h3><p>${L > f ? 'Finish Level ' + (L - 1) + ' to unlock this level, or take the "Find my level" check.' : 'Score ' + PASS_MARK + ' or more in the session before this one to unlock it.'}</p>
+      <div class="lvm-row">${L > f ? '<button class="action-btn primary" onclick="startPlacement()">Find my level</button>' : ''}<button class="action-btn" onclick="closeLvModal()">OK</button></div>`);
+  }
+  const items = LEVELS[L - 1].sessions[s].items;
+  let i = items.findIndex((x, k) => typeof lv.best[iKey(L, s, k)] !== 'number');
+  startSession(L, s, i < 0 ? 0 : i);
+}
+
+function startSession(L, s, i) {
+  activeSess = { L, s, i };
+  document.getElementById('practiceCard').classList.add('in-session');
+  showSessionItem(false);
+  document.getElementById('practiceCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showSessionItem(speak) {
+  if (!activeSess) return;
+  const { L, s, i } = activeSess;
+  const lev = LEVELS[L - 1], ses = lev.sessions[s], it = ses.items[i];
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  if (lev.talk) {
+    if (practiceMode !== 'free') setPracticeMode('free');
+    freeTalkTopic = it[0];
+    renderTopics(); updatePickerLabels();
+    showFreeTalkTopic(it[1]);
+  } else {
+    if (practiceMode !== 'phrase') setPracticeMode('phrase');
+    guideDrill = null;
+    selectedPhrase = 'custom';
+    customPhraseText = it;
+    renderPhrases(); closePickers(); updatePickerLabels(); renderDrillNav();
+    document.getElementById('currentPhraseDisplay').innerHTML = `
+      <div class="phrase-main">"${escapeHtml(it)}"</div>
+      <div class="phrase-tip">${escapeHtml(ses.tip)}</div>`;
+    if (speak) speakBritish(it, document.getElementById('tutorBtn'), { toggle: true });
+  }
+  refreshTutorVoice();
+  renderSessionBar();
+}
+
+function sessionMatchesPhrase() {
+  if (!activeSess) return false;
+  const { L, s, i } = activeSess;
+  const it = LEVELS[L - 1].sessions[s].items[i];
+  return LEVELS[L - 1].talk ? practiceMode === 'free' && freeTalkTopic === it[0] : practiceMode === 'phrase' && selectedPhrase === 'custom' && customPhraseText === it;
+}
+
+function renderSessionBar() {
+  const bar = document.getElementById('sessionBar');
+  if (!bar) return;
+  if (!activeSess) { bar.style.display = 'none'; bar.innerHTML = ''; document.getElementById('practiceCard').classList.remove('in-session'); return; }
+  const { L, s, i } = activeSess;
+  const lev = LEVELS[L - 1], ses = lev.sessions[s], b = sessionBestAvg(L, s);
+  const passed = isDone(L, s);
+  const allDone = b.n === b.of;
+  const nextS = s + 1 < lev.sessions.length ? s + 1 : null;
+  bar.style.display = '';
+  if (!sessionMatchesPhrase()) {
+    bar.innerHTML = `<div class="sb-head"><div><small>Level ${L} · ${escapeHtml(lev.name)}</small><b>${escapeHtml(ses.t)}</b></div></div>
+      <div class="sb-row"><button class="action-btn primary" onclick="showSessionItem(false)">Resume session</button><button class="action-btn" onclick="leaveSession()">Leave session</button></div>`;
+    document.getElementById('practiceCard').classList.remove('in-session');
+    return;
+  }
+  document.getElementById('practiceCard').classList.add('in-session');
+  bar.innerHTML = `
+    <div class="sb-head"><div><small>Level ${L} · ${escapeHtml(lev.name)} · ${ses.check ? 'Level check' : 'Session ' + (s + 1) + ' of ' + lev.sessions.length}</small><b>${escapeHtml(ses.t)}</b></div>
+      <button class="sb-x" onclick="leaveSession()" aria-label="Leave session">✕</button></div>
+    <div class="sb-chips">${ses.items.map((it, k) => {
+      const v = lv.best[iKey(L, s, k)];
+      const c = typeof v !== 'number' ? '' : v >= PASS_MARK ? 'good' : v >= 60 ? 'mid' : 'low';
+      return `<button class="sb-chip ${k === i ? 'on' : ''} ${c}" onclick="goSessionItem(${k})" title="${escapeHtml(itemText(L, it))}">${k + 1}${typeof v === 'number' ? ' · ' + v : ''}</button>`;
+    }).join('')}</div>
+    ${allDone ? `<div class="sb-result ${passed ? 'pass' : ''}">${passed
+      ? `Session passed with an average of ${b.avg}. ${nextS !== null ? 'The next session is unlocked.' : L < LEVELS.length ? 'Level ' + L + ' complete!' : 'You have finished every level!'}`
+      : `Your average is ${b.avg}. Get ${PASS_MARK} or more to pass: try the lower ones again.`}</div>` : ''}
+    <div class="sb-row">
+      <button class="action-btn" onclick="goSessionItem(${i - 1})" ${i === 0 ? 'disabled' : ''}>‹ Previous</button>
+      ${i + 1 < ses.items.length ? `<button class="action-btn" onclick="goSessionItem(${i + 1})">Next ${lev.talk ? 'topic' : 'phrase'} ›</button>`
+        : passed && nextS !== null ? `<button class="action-btn primary" onclick="openSession(${L}, ${nextS})">Next session ›</button>`
+        : passed && L < LEVELS.length ? `<button class="action-btn primary" onclick="pickLevel(${L + 1}); leaveSession(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${L + 1} ›</button>` : ''}
+    </div>`;
+}
+
+function goSessionItem(k) {
+  if (!activeSess) return;
+  const n = LEVELS[activeSess.L - 1].sessions[activeSess.s].items.length;
+  if (k < 0 || k >= n) return;
+  activeSess.i = k;
+  showSessionItem(false);
+}
+
+function leaveSession() {
+  activeSess = null;
+  renderSessionBar();
+  selectedPhrase = null; customPhraseText = '';
+  if (practiceMode !== 'phrase') setPracticeMode('phrase');
+  renderPhrases(); updatePickerLabels();
+  resetPhraseDisplay('Please select a phrase above');
+  refreshTutorVoice();
+}
+
+// Called after every scored recording.
+function levelsOnRecord(record) {
+  if (!activeSess || !record || typeof record.score !== 'number') return;
+  const { L, s, i } = activeSess;
+  const lev = LEVELS[L - 1], it = lev.sessions[s].items[i];
+  const want = lev.talk ? 'Free talk: ' + it[0] : it;
+  if (record.phrase !== want) return;
+  const k = iKey(L, s, i);
+  lv.best[k] = Math.max(lv.best[k] || 0, Math.round(record.score));
+  const b = sessionBestAvg(L, s);
+  let newly = false;
+  if (b.n === b.of && b.avg >= PASS_MARK && !isDone(L, s)) { lv.done.push(sKey(L, s)); newly = true; }
+  saveLevels();
+  renderLevels();
+  renderSessionBar();
+  updateReadLock();
+  if (newly) setTimeout(() => showToast(levelDone(L) ? '🎉 Level ' + L + ' complete!' : '✓ Session passed! The next one is unlocked.'), 400);
+}
+
+// ---------- modal ----------
+function lvModal(html) {
+  const m = document.getElementById('lvModal');
+  m.querySelector('.lvm-box').innerHTML = html;
+  m.classList.add('show');
+  const b = m.querySelector('.lvm-box button');
+  if (b) b.focus();
+}
+function closeLvModal() { document.getElementById('lvModal').classList.remove('show'); }
+
+function showUpgrade(L) {
+  const l = L ? LEVELS[L - 1] : null;
+  const more = LEVELS.slice(1).reduce((a, x) => a + x.sessions.length, 0);
+  lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'SpeakUp Pro'}</h3>
+    <p>Level 1 is free for everyone. Pro opens every level, Read Aloud with classic books, unlimited Free talk and your progress report.</p>
+    <ul><li>Levels 2 to 5: ${more} more sessions</li><li>Read Aloud after Level 3</li><li>Ah-counter and Grammarian on every talk</li></ul>
+    <p class="lvm-note"><b>Pro is coming soon.</b> Payments aren't switched on yet, so while we get ready you can try every Pro feature free.</p>
+    <div class="lvm-row"><button class="action-btn primary" onclick="enableProPreview(${L || 0})">Try Pro free for now</button><button class="action-btn" onclick="closeLvModal()">Not now</button></div>`);
+}
+function enableProPreview(L) {
+  proPreview = true;
+  try { localStorage.setItem('rp_pro_preview', '1'); } catch (e) {}
+  closeLvModal();
+  if (L) selLevel = L;
+  renderLevels();
+  updateReadLock();
+  showToast('Pro features are on. Enjoy!');
+}
+
+// ---------- Find my level ----------
+let pq = 0, pa = [];
+function startPlacement() { pq = 0; pa = []; placementQuestion(); }
+function placementQuestion() {
+  const [L, t, opts, , hear] = PLACEMENT[pq];
+  lvModal(`<p class="lvm-small">Question ${pq + 1} of ${PLACEMENT.length} · checks Level ${L}</p>
+    <div class="lvm-prog"><i style="width:${pq / PLACEMENT.length * 100}%"></i></div>
+    <h3>${escapeHtml(t)}</h3>
+    ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this)">🔊 Hear it</button>` : ''}
+    <div class="lvm-opts">${opts.map((o, i) => `<button onclick="placementAnswer(${i})">${escapeHtml(o)}</button>`).join('')}</div>
+    <div class="lvm-row"><button class="action-btn" onclick="closeLvModal()">Stop the check</button></div>`);
+}
+function placementAnswer(i) {
+  pa[pq] = i; pq++;
+  if (pq < PLACEMENT.length) return placementQuestion();
+  const per = LEVELS.map(l => PLACEMENT.filter((q, k) => q[0] === l.n && pa[k] === q[3]).length);
+  let start = LEVELS.length;
+  for (let k = 0; k < per.length; k++) if (per[k] < 2) { start = k + 1; break; }
+  lv.placement = start; saveLevels();
+  selLevel = start;
+  renderLevels(); updateReadLock();
+  const l = LEVELS[start - 1];
+  const known = LEVELS.slice(0, start - 1).map(x => x.name.toLowerCase());
+  lvModal(`<p class="lvm-small">Your result</p><h3>Start at Level ${start}: ${escapeHtml(l.name)}</h3>
+    <p>${start === 1 ? 'Begin with the core RP sounds. They make the biggest difference to how you are understood.'
+      : 'You already know the ' + known.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' skills, so those levels are open to you. Level ' + start + ' is where you have the most to gain.'}</p>
+    <div class="lvm-bars">${LEVELS.map((x, k) => `<div><span>L${x.n} ${escapeHtml(x.name)}</span><i><b style="width:${per[k] * 50}%;background:${per[k] === 2 ? '#1F8A4C' : per[k] ? '#C98A00' : 'var(--gold)'}"></b></i><span>${per[k]}/2</span></div>`).join('')}</div>
+    <div class="lvm-row"><button class="action-btn primary" onclick="closeLvModal(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${start}</button><button class="action-btn" onclick="startPlacement()">Take it again</button></div>`);
+}
+
+// ========== READ ALOUD ==========
+let readBook = null; // { meta, data, ch, passages, idx }
+let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
+const readUnlocked = () => frontier() >= 4 || highestDone() >= 3;
+
+function renderShelf() {
+  const el = document.getElementById('bookShelf');
+  if (!el) return;
+  el.innerHTML = BOOKS.map(b => `<button class="book-btn ${readBook && readBook.meta.slug === b.slug ? 'sel' : ''}" onclick="openBook('${b.slug}')">
+    <span class="book-spine" style="background:${b.colour}"></span>
+    <span><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.author)}, ${b.year}${readPos[b.slug] ? ' · Chapter ' + (readPos[b.slug].c + 1) : ''}</small></span></button>`).join('');
+}
+
+function updateReadLock() {
+  const lock = document.getElementById('readLock');
+  if (!lock) return;
+  const open = readUnlocked();
+  lock.style.display = open ? 'none' : '';
+  document.getElementById('readBody').classList.toggle('locked', !open);
+}
+
+function onReadPage() {
+  updateReadLock();
+  renderShelf();
+  if (readBook && readUnlocked()) { recorderToDock(document.getElementById('readRecorder')); showPassage(); }
+}
+
+async function openBook(slug) {
+  if (!readUnlocked()) {
+    return lvModal(`<h3>Read Aloud unlocks after Level 3</h3><p>Finish Level 3 in Practice, or take the "Find my level" check: if you start at Level 4 or 5, Read Aloud opens straight away.</p>
+      <div class="lvm-row"><button class="action-btn primary" onclick="startPlacement()">Find my level</button><button class="action-btn" onclick="closeLvModal(); goPage('practice')">Go to Practice</button></div>`);
+  }
+  const meta = BOOKS.find(b => b.slug === slug);
+  const reader = document.getElementById('readerPanel');
+  reader.style.display = '';
+  document.getElementById('readerHead').innerHTML = `<p class="read-loading">Opening ${escapeHtml(meta.title)}…</p>`;
+  try {
+    const res = await fetch('books/' + slug + '.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const pos = readPos[slug] || { c: 0, p: 0 };
+    readBook = { meta, data, ch: Math.min(pos.c, data.chapters.length - 1), passages: [], idx: 0 };
+    loadChapter(readBook.ch, pos.p);
+    renderShelf();
+    recorderToDock(document.getElementById('readRecorder'));
+    showPassage();
+    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    document.getElementById('readerHead').innerHTML = `<p class="read-loading">Couldn't open this book (${escapeHtml(e.message)}). Check your connection and try again.</p>`;
+  }
+}
+
+// Split a chapter into passages of a sentence or three, short enough to score.
+function makePassages(paras) {
+  const out = [];
+  paras.forEach(p => {
+    const sents = p.match(/[^.!?]+[.!?]+["'’”)]*\s*|[^.!?]+$/g) || [p];
+    let cur = '';
+    sents.forEach(s => {
+      s = s.trim(); if (!s) return;
+      if (s.length > 320) {
+        if (cur) { out.push(cur); cur = ''; }
+        let part = '';
+        s.split(/(?<=[,;:])\s+/).forEach(w => { if ((part + ' ' + w).length > 300 && part) { out.push(part); part = w; } else part = part ? part + ' ' + w : w; });
+        if (part) out.push(part);
+        // A very long stretch with no commas: break it between words.
+        for (let k = out.length - 1; k >= 0 && out[k].length > 320; k--) {
+          const words = out[k].split(' '); const pieces = []; let cur2 = '';
+          words.forEach(w => { if ((cur2 + ' ' + w).length > 280 && cur2) { pieces.push(cur2); cur2 = w; } else cur2 = cur2 ? cur2 + ' ' + w : w; });
+          if (cur2) pieces.push(cur2);
+          out.splice(k, 1, ...pieces);
+        }
+        return;
+      }
+      if ((cur + ' ' + s).length > 280 && cur) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+    });
+    if (cur) out.push(cur);
+  });
+  return out;
+}
+
+function loadChapter(c, p) {
+  readBook.ch = c;
+  readBook.passages = makePassages(readBook.data.chapters[c].paras);
+  readBook.idx = Math.max(0, Math.min(p || 0, readBook.passages.length - 1));
+}
+
+function showPassage() {
+  if (!readBook) return;
+  const { meta, data, ch, passages, idx } = readBook;
+  readPos[meta.slug] = { c: ch, p: idx };
+  try { localStorage.setItem('rp_read', JSON.stringify(readPos)); } catch (e) {}
+  document.getElementById('readerHead').innerHTML = `
+    <div class="read-title"><b>${escapeHtml(meta.title)}</b><small>${escapeHtml(meta.author)}, ${meta.year} · from ${escapeHtml(data.source)}</small></div>
+    <label class="read-ch">Chapter <select onchange="loadChapter(Number(this.value), 0); showPassage()">${data.chapters.map((c, k) => `<option value="${k}" ${k === ch ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}</select></label>
+    <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>`;
+  if (practiceMode !== 'phrase') setPracticeMode('phrase');
+  guideDrill = null;
+  selectedPhrase = 'custom';
+  customPhraseText = passages[idx];
+  renderPhrases(); closePickers(); updatePickerLabels(); renderDrillNav();
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  document.getElementById('currentPhraseDisplay').innerHTML = `
+    <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(data.chapters[ch].title)} · passage ${idx + 1}</div>
+    <div class="phrase-main read-passage">${escapeHtml(passages[idx])}</div>
+    <div class="phrase-tip">Listen to the tutor first, then read it aloud at a calm pace.</div>`;
+  document.getElementById('readNav').innerHTML = `
+    <button class="action-btn" onclick="stepPassage(-1)" ${idx === 0 && ch === 0 ? 'disabled' : ''}>‹ Previous</button>
+    <button class="action-btn primary" onclick="stepPassage(1)" ${idx === passages.length - 1 && ch === data.chapters.length - 1 ? 'disabled' : ''}>Next passage ›</button>`;
+  refreshTutorVoice();
+}
+
+function stepPassage(d) {
+  if (!readBook) return;
+  let j = readBook.idx + d;
+  if (j >= readBook.passages.length) { if (readBook.ch + 1 >= readBook.data.chapters.length) return; loadChapter(readBook.ch + 1, 0); }
+  else if (j < 0) { if (readBook.ch === 0) return; loadChapter(readBook.ch - 1, 0); readBook.idx = readBook.passages.length - 1; }
+  else readBook.idx = j;
+  showPassage();
+}
+
+// ========== HOME ==========
+const HOME_FEATURES = [
+  ['Real pronunciation scoring', 'An overall score plus accuracy, fluency and completeness, with a colour for every word.', 'M4 12h3l2-6 4 12 2-6h5'],
+  ["Coach's notes", 'After each recording, plain-English tips on the exact sound to fix and a drill to practise it.', 'M4 5h16v11H8l-4 4z'],
+  ['Tutor voice', 'Hear a British voice say the phrase first, male or female, at the speed you choose.', 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6'],
+  ['Five levels', 'From single sounds to real conversations, in short sessions that unlock as you improve.', 'M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z'],
+  ['Read Aloud', 'Read whole classic books, page by page, with the Tutor voice and feedback on every passage.', 'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z'],
+  ['Free talk', 'Speak on any topic without a script, with the Ah-counter for fillers and the Grammarian for slips.', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
+  ['Intonation, stress and pace', 'See where your voice should rise and fall, and whether you speak too fast.', 'M3 17c3-8 6-8 9 0s6 8 9 0'],
+  ['RP Guide', 'Every RP sound, with the mouth in motion, blending, clusters and silent letters.', 'M5 4h11l3 3v13H5zM9 9h6M9 13h6'],
+  ['Progress report', 'Every 5 to 10 days, see how you have improved and what to practise next.', 'M4 20V10M10 20V4M16 20v-7M22 20H2']
+];
+
+function renderHome() {
+  const f = document.getElementById('homeFeatures');
+  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+  const lad = document.getElementById('homeLadder');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 26}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
+}
+
+function goPage(name) {
+  const tab = document.getElementById('tab-' + name);
+  showPage(name, tab);
+  window.scrollTo(0, 0);
+}
+
+function startLevelOne() {
+  goPage('practice');
+  pickLevel(1);
+  setTimeout(() => document.getElementById('levelsCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+
+function levelsInit() {
+  renderHome();
+  renderLevels();
+  renderShelf();
+  updateReadLock();
+  const m = document.getElementById('lvModal');
+  m.addEventListener('click', e => { if (e.target === m) closeLvModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('show')) closeLvModal(); });
+}
+
 // ========== UTILS ==========
 function escapeHtml(str) {
   return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4001,6 +4756,7 @@ function showToast(msg) {
 }
 
 init();
+levelsInit();
 refreshMicList().catch(() => {});
 
 // Make SpeakUp installable and quick to open (Progressive Web App).
