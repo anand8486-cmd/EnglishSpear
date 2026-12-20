@@ -1009,6 +1009,10 @@
   .read-passage { font-size: clamp(18px, 2.3vw, 22px) !important; line-height: 1.6 !important; text-align: left; }
   .read-loading { color: var(--ink-muted); }
   #readNav { margin-top: 0.5rem; }
+  .rc-box { background: var(--gold-pale); border-left: 4px solid var(--red-accent); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: -0.25rem 0 1rem; }
+  .rc-box.ok { background: rgba(31,138,76,0.1); border-left-color: #1F8A4C; }
+  .rc-box ul { margin: 6px 0 4px 18px; } .rc-box li { margin: 2px 0; }
+  .rc-box span { color: var(--ink-muted); font-size: 13px; }
   .book-page { background: #FFFDF8; color: #1E1A14; border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem; max-height: 52vh; overflow-y: auto; font: 18px/1.75 'Playfair Display', Georgia, serif; position: relative; }
   .book-page h4 { font: 700 20px 'Playfair Display', serif; text-align: center; margin-bottom: 1rem; }
   .book-page p { margin: 0 0 1em; text-indent: 1.5em; }
@@ -3859,6 +3863,7 @@ function showFeedbackModal(record) {
       </div>
     </div>
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
+    ${readingCheckHtml(record)}
     <div style="margin:-0.25rem 0 1rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="action-btn" onclick="tutorForRecord('live', this)">🔊 ${record.mode === 'free' ? 'Hear it from the tutor' : 'Compare with the tutor'}</button><span class="voice-pick" role="group" aria-label="Tutor's speed">${speedPickHtml()}</span></div>
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
@@ -4789,6 +4794,49 @@ function levelsInit() {
   const m = document.getElementById('lvModal');
   m.addEventListener('click', e => { if (e.target === m) closeLvModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('show')) closeLvModal(); });
+}
+
+
+// ========== READING CHECK ==========
+// Compare the words of the phrase with what was heard, to flag words that
+// were skipped, added or changed (for example "it's" read for "it").
+function normWords(t) {
+  return String(t || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\s-]/g, ' ').replace(/-/g, ' ')
+    .split(/\s+/).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean);
+}
+function readingCheck(phrase, heard) {
+  const a = normWords(phrase), b = normWords(heard);
+  if (!a.length || !b.length || a.length > 120 || b.length > 160) return null;
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) { ops.push(['=', a[i]]); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(['+', b[j]]); j++; }
+    else { ops.push(['-', a[i]]); i++; }
+  }
+  // Pair up a skipped word with an added word next to it: that is a changed word.
+  const out = { changed: [], added: [], skipped: [] };
+  for (let k = 0; k < ops.length; k++) {
+    const [o, w] = ops[k], nx = ops[k + 1];
+    if (o === '=') continue;
+    if (nx && nx[0] !== '=' && nx[0] !== o) { const said = o === '+' ? w : nx[1], want = o === '-' ? w : nx[1]; out.changed.push([want, said]); k++; continue; }
+    (o === '+' ? out.added : out.skipped).push(w);
+  }
+  out.total = out.changed.length + out.added.length + out.skipped.length;
+  return out;
+}
+function readingCheckHtml(record) {
+  if (record.mode === 'free' || !record.heard) return '';
+  const rc = readingCheck(record.phrase, record.heard);
+  if (!rc) return '';
+  if (!rc.total) return `<div class="rc-box ok"><b>Reading check:</b> every word read exactly as written. ✓</div>`;
+  const q = w => '"' + escapeHtml(w) + '"';
+  const rows = [];
+  if (rc.changed.length) rows.push(`<li><b>Changed:</b> ${rc.changed.map(([want, said]) => `you said ${q(said)} instead of ${q(want)}`).join('; ')}</li>`);
+  if (rc.added.length) rows.push(`<li><b>Added:</b> ${rc.added.map(q).join(', ')}</li>`);
+  if (rc.skipped.length) rows.push(`<li><b>Skipped:</b> ${rc.skipped.map(q).join(', ')}</li>`);
+  return `<div class="rc-box"><b>Reading check: ${rc.total} word${rc.total > 1 ? 's' : ''} not as written</b><ul>${rows.join('')}</ul><span>Read it again, word for word.</span></div>`;
 }
 
 // ========== UTILS ==========
