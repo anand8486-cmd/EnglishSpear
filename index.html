@@ -706,6 +706,15 @@
   .guide-list { padding-left: 1.1rem; font-size: 14px; line-height: 1.6; color: var(--ink); }
   .guide-list li { margin-bottom: 6px; }
   .guide-list i { color: var(--ink-muted); }
+  .tw-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .tw-card { border: 1px solid var(--border); background: var(--cream); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .tw-text { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+  .tw-ipa { font-size: 13px; color: var(--gold); font-family: 'Charis SIL', 'Doulos SIL', 'Lucida Sans Unicode', 'DM Sans', sans-serif; }
+  .tw-tip { font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+  .tw-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tw-btns button { border: 1px solid var(--border); background: var(--warm-white); border-radius: 6px; padding: 5px 10px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; }
+  .tw-btns button.playing { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .tw-btns .tw-go { color: var(--gold); background: var(--gold-pale); border-color: var(--gold-light); font-weight: 600; }
 
 
   /* PRACTISE IN THE GUIDE + MOUTH IN MOTION */
@@ -1355,6 +1364,45 @@ const PHRASES = [
   { text: "Properly British", ipa: "/ˈprɒpəlɪ ˈbrɪtɪʃ/", tip: "Avoid the 'intrusive r' — 'properly' ends with schwa before 'British'.", category: "Classic" }
 ];
 
+// Tongue twisters for the RP Guide, grouped by the sound they train: [text, IPA, tip].
+const TONGUE_TWISTERS = [
+  { name: "TH sounds", sym: "θ ð", items: [
+    ["Thirty-three thousand thoughts", "/ˈθɜːti θriː ˈθaʊzənd θɔːts/", "Tongue tip between the teeth for every TH; never 'firty' or 'tirty'."],
+    ["The thirty-three thieves thought that they thrilled the throne throughout Thursday", "/ðə ˈθɜːti θriː θiːvz θɔːt ðət ðeɪ θrɪld ðə θrəʊn θruːˈaʊt ˈθɜːzdeɪ/", "Switch between voiceless /θ/ (thieves) and voiced /ð/ (the, that, they)."],
+    ["Father, mother and brother gathered together", "/ˈfɑːðə ˈmʌðə ənd ˈbrʌðə ˈɡæðəd təˈɡeðə/", "Voiced /ð/ in the middle of each word, and no R at the end: every 'er' is schwa."]
+  ]},
+  { name: "R and L", sym: "r l", items: [
+    ["Red lorry, yellow lorry", "/red ˈlɒri ˈjeləʊ ˈlɒri/", "Crisp /r/ and /l/, a short /ɒ/, and a gliding /əʊ/ in yellow."],
+    ["Round the rugged rock the ragged rascal ran", "/raʊnd ðə ˈrʌɡɪd rɒk ðə ˈræɡɪd ˈrɑːskl ræn/", "Lips slightly rounded for /r/, tongue tip never curls back. Rascal takes the long /ɑː/."],
+    ["Lovely lemon liniment", "/ˈlʌvli ˈlemən ˈlɪnɪmənt/", "Clear light L before each vowel: tongue tip on the ridge behind the top teeth."]
+  ]},
+  { name: "S and SH", sym: "s ʃ", items: [
+    ["She sells seashells by the seashore", "/ʃiː selz ˈsiːʃelz baɪ ðə ˈsiːʃɔː/", "Keep /s/ (tongue forward, lips spread) and /ʃ/ (tongue back, lips pushed out) apart. No R in shore."],
+    ["Six slippery snails slid slowly seaward", "/sɪks ˈslɪpəri sneɪlz slɪd ˈsləʊli ˈsiːwəd/", "A clean /s/ into each cluster, and the RP glide /əʊ/ in slowly."],
+    ["Irish wristwatch, Swiss wristwatch", "/ˈaɪrɪʃ ˈrɪstwɒtʃ swɪs ˈrɪstwɒtʃ/", "/ʃ/, /s/ and /tʃ/ all close together: go slowly until each one is clear."]
+  ]},
+  { name: "P and B", sym: "p b", items: [
+    ["Peter Piper picked a peck of pickled peppers", "/ˈpiːtə ˈpaɪpə pɪkt ə pek əv ˈpɪkld ˈpepəz/", "A little puff of air after each /p/. Peter and Piper end in schwa, with no R."],
+    ["A big black bug bit a big black bear", "/ə bɪɡ blæk bʌɡ bɪt ə bɪɡ blæk beə/", "/b/ has the voice on and no puff. Bear ends in /eə/, with no R."],
+    ["Bad money, mad bunny", "/bæd ˈmʌni mæd ˈbʌni/", "Lips closed for /b/ and /m/: /b/ pops open, /m/ hums through the nose."]
+  ]},
+  { name: "Clean T and H", sym: "t h", items: [
+    ["Betty Botter bought some butter, but the butter's bitter", "/ˈbeti ˈbɒtə bɔːt səm ˈbʌtə bət ðə ˈbʌtəz ˈbɪtə/", "A clean /t/ in every word: not a 'd' (budder) and not swallowed (bu'er)."],
+    ["In Hertford, Hereford and Hampshire, hurricanes hardly ever happen", "/ɪn ˈhɑːtfəd ˈherɪfəd ənd ˈhæmpʃə ˈhʌrɪkənz ˈhɑːdli ˈevə ˈhæpən/", "Say every H with a soft breath. Hertford and hardly take a long /ɑː/."],
+    ["Tie twine to three tree twigs", "/taɪ twaɪn tə θriː triː twɪɡz/", "Crisp /t/ on the ridge, and feel the change from /t/ in tree to /θ/ in three."]
+  ]},
+  { name: "W and V", sym: "w v", items: [
+    ["Which witch is which?", "/wɪtʃ wɪtʃ ɪz wɪtʃ/", "Round the lips for /w/ and let them open; no teeth involved."],
+    ["Vincent vowed vengeance very vehemently", "/ˈvɪnsənt vaʊd ˈvendʒəns ˈveri ˈviːəməntli/", "/v/: top teeth lightly on the bottom lip, voice on. Don't let it turn into /w/."],
+    ["Very well, very well, very well", "/ˈveri wel ˈveri wel ˈveri wel/", "Teeth on lip for very, rounded lips for well: switch cleanly each time."]
+  ]},
+  { name: "RP vowels", sym: "aʊ ɒ əʊ", items: [
+    ["How now, brown cow", "/haʊ naʊ braʊn kaʊ/", "Start /aʊ/ with an open jaw, then round the lips as it glides."],
+    ["A proper copper coffee pot", "/ə ˈprɒpə ˈkɒpə ˈkɒfi pɒt/", "Short, rounded /ɒ/ every time, never 'ah'. Proper and copper end in schwa."],
+    ["Don't go home alone, Joan", "/dəʊnt ɡəʊ həʊm əˈləʊn dʒəʊn/", "The RP GOAT vowel /əʊ/ starts at schwa and then rounds, not a flat 'oh'."]
+  ]}
+];
+
 const RP_GUIDE = [
   // ---------- TOOLKIT ----------
   {
@@ -1525,7 +1573,7 @@ const RP_GUIDE = [
       <li><b>Jaw drops (30 s).</b> Say "ah" /ɑː/ and let your jaw fall open, then relax. RP needs a looser jaw than many accents.</li>
       <li><b>Tongue taps (30 s).</b> "t-d-n-l, t-d-n-l", quick and crisp on the ridge behind your top teeth.</li>
       <li><b>Vowel ladder (1 min).</b> Slowly: <i>heed, hid, head, had, hard, hod, hoard, hood, who'd, heard</i>.</li>
-      <li><b>Tongue twisters (1 min).</b> <i>Red lorry, yellow lorry. She sells seashells by the seashore. Thirty-three thousand thoughts.</i></li>
+      <li><b>Tongue twisters (1 min).</b> <i>Red lorry, yellow lorry. She sells seashells by the seashore. Thirty-three thousand thoughts.</i> There are more in <a href="#" onclick="openGuideJump('Tongue twisters'); return false">Tongue twisters</a>.</li>
       <li><b>Shadowing (1 min).</b> Play the Tutor voice, then say the phrase along with it, matching its rhythm and melody.</li>
       <li><b>Record and compare (30 s).</b> Record one phrase here and compare it with the tutor.</li>
     </ol>`,
@@ -1535,6 +1583,13 @@ const RP_GUIDE = [
       { text: "She sells seashells by the seashore", ipa: "/ʃiː selz ˈsiːʃelz baɪ ðə ˈsiːʃɔː/", tip: "Keep /s/ and /ʃ/ apart." },
       { text: "Thirty-three thousand thoughts", ipa: "/ˈθɜːti θriː ˈθaʊzənd θɔːts/", tip: "Tongue between the teeth for every TH." }
     ]
+  },
+  {
+    group: "Toolkit", jump: "Tongue twisters",
+    title: "Tongue Twisters — Train Speed and Precision",
+    body: `Tongue twisters pack the same tricky sounds close together, so your mouth has to switch fast and stay accurate. Each group below works on one RP sound. Hear the twister slowly first, say it slowly three times, then build up speed. Clear beats fast: if a sound slips, slow down again. Tap Practise to record yourself and get a score.`,
+    html: () => twistersHtml(),
+    drills: TONGUE_TWISTERS.map(g => g.items[0]).map(([text, ipa, tip]) => ({ text, ipa, tip }))
   },
   {
     group: "Toolkit", jump: "More resources",
@@ -1749,6 +1804,36 @@ function pairsHtml() {
       <button class="pair-go" onclick="openPair(${jsArg(a)}, ${jsArg(b)}, ${jsArg(s)}, this)" title="Practise this pair">${s}<br>practise</button>
       <button onclick="speakBritish(${jsArg(b)}, this, { toggle: true })">🔊 ${b}</button>
     </div>`).join('')}</div>`;
+}
+
+function twistersHtml() {
+  return TONGUE_TWISTERS.map((g, gi) => `
+    <div class="ipa-group">${escapeHtml(g.name)} <span style="font-weight:400;color:var(--gold)">/${escapeHtml(g.sym)}/</span></div>
+    <div class="tw-list">${g.items.map(([text, ipa, tip], k) => `
+      <div class="tw-card">
+        <div class="tw-text">${escapeHtml(text)}</div>
+        <div class="tw-ipa">${escapeHtml(ipa)}</div>
+        <div class="tw-tip">${escapeHtml(tip)}</div>
+        <div class="tw-btns">
+          <button onclick="speakBritish(${jsArg(text)}, this, { toggle: true, speed: 0.75 })">🐢 Slow</button>
+          <button onclick="speakBritish(${jsArg(text)}, this, { toggle: true, speed: 1 })">🔊 Normal</button>
+          <button class="tw-go" onclick="practiseTwister(${gi}, ${k}, this)">Practise ›</button>
+        </div>
+      </div>`).join('')}</div>`).join('');
+}
+
+// Practise a twister: opens the practice panel under its group, with the
+// group's other twisters a tap away.
+function openGuideJump(name) { openGuideSection(RP_GUIDE.findIndex(s => s.jump === name)); }
+
+function practiseTwister(gi, k, btn) {
+  const g = TONGUE_TWISTERS[gi];
+  openDock({
+    title: 'Tongue twisters: ' + g.name,
+    how: 'Say it slowly three times, then speed up. Record yourself to get a score.',
+    items: g.items.map(([text, ipa, tip], i) => ({ text, ipa, tip, label: 'Twister ' + (i + 1) }))
+  }, btn);
+  if (k) dockPick(k, false);
 }
 
 // Turn an example like "far away /fɑːr əˈweɪ/, water is /ˈwɔːtər ɪz/" into practice items.
@@ -2028,7 +2113,7 @@ function openDock(opts, anchorEl) {
   el.id = 'soundDock';
   el.className = 'sound-dock';
   // Put the panel just after the row or grid the user tapped.
-  const after = anchorEl.closest('.ipa-grid, .sound-cards, .pair-list, .mouth-row, .vowel-chart, .chip-row') || anchorEl;
+  const after = anchorEl.closest('.ipa-grid, .sound-cards, .pair-list, .tw-list, .mouth-row, .vowel-chart, .chip-row') || anchorEl;
   after.parentNode.insertBefore(el, after.nextSibling);
   el.innerHTML = `
     <div class="dock-head">
