@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpeakUp — Master Received Pronunciation</title>
+<title>EnglishSpear — Master Received Pronunciation</title>
 <meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
 <meta name="theme-color" content="#C8102E">
 <script>try{var b=localStorage.getItem('rp_bg');if(b&&b!=='navy')document.documentElement.dataset.bg=b;}catch(e){}</script>
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SpeakUp">
+<meta name="apple-mobile-web-app-title" content="EnglishSpear">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -1041,8 +1041,8 @@
 
 <!-- NAV -->
 <nav>
-  <a class="nav-brand" href="#" onclick="goPage('home'); return false" aria-label="SpeakUp home">
-    <img class="nav-logo" src="logo.svg" alt="SpeakUp">
+  <a class="nav-brand" href="#" onclick="goPage('home'); return false" aria-label="EnglishSpear home">
+    <img class="nav-logo" src="logo.svg" alt="EnglishSpear">
   </a>
   <div class="nav-tabs">
     <button class="nav-tab active" id="tab-home" onclick="showPage('home', this)">Home</button>
@@ -1330,7 +1330,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">SpeakUp v22</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v23</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -4415,7 +4415,7 @@ function renderLevels() {
   const l = LEVELS[selLevel - 1];
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
-    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of SpeakUp Pro.'}</p>
+    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of EnglishSpear Pro.'}</p>
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
@@ -4570,7 +4570,7 @@ function closeLvModal() { document.getElementById('lvModal').classList.remove('s
 function showUpgrade(L) {
   const l = L ? LEVELS[L - 1] : null;
   const more = LEVELS.slice(1).reduce((a, x) => a + x.sessions.length, 0);
-  lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'SpeakUp Pro'}</h3>
+  lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'EnglishSpear Pro'}</h3>
     <p>Level 1 is free for everyone. Pro opens every level, Read Aloud with classic books, unlimited Free talk and your progress report.</p>
     <ul><li>Levels 2 to 5: ${more} more sessions</li><li>Read Aloud after Level 3</li><li>Ah-counter and Grammarian on every talk</li></ul>
     <p class="lvm-note"><b>Pro is coming soon.</b> Payments aren't switched on yet, so while we get ready you can try every Pro feature free.</p>
@@ -4855,7 +4855,7 @@ init();
 levelsInit();
 refreshMicList().catch(() => {});
 
-// Make SpeakUp installable and quick to open (Progressive Web App).
+// Make EnglishSpear installable and quick to open (Progressive Web App).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {}));
 }
