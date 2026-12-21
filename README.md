@@ -4,7 +4,7 @@ Record yourself saying a phrase and get a real pronunciation score (Google
 Gemini to start, Microsoft Azure optional): an overall score, accuracy, fluency
 and completeness, a colour for every word, and RP coaching tips.
 
-- Live: https://anand8486-cmd.github.io/SpeakUP/
+- Live: https://anand8486-cmd.github.io/EnglishSpear/
 - Installable on phones (Progressive Web App).
 - Setup for real scoring: see [SETUP.md](SETUP.md).
 

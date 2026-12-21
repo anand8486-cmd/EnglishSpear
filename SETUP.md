@@ -73,7 +73,7 @@ and three practice drills after each recording. Only text is sent to Google
 
 ## Part 4: Try it
 
-Open https://anand8486-cmd.github.io/SpeakUP/ on your phone, pick a phrase,
+Open https://anand8486-cmd.github.io/EnglishSpear/ on your phone, pick a phrase,
 record, and press **Get Feedback**. You should see a score, what the app heard,
 three bars (Accuracy, Fluency, Completeness) and each word coloured green,
 amber or red.
