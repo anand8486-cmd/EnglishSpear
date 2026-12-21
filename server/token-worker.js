@@ -13,7 +13,8 @@
 //     AZURE_SPEECH_REGION  (type: Text)    e.g. uksouth
 //
 //   ALLOWED_ORIGINS        (type: Text, optional) comma-separated web addresses
-//                          allowed to use this server. Default: https://anand8486-cmd.github.io
+//                          allowed to use this server. Default: englishspear.com, www.englishspear.com and
+//                          anand8486-cmd.github.io
 //
 // If both are set, Azure scores the recording and Gemini writes the coaching notes.
 //
@@ -25,7 +26,11 @@
 //   POST { kind: 'report', stats } -> 5-10 day progress report (text only)
 //   POST { kind: 'grammar', transcript, topic } -> grammarian review of free talk (text only)
 
-const DEFAULT_ORIGINS = ['https://anand8486-cmd.github.io'];
+const DEFAULT_ORIGINS = [
+  'https://englishspear.com',
+  'https://www.englishspear.com',
+  'https://anand8486-cmd.github.io'
+];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 // Coaching is a quick text task, so start with the fast "lite" models.
 const COACH_MODELS = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
