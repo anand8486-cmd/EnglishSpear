@@ -929,7 +929,7 @@
   .home-steps span { color: var(--ink-muted); font-size: 15px; }
   .home-red { background: var(--red-accent); color: #fff; }
   .home-lead { color: #FFE1E6; font-size: 17px; max-width: 42em; }
-  .home-ladder { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-top: 1.5rem; align-items: end; }
+  .home-ladder { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 10px; margin-top: 1.5rem; align-items: end; }
   .home-step { height: var(--h); text-align: left; border: 0; border-radius: 12px 12px 0 0; padding: 14px; background: rgba(255,255,255,0.15); color: #fff; font: 15px 'DM Sans', sans-serif; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; }
   .home-step:hover { background: rgba(255,255,255,0.25); }
   .home-step b { font: 700 22px 'Playfair Display', serif; }
@@ -1073,7 +1073,7 @@
   @media (max-width: 860px) {
     .home-hero-grid, .levels-grid { grid-template-columns: minmax(0,1fr); }
     .home-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    .home-ladder { grid-template-columns: repeat(5, minmax(110px,1fr)); overflow-x: auto; }
+    .home-ladder { grid-template-columns: repeat(7, minmax(110px,1fr)); overflow-x: auto; }
     #lvList { display: flex; gap: 8px; overflow-x: auto; }
     #lvList .lv-btn { flex: 0 0 210px; margin-bottom: 0; }
   }
@@ -1091,7 +1091,7 @@
     .bg-menu { top: 46px; }
     .nav-tabs {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 110;
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0;
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0;
       background: var(--warm-white); border-top: 1px solid var(--border);
       box-shadow: 0 -4px 18px rgba(14,22,48,0.08);
       padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
@@ -1114,6 +1114,95 @@
     .nav-logo { --brand-font: 800 21px/1 'Cinzel', 'Trajan Pro', Georgia, serif; --brand-spear: 32px; padding-left: 12px; }
     .nav-tab { font-size: 10px; }
   }
+  /* ===== PLAY PAGE: streak, games, sound drills ===== */
+  .streak-pill { cursor: pointer; }
+  .pl-streak { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 18px 24px; align-items: center; border-top: 3px solid var(--gold); }
+  .pl-flame { width: 92px; height: 92px; border-radius: 50%; background: var(--gold-pale); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold); }
+  .pl-flame.cold { background: var(--cream); color: var(--ink-light); }
+  .pl-flame span { font-size: 26px; line-height: 1; }
+  .pl-flame b { font: 700 30px/1 'Playfair Display', serif; }
+  .pl-flame small { font-size: 11px; font-weight: 600; }
+  .pl-st-h { font: 700 20px 'Playfair Display', serif; margin-bottom: 2px; }
+  .pl-st-sub { color: var(--ink-muted); font-size: 14px; }
+  .pl-week { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .pl-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-light); }
+  .pl-day i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 14px; font-weight: 700; color: #fff; }
+  .pl-day.on i { background: var(--gold); border-color: var(--gold); }
+  .pl-day.today i { border-color: var(--gold); }
+  .pl-day.today { color: var(--gold); font-weight: 700; }
+  .pl-goal { margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
+  .pl-goal-bar { height: 8px; border-radius: 4px; background: var(--cream); overflow: hidden; margin-top: 5px; max-width: 320px; }
+  .pl-goal-bar i { display: block; height: 100%; background: var(--british-green); border-radius: 4px; transition: width 0.4s; }
+  .pl-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .pl-game { text-align: left; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--cream); padding: 16px; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--ink); display: flex; flex-direction: column; gap: 4px; transition: border-color 0.2s, transform 0.2s; }
+  .pl-game:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .pl-game .pl-gi { font-size: 30px; line-height: 1; margin-bottom: 4px; }
+  .pl-game b { font-size: 16px; }
+  .pl-game small { color: var(--ink-muted); font-size: 13px; }
+  .pl-game .pl-best { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 600; color: var(--british-green); }
+  .pl-drills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pl-drill { text-align: left; border: 1.5px solid var(--border); border-radius: 10px; background: var(--warm-white); padding: 10px 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--ink); }
+  .pl-drill:hover, .pl-drill.sel { border-color: var(--gold); background: var(--gold-pale); }
+  .pl-drill b { display: block; font-size: 14px; }
+  .pl-drill small { color: var(--ink-muted); font-size: 12px; font-family: 'Noto Sans', 'DM Sans', sans-serif; }
+  .pl-drill .pl-tick { color: var(--british-green); font-weight: 700; }
+  .pl-dd { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .pl-dd h4 { font: 700 19px 'Playfair Display', serif; margin-bottom: 8px; }
+  .pl-dd p { font-size: 14px; margin-bottom: 8px; color: var(--ink); }
+  .pl-dd .pl-lab { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-light); margin: 14px 0 6px; }
+  .pl-pairs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pl-pair { display: inline-flex; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--warm-white); }
+  .pl-pair button { border: 0; background: transparent; padding: 7px 12px; font: 500 14px 'DM Sans', sans-serif; color: var(--ink); cursor: pointer; }
+  .pl-pair button:hover, .pl-pair button.playing { background: var(--gold-pale); color: var(--gold); }
+  .pl-pair button + button { border-left: 1px solid var(--border); }
+  .pl-sent { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .pl-sent div { display: flex; gap: 6px; flex-shrink: 0; }
+  .pl-sent .action-btn { padding: 7px 12px; font-size: 13px; }
+  .pl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  /* game stage */
+  .pl-stage { border-top: 3px solid var(--british-green); text-align: center; }
+  .pl-gh { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; margin-bottom: 10px; }
+  .pl-gh b { font: 700 18px 'Playfair Display', serif; }
+  .pl-gh small { display: block; color: var(--ink-muted); font-size: 13px; }
+  .pl-dots { display: flex; gap: 4px; justify-content: center; margin: 4px 0 14px; }
+  .pl-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--cream); border: 1px solid var(--border); }
+  .pl-dots i.ok { background: var(--british-green); border-color: var(--british-green); }
+  .pl-dots i.no { background: var(--gold); border-color: var(--gold); }
+  .pl-dots i.now { border: 2px solid var(--ink); }
+  .pl-q { font-size: 15px; color: var(--ink-muted); margin-bottom: 12px; }
+  .pl-big { font: 700 40px/1.15 'Playfair Display', serif; margin: 6px 0 14px; word-break: break-word; }
+  .pl-opts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .pl-opt { min-width: 120px; padding: 16px 22px; border: 2px solid var(--border); border-radius: 12px; background: var(--warm-white); font: 600 20px 'DM Sans', sans-serif; color: var(--ink); cursor: pointer; transition: all 0.15s; }
+  .pl-opt:hover:not(:disabled) { border-color: var(--british-green); }
+  .pl-opt.ok { background: #E3F3E8; border-color: #1E7B3E; color: #1E5F33; }
+  .pl-opt.no { background: var(--gold-pale); border-color: var(--gold); color: var(--gold); }
+  .pl-opt:disabled { cursor: default; }
+  .pl-letters { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .pl-letters .pl-opt { min-width: 0; width: 48px; padding: 12px 0; font-size: 22px; }
+  .pl-syl .pl-opt { min-width: 70px; padding: 14px 16px; text-transform: lowercase; }
+  .pl-fb { min-height: 46px; font-size: 15px; margin: 6px 0; }
+  .pl-fb.ok { color: #1E7B3E; font-weight: 600; }
+  .pl-fb.no { color: var(--gold); font-weight: 600; }
+  .pl-tip { display: block; max-width: 520px; margin: 6px auto 0; color: var(--ink-muted); font-weight: 400; font-size: 14px; }
+  .pl-ctrl { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .pl-mic { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--gold); color: #fff; font-size: 32px; cursor: pointer; box-shadow: 0 6px 18px rgba(200,16,46,0.3); }
+  .pl-mic.live { animation: plPulse 1s infinite; }
+  @keyframes plPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0.45); } 50% { box-shadow: 0 0 0 14px rgba(200,16,46,0); } }
+  .pl-end .pl-stars { font-size: 38px; letter-spacing: 6px; color: var(--gold); margin: 6px 0; }
+  .pl-end .pl-big { font-size: 48px; margin: 0; }
+  .pl-miss { text-align: left; max-width: 440px; margin: 12px auto; font-size: 14px; }
+  .pl-miss li { margin: 3px 0 3px 18px; }
+  @media (max-width: 760px) { .pl-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .pl-game { padding: 12px; }
+    .pl-streak { grid-template-columns: minmax(0,1fr); justify-items: start; }
+    .pl-flame { width: 76px; height: 76px; }
+    .pl-big { font-size: 34px; }
+    .pl-opt { min-width: 0; flex: 1 1 40%; padding: 14px 10px; font-size: 18px; }
+    .pl-letters .pl-opt { flex: 0 0 auto; width: 40px; font-size: 19px; }
+    .pl-syl .pl-opt { flex: 0 1 auto; min-width: 60px; }
+    .pl-sent { flex-direction: column; align-items: flex-start; }
+  }
 </style>
 </head>
 <body>
@@ -1130,8 +1219,9 @@
   <div class="nav-tabs" role="navigation" aria-label="Main">
     <button class="nav-tab active" id="tab-home" onclick="goPage('home')" aria-label="Home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span class="tab-long">Home</span><span class="tab-short" aria-hidden="true">Home</span></button>
     <button class="nav-tab" id="tab-practice" onclick="goPage('practice')" aria-label="Practice"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tab-long">Practice</span><span class="tab-short" aria-hidden="true">Practice</span></button>
+    <button class="nav-tab" id="tab-play" onclick="goPage('play')" aria-label="Play"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></svg><span class="tab-long">Play</span><span class="tab-short" aria-hidden="true">Play</span></button>
     <button class="nav-tab" id="tab-read" onclick="goPage('read')" aria-label="Read Aloud"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span class="tab-long">Read Aloud</span><span class="tab-short" aria-hidden="true">Read</span></button>
-    <button class="nav-tab" id="tab-recordings" onclick="goPage('recordings')" aria-label="Recordings"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span class="tab-long">Recordings</span><span class="tab-short" aria-hidden="true">Recordings</span></button>
+    <button class="nav-tab" id="tab-recordings" onclick="goPage('recordings')" aria-label="Recordings"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span class="tab-long">Recordings</span><span class="tab-short" aria-hidden="true">Saved</span></button>
     <button class="nav-tab" id="tab-progress" onclick="goPage('progress')" aria-label="Progress"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5"/></svg><span class="tab-long">Progress</span><span class="tab-short" aria-hidden="true">Progress</span></button>
     <button class="nav-tab" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long">RP Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
   </div>
@@ -1192,7 +1282,7 @@
 
   <section class="home-sec home-red" id="homeLevels">
     <div class="home-wrap">
-      <h2>Five levels, from single sounds to real conversation</h2>
+      <h2>Seven levels, from single sounds to English at work</h2>
       <p class="home-lead">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
       <div class="home-ladder" id="homeLadder"></div>
     </div>
@@ -1203,7 +1293,7 @@
       <h2>Start free. Go Pro when you're ready for Level 2</h2>
       <div class="home-price">
         <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li>RP Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
-        <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All five levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
+        <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All seven levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
       </div>
     </div>
   </section>
@@ -1214,6 +1304,7 @@
   <div class="hero compact">
     <h1>Speak <span>RP</span></h1>
     <div class="stat-pills">
+      <span class="stat-pill streak-pill" onclick="goPage('play')" title="Your daily streak"><b id="stat-streak">0</b>day streak 🔥</span>
       <span class="stat-pill"><b id="stat-sessions">0</b>sessions</span>
       <span class="stat-pill"><b id="stat-phrases">12</b>phrases</span>
       <span class="stat-pill"><b id="stat-avg">—</b>avg. score</span>
@@ -1326,6 +1417,31 @@
   </div>
 </div>
 
+<!-- PLAY PAGE: daily streak, Indian-English sound drills and games -->
+<div id="page-play" class="page">
+  <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Play and drill</h2>
+    <p style="color:var(--ink-muted);font-size:15px">Keep your streak alive with a few minutes a day: quick games for your ear and voice, and drills for the sounds Indian speakers find hardest.</p>
+  </div>
+  <div class="container">
+    <div class="card pl-stage" id="gameStage" style="display:none"></div>
+    <div class="card pl-streak" id="streakCard"></div>
+
+    <div class="card">
+      <h3 class="lv-h" style="margin-bottom:4px">Games</h3>
+      <p class="read-step">Ten quick rounds each. Every game you finish counts towards today's goal.</p>
+      <div class="pl-games" id="gameList"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="lv-h" style="margin-bottom:4px">Indian-English sound drills</h3>
+      <p class="read-step">Pick a sound. Hear the word pairs, test your ear, then record the practice sentences for a score.</p>
+      <div class="pl-drills" id="drillList"></div>
+      <div id="drillDetail"></div>
+    </div>
+  </div>
+</div>
+
 <!-- READ ALOUD PAGE -->
 <div id="page-read" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
@@ -1383,6 +1499,7 @@
       <div style="color:var(--ink-muted);font-size:13px;margin-bottom:1rem">How you've done over the last 10 days, and what to study next</div>
       <div id="reportBody"></div>
     </div>
+    <div class="card pl-streak" id="progressStreak"></div>
     <div class="progress-grid" id="progressStats"></div>
 
     <div class="card">
@@ -1415,7 +1532,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v23</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v24</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -2319,6 +2436,8 @@ function showPage(name, el) {
   if (name === 'recordings') renderRecordings();
   if (name === 'practice') { renderLevels(); renderSessionBar(); }
   if (name === 'read') onReadPage();
+  if (name === 'play') renderPlay();
+  if (name !== 'play' && game) quitGame();
 }
 
 // ========== PHRASES ==========
@@ -3990,6 +4109,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
   recordings.unshift(record);
   localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50)));
   updateStats();
+  logActivity('record');
   levelsOnRecord(record);
   showFeedbackModal(record);
   maybeShowReportReady();
@@ -4304,6 +4424,7 @@ function maybeShowReportReady() {
 
 function renderProgress() {
   renderReport();
+  renderStreak();
   const scored = scoredRecordings();
   const total = scored.length;
   const avg = total > 0 ? Math.round(scored.reduce((a, r) => a + r.score, 0) / total) : 0;
@@ -4339,6 +4460,10 @@ function renderProgress() {
     { icon: "🇬🇧", name: "RP Learner", desc: "Record 10 sessions", earned: total >= 10 },
     { icon: "🏆", name: "High Scorer", desc: "Average score 80+", earned: avg >= 80 },
     { icon: "💯", name: "Perfectionist", desc: "Score 95+", earned: scored.some(r => r.score >= 95) },
+    { icon: "🔥", name: "On Fire", desc: "3-day streak", earned: streakInfo().best >= 3 },
+    { icon: "📅", name: "Week Warrior", desc: "7-day streak", earned: streakInfo().best >= 7 },
+    { icon: "🎮", name: "Game Player", desc: "Finish every game", earned: GAMES.every(g => typeof play.best[g.id] === 'number') },
+    { icon: "🇮🇳", name: "Sound Fixer", desc: "Pass 3 sound drills", earned: Object.keys(play.drills).length >= 3 },
   ];
 
   document.getElementById('badgeGrid').innerHTML = badges.map(b => `
@@ -4430,7 +4555,7 @@ function renderDrillNav() {
 }
 
 // ========== LEVELS ==========
-// Five levels, each split into short sessions. A session is a few phrases
+// Seven levels, each split into short sessions. A session is a few phrases
 // (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
 const PASS_MARK = 75;
 // While the app is being built, every level, session and Read Aloud is open.
@@ -4496,6 +4621,32 @@ const LEVELS = [
       ['Present your favourite book or film', 'What it is about and why you recommend it'], ['Present an idea to improve your city', 'The problem, your idea and its benefits'], ['Teach us something you know well', 'Explain it step by step']] },
     { t: 'Final check', words: 'A 2-minute talk on everything', check: true, items: [
       ['Talk about a person who inspired you', 'Who they are, what they did and how they changed you']] }
+  ] },
+  { n: 6, name: 'Indian-English sounds', blurb: 'The sounds that Indian speakers most often mix up: v and w, the two th sounds, z, and the puff of air on p, t and k.', sessions: [
+    { t: '"v" and "w" side by side', words: 'vest · west · wine', tip: 'V: top teeth on your lower lip and buzz. W: round your lips like blowing out a candle, teeth away from the lip.', items: [
+      'We were very worried about the weather in Venice.', 'Will you visit Wales in winter?', 'The waiter served white wine with veal.', 'Vivian waved at the van from the window.', 'Every week we walk to the village well.'] },
+    { t: '"th" not "t" or "d"', words: 'thin · tin · they · day', tip: 'Tongue tip lightly between your teeth. Think: breath only. This: add your voice.', items: [
+      'I thought the third theatre was thrilling.', 'They say there is nothing better than this.', 'Thank you for those thirty thick threads.', 'Their brother breathed through his mouth.', 'Is it Thursday the thirteenth or the third?'] },
+    { t: '"z", not "j"', words: 'zero · zoo · lazy', tip: 'Z is a buzzing S. Keep your tongue close behind your top teeth and let it hum, with no little "d" before it.', items: [
+      'Zara saw zero zebras at the zoo.', 'The lazy prize-winner was amazed.', 'Please organise the business visas.', 'Is the size of the zip easy to use?', 'His cousin was dozing at the music show.'] },
+    { t: 'A puff on "p", "t" and "k"', words: 'pin · ten · cold', tip: 'At the start of a word, let a small puff of air out after p, t and k. Hold a tissue in front of your mouth: it should move.', items: [
+      'Please put the pen in the top pocket.', 'Two cups of tea cost ten pounds.', 'Keep the car keys in the kitchen.', 'Peter took a taxi to the park.', 'Can Kate come to the concert at ten?'] },
+    { t: 'Gliding vowels: "ay" and "oh"', words: 'gate · late · go · home', tip: 'RP vowels in gate and go glide: "ge-eet", "guh-oo". Do not hold one flat sound.', items: [
+      'The train is late again today.', 'Go home slowly and close the gate.', 'May I pay for the cake and the tray?', 'Don\'t phone me, just show me the road.', 'They play a great game on the coast.'] },
+    { t: 'Level 6 check', words: 'All Indian-English sounds', check: true }
+  ] },
+  { n: 7, name: 'English at work', blurb: 'Clear, polite British English for meetings, calls, interviews and presentations.', sessions: [
+    { t: 'Meetings', words: 'agree · disagree · suggest', tip: 'Speak calmly, stress the key word and use soft openers like "I wonder if" and "Shall we".', items: [
+      'Shall we start? Thank you all for coming.', 'I see your point, but I\'m not entirely sure.', 'Could we come back to that at the end?', 'I\'d suggest we move the deadline to Friday.', 'Let\'s summarise what we\'ve agreed so far.'] },
+    { t: 'Phone and video calls', words: 'Can you hear me?', tip: 'Slow down a little on calls and finish each sentence clearly. Do not drop the ends of words.', items: [
+      'Hello, it\'s Priya from the finance team.', 'Sorry, you\'re breaking up. Could you say that again?', 'I\'ll share my screen in a moment.', 'Could you spell that for me, please?', 'Thanks for your time. Speak to you next week.'] },
+    { t: 'Interview answers', words: 'experience · strengths', tip: 'Sound confident: falling tone at the end of each point, and a short pause instead of "um".', items: [
+      'I have five years of experience in software testing.', 'My greatest strength is solving problems under pressure.', 'I led a team of eight on a project worth two million pounds.', 'I\'m looking for a role where I can keep learning.', 'Thank you. Do you have any questions for me?'] },
+    { t: 'Presenting numbers', words: 'thirteen · thirty · percent', tip: 'Stress the end of "thirTEEN" and the start of "THIRty", so people never mix them up.', items: [
+      'Sales rose by thirteen percent in the third quarter.', 'We now have thirty thousand customers.', 'The project costs one point five million pounds.', 'Our target for next year is fifty percent growth.', 'That\'s a fall of fifteen percent since April.'] },
+    { t: 'Small talk', words: 'the weather · the weekend', tip: 'British small talk is light and friendly. Let your voice rise and fall, and smile as you speak.', items: [
+      'Lovely weather today, isn\'t it?', 'Did you have a nice weekend?', 'How was the traffic on the way in?', 'Have you got any plans for the holidays?', 'It was really nice to meet you.'] },
+    { t: 'Level 7 check', words: 'All workplace skills', check: true }
   ] }
 ];
 // A level check is one phrase from each session of the level.
@@ -4890,8 +5041,9 @@ function placementAnswer(i) {
   pa[pq] = i; pq++;
   if (pq < PLACEMENT.length) return placementQuestion();
   const per = LEVELS.map(l => PLACEMENT.filter((q, k) => q[0] === l.n && pa[k] === q[3]).length);
-  let start = LEVELS.length;
-  for (let k = 0; k < per.length; k++) if (per[k] < 2) { start = k + 1; break; }
+  const placed = Math.max(...PLACEMENT.map(q => q[0]));
+  let start = placed;
+  for (let k = 0; k < placed; k++) if (per[k] < 2) { start = k + 1; break; }
   lv.placement = start; saveLevels();
   selLevel = start;
   renderLevels(); updateReadLock();
@@ -5245,11 +5397,12 @@ const HOME_FEATURES = [
   ['Real pronunciation scoring', 'An overall score plus accuracy, fluency and completeness, with a colour for every word.', 'M4 12h3l2-6 4 12 2-6h5'],
   ["Coach's notes", 'After each recording, plain-English tips on the exact sound to fix and a drill to practise it.', 'M4 5h16v11H8l-4 4z'],
   ['Tutor voice', 'Hear a British voice say the phrase first, male or female, at the speed you choose.', 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6'],
-  ['Five levels', 'From single sounds to real conversations, in short sessions that unlock as you improve.', 'M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z'],
+  ['Seven levels', 'From single sounds to real conversations and English at work, in short sessions that unlock as you improve.', 'M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z'],
   ['Read Aloud', 'Read whole classic books, page by page, with the Tutor voice and feedback on every passage.', 'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z'],
   ['Free talk', 'Speak on any topic without a script, with the Ah-counter for fillers and the Grammarian for slips.', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
   ['Intonation, stress and pace', 'See where your voice should rise and fall, and whether you speak too fast.', 'M3 17c3-8 6-8 9 0s6 8 9 0'],
   ['RP Guide', 'Every RP sound, with the mouth in motion, blending, clusters and silent letters.', 'M5 4h11l3 3v13H5zM9 9h6M9 13h6'],
+  ['Daily streak and games', 'Keep a streak going, fix Indian-English sounds like v/w and th, and play quick listening and speaking games.', 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5'],
   ['Progress report', 'Every 5 to 10 days, see how you have improved and what to practise next.', 'M4 20V10M10 20V4M16 20v-7M22 20H2']
 ];
 
@@ -5257,7 +5410,7 @@ function renderHome() {
   const f = document.getElementById('homeFeatures');
   if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
-  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 26}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
 }
 
 function goPage(name) {
@@ -5274,6 +5427,7 @@ function startLevelOne() {
 
 function levelsInit() {
   wordTipsInit();
+  renderPlay();
   renderHome();
   renderLevels();
   renderShelf();
@@ -5337,6 +5491,354 @@ function showToast(msg) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
 }
+
+// ========== DAILY STREAK ==========
+// Kept on this device only (no login): which days you practised, and how
+// many things you did each day. A day counts when you finish a game, a drill
+// check or a scored recording. Three a day meets the daily goal.
+const DAILY_GOAL = 3;
+let play = (() => {
+  try { return Object.assign({ days: {}, best: {}, drills: {}, seeded: false }, JSON.parse(localStorage.getItem('rp_play') || '{}')); }
+  catch (e) { return { days: {}, best: {}, drills: {}, seeded: false }; }
+})();
+function savePlay() { try { localStorage.setItem('rp_play', JSON.stringify(play)); } catch (e) {} }
+// Count practice days from recordings made before the streak existed.
+if (!play.seeded) {
+  recordings.forEach(r => { if (r.real && r.id) { const k = dayKey(r.id); play.days[k] = (play.days[k] || 0) + 1; } });
+  play.seeded = true;
+  savePlay();
+}
+function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate() + n); return d; }
+function streakInfo() {
+  const today = new Date();
+  const todayN = play.days[dayKey(today)] || 0;
+  let cur = 0, d = todayN ? today : addDays(today, -1);
+  while (play.days[dayKey(d)]) { cur++; d = addDays(d, -1); }
+  const keys = Object.keys(play.days).filter(k => play.days[k]).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach(k => {
+    const t = new Date(k + 'T12:00:00');
+    run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1;
+    best = Math.max(best, run); prev = t;
+  });
+  return { cur, best: Math.max(best, cur), todayN, total: keys.length };
+}
+// Record one finished activity. kind: 'game' | 'drill' | 'record'
+function logActivity(kind) {
+  const k = dayKey(Date.now());
+  const before = play.days[k] || 0;
+  play.days[k] = before + 1;
+  savePlay();
+  renderStreak();
+  const st = streakInfo();
+  if (before === 0) setTimeout(() => showToast(st.cur > 1 ? '🔥 ' + st.cur + '-day streak! Keep it going.' : '🔥 Day 1 of your streak. Come back tomorrow!'), kind === 'record' ? 1200 : 300);
+  else if (before + 1 === DAILY_GOAL) setTimeout(() => showToast('🎯 Daily goal met: ' + DAILY_GOAL + ' activities today. Splendid!'), kind === 'record' ? 1200 : 300);
+}
+function streakCardHtml() {
+  const st = streakInfo();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(new Date(), -i);
+    days.push(`<div class="pl-day ${play.days[dayKey(d)] ? 'on' : ''} ${i === 0 ? 'today' : ''}"><i>${play.days[dayKey(d)] ? '✓' : ''}</i>${i === 0 ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</div>`);
+  }
+  const g = Math.min(st.todayN, DAILY_GOAL);
+  const head = st.cur === 0 ? 'Start a streak today'
+    : st.todayN ? `${st.cur}-day streak` : `${st.cur}-day streak: practise today to keep it`;
+  const sub = st.cur === 0 ? 'Play one game, finish a drill or score one recording, and come back tomorrow.'
+    : `Best streak: ${st.best} day${st.best === 1 ? '' : 's'} · ${st.total} practice day${st.total === 1 ? '' : 's'} in all`;
+  return `<div class="pl-flame ${st.todayN ? '' : 'cold'}"><span>🔥</span><b>${st.cur}</b><small>day${st.cur === 1 ? '' : 's'}</small></div>
+    <div><div class="pl-st-h">${head}</div><div class="pl-st-sub">${sub}</div>
+      <div class="pl-week" aria-label="Last 7 days">${days.join('')}</div>
+      <div class="pl-goal">Today's goal: ${g} of ${DAILY_GOAL} activities${g >= DAILY_GOAL ? ' ✓' : ''}<div class="pl-goal-bar"><i style="width:${g / DAILY_GOAL * 100}%"></i></div></div>
+    </div>`;
+}
+function renderStreak() {
+  const st = streakInfo();
+  const pill = document.getElementById('stat-streak');
+  if (pill) pill.textContent = st.cur;
+  ['streakCard', 'progressStreak'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = streakCardHtml(); });
+}
+
+// ========== INDIAN-ENGLISH SOUND DRILLS ==========
+const IE_DRILLS = [
+  { id: 'vw', t: 'V and W', sym: 'vest · west', why: 'Many Indian languages have one sound between v and w, so "vest" and "west", or "vine" and "wine", can sound the same.',
+    how: 'For V, rest your top teeth on your lower lip and buzz. For W, push your lips into a small circle, like blowing out a candle, and keep your teeth off your lip.',
+    pairs: [['vest', 'west'], ['vine', 'wine'], ['vet', 'wet'], ['veil', 'whale'], ['verse', 'worse'], ['viper', 'wiper'], ['vow', 'wow'], ['vent', 'went']],
+    phrases: ['We were very worried about the weather in Venice.', 'Will you visit Wales in winter?', 'The waiter served white wine with veal.'] },
+  { id: 'th1', t: 'TH in "think"', sym: 'thin · tin', why: 'This sound often becomes a "t", so "thin" sounds like "tin" and "three" like "tree".',
+    how: 'Put the tip of your tongue lightly between your teeth and blow gently. No voice and no tap: just air.',
+    pairs: [['thin', 'tin'], ['three', 'tree'], ['thank', 'tank'], ['thought', 'taught'], ['thick', 'tick'], ['both', 'boat'], ['tenth', 'tent'], ['thigh', 'tie']],
+    phrases: ['I think the third theatre is worth it.', 'Thank you for those three things.', 'Both of them thought it was Thursday.'] },
+  { id: 'th2', t: 'TH in "this"', sym: 'they · day', why: 'This sound often becomes a "d", so "they" sounds like "day" and "then" like "den".',
+    how: 'Same tongue position as "think", but switch your voice on. You should feel a buzz on the tip of your tongue.',
+    pairs: [['they', 'day'], ['then', 'den'], ['though', 'dough'], ['there', 'dare'], ['those', 'doze'], ['breathe', 'breed'], ['worthy', 'wordy'], ['lather', 'ladder']],
+    phrases: ['They say there is nothing better than this.', 'My mother and father gathered together.', 'Is that the weather over there?'] },
+  { id: 'z', t: 'Z, not J', sym: 'zest · jest', why: 'Z is often said as a J, so "zero" sounds like "jero" and "zoo" like "joo".',
+    how: 'Z is a buzzing S. Keep your tongue close behind your top teeth and let it hum, with no little "d" before it.',
+    pairs: [['zest', 'jest'], ['zone', 'Joan'], ['zed', 'Jed'], ['buzz', 'budge'], ['raise', 'rage'], ['ways', 'wage']],
+    phrases: ['Zara saw zero zebras at the zoo.', 'The lazy prize-winner was amazed.', 'Please organise the business visas.'] },
+  { id: 'ssh', t: 'S and SH', sym: 'sip · ship', why: 'In some regions S and SH swap places, so "sip" and "ship", or "sell" and "shell", get mixed up.',
+    how: 'For S, smile a little with your tongue tip behind your top teeth: a thin hiss. For SH, push your lips forward and pull your tongue back: a wide, soft hush.',
+    pairs: [['sip', 'ship'], ['sell', 'shell'], ['seat', 'sheet'], ['sort', 'short'], ['save', 'shave'], ['mess', 'mesh'], ['so', 'show'], ['sign', 'shine']],
+    phrases: ['She sells sea shells on the seashore.', 'Sit on the seat, not on the sheet.', 'Sasha should save her shoes.'] },
+  { id: 'pb', t: 'A puff on P, T, K', sym: 'pin · bin', why: 'At the start of a word, British P, T and K come with a small puff of air. Without it, "pin" can sound like "bin" to a British ear.',
+    how: 'Hold a tissue in front of your mouth and say "pin": the tissue should move. For "bin" it should stay almost still.',
+    pairs: [['pin', 'bin'], ['pat', 'bat'], ['pie', 'buy'], ['ten', 'den'], ['tie', 'die'], ['cold', 'gold'], ['cap', 'gap'], ['coat', 'goat']],
+    phrases: ['Please put the pen in the top pocket.', 'Two cups of tea cost ten pounds.', 'Keep the car keys in the kitchen.'] },
+  { id: 'ei', t: 'The "ay" in "gate"', sym: 'gate · get', why: 'In Indian English "gate" is often one flat sound, close to "get". RP glides from "e" up to "ee".',
+    how: 'Start on the "e" of "bed" and slide up to a short "ee": "ge-eet". Let your jaw close a little as you glide.',
+    pairs: [['gate', 'get'], ['wait', 'wet'], ['pain', 'pen'], ['taste', 'test'], ['sail', 'sell'], ['main', 'men'], ['late', 'let'], ['date', 'debt']],
+    phrases: ['The train is late again today.', 'May I pay for the cake?', 'They play a great game.'] },
+  { id: 'ou', t: 'The "oh" in "go"', sym: 'coat · caught', why: '"Go" is often a flat, round "oh", close to the vowel in "saw". RP starts in the middle and glides to a light "oo".',
+    how: 'Start with a relaxed "uh", then round your lips a little: "guh-oo". Do not open your mouth wide.',
+    pairs: [['coat', 'caught'], ['low', 'law'], ['boat', 'bought'], ['so', 'saw'], ['woke', 'walk'], ['bowl', 'ball'], ['hole', 'hall'], ['phone', 'fawn']],
+    phrases: ['Go home slowly and close the gate.', 'Don\'t phone me, just show me the road.', 'I hope the boat floats.'] },
+  { id: 'sc', t: 'No extra vowel before S', sym: 'school · station', why: 'Words that start with S plus another consonant often get an extra vowel in front: "ischool", "istation", "isport".',
+    how: 'Start straight on the hiss. Say a long "sss" first, then add the rest: "sss-chool". Nothing before the S.',
+    words: ['school', 'station', 'sport', 'speak', 'smile', 'street', 'spring', 'stop', 'small', 'snow'],
+    phrases: ['Stop at the station on Spring Street.', 'Speak slowly and smile at the small school.', 'Sports stars stay strong.'] }
+];
+let openDrillId = null;
+function renderDrills() {
+  const list = document.getElementById('drillList');
+  if (!list) return;
+  list.innerHTML = IE_DRILLS.map(d => `<button class="pl-drill ${openDrillId === d.id ? 'sel' : ''}" onclick="openDrill('${d.id}')"><b>${escapeHtml(d.t)} ${play.drills[d.id] ? '<span class="pl-tick">✓</span>' : ''}</b><small>${escapeHtml(d.sym)}</small></button>`).join('');
+  const box = document.getElementById('drillDetail');
+  const d = IE_DRILLS.find(x => x.id === openDrillId);
+  if (!d) { box.innerHTML = ''; return; }
+  const hear = (w) => `<button onclick="speakBritish(${jsArg(w)}, this, { toggle: true })">🔊 ${escapeHtml(w)}</button>`;
+  box.innerHTML = `<div class="pl-dd">
+    <h4>${escapeHtml(d.t)}</h4>
+    <p><b>Why it's tricky:</b> ${escapeHtml(d.why)}</p>
+    <p><b>How to say it:</b> ${escapeHtml(d.how)}</p>
+    <div class="pl-lab">${d.pairs ? 'Hear the difference' : 'Listen and repeat'}</div>
+    <div class="pl-pairs">${d.pairs ? d.pairs.map(([a, b]) => `<span class="pl-pair">${hear(a)}${hear(b)}</span>`).join('') : d.words.map(w => `<span class="pl-pair">${hear(w)}</span>`).join('')}</div>
+    ${d.pairs ? `<div class="pl-row"><button class="action-btn primary" onclick="startGame('ear', '${d.id}')">🎧 Test your ear on these pairs</button>${speechOk() ? `<button class="action-btn" onclick="startGame('say', '${d.id}')">🎙 Say them back</button>` : ''}</div>` : ''}
+    <div class="pl-lab">Record these sentences for a score</div>
+    ${d.phrases.map(p => `<div class="pl-sent"><span>${escapeHtml(p)}</span><div><button class="action-btn" onclick="speakBritish(${jsArg(p)}, this, { toggle: true })">🔊 Hear</button><button class="action-btn primary" onclick="practiseDrill(${jsArg(p)})">🎙 Practise</button></div></div>`).join('')}
+  </div>`;
+}
+function openDrill(id) {
+  openDrillId = openDrillId === id ? null : id;
+  renderDrills();
+  const box = document.getElementById('drillDetail');
+  if (openDrillId && box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ========== GAMES ==========
+const STRESS_WORDS = [
+  ['photograph', ['pho', 'to', 'graph'], 0], ['photography', ['pho', 'to', 'gra', 'phy'], 1], ['hotel', ['ho', 'tel'], 1],
+  ['comfortable', ['comf', 'ta', 'ble'], 0], ['vegetable', ['veg', 'ta', 'ble'], 0], ['interesting', ['in', 'tres', 'ting'], 0],
+  ['develop', ['de', 'vel', 'op'], 1], ['economic', ['e', 'co', 'nom', 'ic'], 2], ['banana', ['ba', 'na', 'na'], 1],
+  ['computer', ['com', 'pu', 'ter'], 1], ['important', ['im', 'por', 'tant'], 1], ['advertisement', ['ad', 'ver', 'tis', 'ment'], 1],
+  ['category', ['cat', 'e', 'go', 'ry'], 0], ['determine', ['de', 'ter', 'mine'], 1], ['engineer', ['en', 'gi', 'neer'], 2],
+  ['Japanese', ['Ja', 'pa', 'nese'], 2], ['analysis', ['a', 'nal', 'y', 'sis'], 1], ['committee', ['com', 'mit', 'tee'], 1],
+  ['percentage', ['per', 'cen', 'tage'], 1], ['colleague', ['col', 'league'], 0], ['event', ['e', 'vent'], 1],
+  ['hospital', ['hos', 'pi', 'tal'], 0], ['tomorrow', ['to', 'mor', 'row'], 1], ['necessary', ['ne', 'ces', 'sa', 'ry'], 0],
+  ['executive', ['ex', 'ec', 'u', 'tive'], 1], ['police', ['po', 'lice'], 1], ['chocolate', ['choc', 'late'], 0],
+  ['magazine', ['ma', 'ga', 'zine'], 2], ['mobile', ['mo', 'bile'], 0], ['opportunity', ['op', 'por', 'tu', 'ni', 'ty'], 2],
+  ['technology', ['tech', 'nol', 'o', 'gy'], 1], ['understand', ['un', 'der', 'stand'], 2], ['ability', ['a', 'bil', 'i', 'ty'], 1],
+  ['thirteen', ['thir', 'teen'], 1], ['thirty', ['thir', 'ty'], 0], ['volunteer', ['vol', 'un', 'teer'], 2]
+];
+// The silent letter is in [brackets].
+const SILENT_WORDS = ['[k]nife', '[k]nee', '[k]nock', '[w]rite', '[w]rist', 's[w]ord', 'ans[w]er', 'lis[t]en', 'cas[t]le', 'whis[t]le',
+  'fas[t]en', 'i[s]land', '[h]onest', '[h]our', 'g[h]ost', 'lam[b]', 'clim[b]', 'thum[b]', 'dou[b]t', 'de[b]t', 'sa[l]mon', 'ha[l]f',
+  'ca[l]m', 'wa[l]k', 'autum[n]', 'colum[n]', '[p]sychology', 'recei[p]t', 'mus[c]le', 's[c]issors', 'We[d]nesday', 'han[d]some',
+  'cu[p]board', 'bisc[u]it', 'g[u]itar', 'b[u]ild', 'si[g]n', 'forei[g]n', 'desi[g]n'];
+const GAMES = [
+  { id: 'ear', icon: '🎧', t: 'Which word?', d: 'Hear a word, then tap the one you heard: vest or west, thin or tin.' },
+  { id: 'stress', icon: '🥁', t: 'Stress hunter', d: 'Tap the loud part of the word, as a British speaker says it.' },
+  { id: 'silent', icon: '🤫', t: 'Silent letters', d: 'Find the letter that is written but never said: the k in knife.' },
+  { id: 'say', icon: '🎙', t: 'Say it right', d: 'Say the word on screen. We check you didn\'t say its sound-alike.', speech: true }
+];
+const ROUNDS = 10;
+let game = null;
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+function speechOk() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function renderGameList() {
+  const el = document.getElementById('gameList');
+  if (!el) return;
+  el.innerHTML = GAMES.map(g => {
+    const best = play.best[g.id];
+    const off = g.speech && !speechOk();
+    return `<button class="pl-game" onclick="startGame('${g.id}')"><span class="pl-gi">${g.icon}</span><b>${escapeHtml(g.t)}</b><small>${escapeHtml(g.d)}</small>
+      <span class="pl-best">${off ? 'Needs Chrome, Edge or Safari' : typeof best === 'number' ? 'Best: ' + best + ' of ' + ROUNDS : 'Not played yet'}</span></button>`;
+  }).join('');
+}
+function pairPool(drillId) {
+  return IE_DRILLS.filter(d => d.pairs && (!drillId || d.id === drillId)).flatMap(d => d.pairs.map(p => ({ pair: p, drill: d })));
+}
+function startGame(id, drillId) {
+  const g = GAMES.find(x => x.id === id);
+  const stage = document.getElementById('gameStage');
+  if (g.speech && !speechOk()) {
+    stage.style.display = '';
+    stage.innerHTML = `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
+      <p>This game listens through your browser's speech recognition, which this browser doesn't have. Try it in Chrome, Edge or Safari.</p>`;
+    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  let qs;
+  if (id === 'ear') qs = shuffle(pairPool(drillId)).slice(0, ROUNDS).map(({ pair, drill }) => ({ opts: Math.random() < 0.5 ? pair : [pair[1], pair[0]], ans: pair[Math.random() < 0.5 ? 0 : 1], drill }));
+  if (id === 'say') qs = shuffle(pairPool(drillId)).slice(0, ROUNDS).map(({ pair, drill }) => { const k = Math.random() < 0.5 ? 0 : 1; return { ans: pair[k], other: pair[1 - k], drill }; });
+  if (id === 'stress') qs = shuffle(STRESS_WORDS).slice(0, ROUNDS).map(([w, syl, ans]) => ({ w, syl, ans }));
+  if (id === 'silent') qs = shuffle(SILENT_WORDS).slice(0, ROUNDS).map(m => { const i = m.indexOf('['); return { w: m.replace(/[\[\]]/g, ''), ans: i }; });
+  game = { id, g, drillId, qs, i: 0, res: [], answered: false };
+  stage.style.display = '';
+  renderRound(true);
+  stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function quitGame() {
+  stopListening();
+  game = null;
+  const stage = document.getElementById('gameStage');
+  stage.style.display = 'none'; stage.innerHTML = '';
+}
+function gameHead() {
+  const { g, i, res, drillId } = game;
+  const d = drillId && IE_DRILLS.find(x => x.id === drillId);
+  return `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b><small>${d ? escapeHtml(d.t) + ' · ' : ''}Round ${Math.min(i + 1, game.qs.length)} of ${game.qs.length}</small></div><button class="sb-x" onclick="quitGame()" aria-label="Stop the game">✕</button></div>` + dotsHtml();
+}
+function dotsHtml() {
+  const { i, res } = game;
+  return `<div class="pl-dots">${game.qs.map((q, k) => `<i class="${res[k] === true ? 'ok' : res[k] === false ? 'no' : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
+}
+function renderRound(speak) {
+  const stage = document.getElementById('gameStage');
+  if (!game) return;
+  if (game.i >= game.qs.length) return endGame();
+  const q = game.qs[game.i];
+  game.answered = false;
+  let body = '';
+  if (game.id === 'ear') {
+    body = `<div class="pl-q">Listen, then tap the word you heard.</div>
+      <div class="pl-ctrl"><button class="action-btn" id="plHear" onclick="speakBritish(${jsArg(q.ans)}, this)">🔊 Play again</button><button class="action-btn" onclick="speakBritish(${jsArg(q.ans)}, this, { speed: 0.5 })">🐢 Slowly</button></div>
+      <div class="pl-opts">${q.opts.map((o, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(o)}</button>`).join('')}</div>`;
+  } else if (game.id === 'stress') {
+    body = `<div class="pl-q">Which part of <b>${escapeHtml(q.w)}</b> is said loudest?</div>
+      <div class="pl-opts pl-syl">${q.syl.map((s, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(s)}</button>`).join('')}</div>`;
+  } else if (game.id === 'silent') {
+    body = `<div class="pl-q">Tap the silent letter.</div>
+      <div class="pl-letters">${q.w.split('').map((c, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(c)}</button>`).join('')}</div>`;
+  } else if (game.id === 'say') {
+    body = `<div class="pl-q">Tap the microphone and say this word:</div>
+      <div class="pl-big">${escapeHtml(q.ans)}</div>
+      <div class="pl-ctrl" style="align-items:center"><button class="pl-mic" id="plMic" onclick="listenRound()" aria-label="Say the word">🎙</button></div>
+      <div class="pl-ctrl" style="margin-top:10px"><button class="action-btn" onclick="speakBritish(${jsArg(q.ans)}, this)">🔊 Hear it first</button><button class="action-btn" onclick="answerSay(false, '')">Skip</button></div>`;
+  }
+  stage.innerHTML = gameHead() + body + `<div class="pl-fb" id="plFb"></div><div class="pl-ctrl" id="plNext"></div>`;
+  if (speak && game.id === 'ear') setTimeout(() => speakBritish(q.ans, document.getElementById('plHear')), 250);
+}
+function showRoundResult(ok, msg, hearWord) {
+  game.answered = true;
+  game.res[game.i] = ok;
+  const fb = document.getElementById('plFb');
+  fb.className = 'pl-fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = msg;
+  const last = game.i + 1 >= game.qs.length;
+  document.getElementById('plNext').innerHTML = `${hearWord ? `<button class="action-btn" onclick="speakBritish(${jsArg(hearWord)}, this)">🔊 Hear it</button>` : ''}<button class="action-btn primary" id="plNextBtn" onclick="nextRound()">${last ? 'See my score' : 'Next ›'}</button>`;
+  const dots = document.querySelector('#gameStage .pl-dots');
+  if (dots) dots.outerHTML = dotsHtml();
+  document.getElementById('plNextBtn').focus({ preventScroll: true });
+}
+function answerRound(k) {
+  if (!game || game.answered) return;
+  const q = game.qs[game.i];
+  const btns = document.querySelectorAll('#gameStage .pl-opt');
+  btns.forEach(b => { b.disabled = true; });
+  if (game.id === 'ear') {
+    const ok = q.opts[k] === q.ans;
+    btns.forEach((b, j) => { if (q.opts[j] === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    showRoundResult(ok, ok ? 'Correct! Well heard.' : `It was <b>${escapeHtml(q.ans)}</b>.<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`, null);
+    if (!ok) game.qs[game.i].miss = q.opts.join(' / ');
+  } else if (game.id === 'stress') {
+    const ok = k === q.ans;
+    btns.forEach((b, j) => { if (j === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    const shown = q.syl.map((s, j) => j === q.ans ? s.toUpperCase() : s).join('·');
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not quite. ') + `It's <b>${escapeHtml(shown)}</b>.`, q.w);
+    if (!ok) game.qs[game.i].miss = shown;
+    if (ok) speakBritish(q.w);
+  } else if (game.id === 'silent') {
+    const ok = k === q.ans;
+    btns.forEach((b, j) => { if (j === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    const shown = q.w.slice(0, q.ans) + '(' + q.w[q.ans] + ')' + q.w.slice(q.ans + 1);
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + `The <b>${escapeHtml(q.w[q.ans])}</b> in <b>${escapeHtml(q.w)}</b> is silent.`, q.w);
+    if (!ok) game.qs[game.i].miss = shown;
+    if (ok) speakBritish(q.w);
+  }
+}
+// ---- "Say it right": the browser's speech recognition ----
+let recog = null;
+function stopListening() { if (recog) { try { recog.abort(); } catch (e) {} recog = null; } }
+function listenRound() {
+  if (!game || game.answered) return;
+  if (recog) { stopListening(); document.getElementById('plMic').classList.remove('live'); return; }
+  stopSpeaking();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = recog = new SR();
+  r.lang = 'en-GB'; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+  const mic = document.getElementById('plMic');
+  const fb = document.getElementById('plFb');
+  mic.classList.add('live'); fb.className = 'pl-fb'; fb.textContent = 'Listening… say the word now.';
+  let got = false;
+  r.onresult = e => {
+    got = true;
+    const alts = Array.from(e.results[0]).map(a => a.transcript.toLowerCase().replace(/[^a-z' ]/g, '').trim());
+    answerSay(null, alts);
+  };
+  r.onerror = e => {
+    mic.classList.remove('live'); recog = null;
+    fb.className = 'pl-fb no';
+    fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Please allow the microphone for this site, then try again.' : e.error === 'no-speech' ? "We didn't hear anything. Tap the microphone and try again." : 'Listening stopped (' + e.error + '). Tap the microphone to try again.';
+  };
+  r.onend = () => {
+    mic && mic.classList.remove('live');
+    if (recog === r) recog = null;
+    if (!got && game && !game.answered && fb.textContent.startsWith('Listening')) { fb.className = 'pl-fb no'; fb.textContent = "We didn't catch that. Tap the microphone and try again."; }
+  };
+  try { r.start(); } catch (e) { recog = null; mic.classList.remove('live'); }
+}
+function answerSay(_, alts) {
+  if (!game || game.answered) return;
+  stopListening();
+  const q = game.qs[game.i];
+  const has = w => (alts || []).some(a => a.split(' ').includes(w.toLowerCase()));
+  const heard = (alts && alts[0]) || '';
+  let ok = false, msg;
+  if (!alts || !alts.length) msg = `Skipped. The word was <b>${escapeHtml(q.ans)}</b>.`;
+  else if (has(q.ans) && !(alts[0].split(' ').includes(q.other.toLowerCase()))) { ok = true; msg = `Clear! We heard <b>${escapeHtml(q.ans)}</b>.`; }
+  else if (has(q.other)) msg = `We heard <b>${escapeHtml(q.other)}</b>, not ${escapeHtml(q.ans)}.<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`;
+  else msg = `We heard "${escapeHtml(heard)}".<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`;
+  if (!ok) game.qs[game.i].miss = q.ans + (heard ? ' (heard "' + heard + '")' : '');
+  const mic = document.getElementById('plMic');
+  if (mic) mic.disabled = true;
+  showRoundResult(ok, msg, q.ans);
+}
+function nextRound() { if (!game) return; game.i++; renderRound(true); }
+function endGame() {
+  const score = game.res.filter(Boolean).length, n = game.qs.length;
+  const prevBest = play.best[game.id];
+  const isBest = typeof prevBest !== 'number' || score > prevBest;
+  if (isBest) play.best[game.id] = score;
+  const allDrill = game.drillId && score >= Math.ceil(n * 0.8);
+  if (allDrill) play.drills[game.drillId] = true;
+  savePlay();
+  logActivity('game');
+  const stars = score >= 9 ? 3 : score >= 7 ? 2 : score >= 5 ? 1 : 0;
+  const misses = game.qs.filter(q => q.miss).map(q => q.miss);
+  const word = score >= 9 ? 'Brilliant!' : score >= 7 ? 'Well done!' : score >= 5 ? 'Good effort!' : 'Keep practising!';
+  const stage = document.getElementById('gameStage');
+  stage.innerHTML = `<div class="pl-gh"><div><b>${game.g.icon} ${escapeHtml(game.g.t)}</b><small>Finished</small></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
+    <div class="pl-end"><div class="pl-stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <div class="pl-big">${score} / ${n}</div><p style="font-size:17px;font-weight:600;margin:6px 0">${word}${isBest && typeof prevBest === 'number' ? ' New best score!' : ''}</p>
+    <p style="color:var(--ink-muted);font-size:14px">${allDrill ? 'Drill passed ✓ · ' : ''}This game counts towards today's goal.</p>
+    ${misses.length ? `<div class="pl-miss"><b>To practise:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>` : ''}
+    <div class="pl-ctrl" style="margin-top:12px"><button class="action-btn primary" onclick="startGame('${game.id}'${game.drillId ? `, '${game.drillId}'` : ''})">Play again</button><button class="action-btn" onclick="quitGame()">Done</button></div></div>`;
+  game = null;
+  renderGameList();
+  renderDrills();
+}
+function renderPlay() { renderStreak(); renderGameList(); renderDrills(); }
 
 init();
 levelsInit();
