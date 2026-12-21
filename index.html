@@ -992,12 +992,26 @@
   /* ===== READ ALOUD ===== */
   .read-lock { border-left: 4px solid var(--red-accent); }
   #readBody.locked { opacity: 0.55; }
+  .read-step { font-size: 14px; color: var(--ink-muted); margin-bottom: 12px; }
+  .genre-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .genre-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--cream); color: var(--ink); font: 600 14px 'DM Sans', sans-serif; cursor: pointer; }
+  .genre-chip small { font-weight: 500; color: var(--ink-muted); font-size: 12px; }
+  .genre-chip:hover { border-color: var(--ink-light); }
+  .genre-chip.sel { background: var(--british-green); border-color: var(--british-green); color: #fff; }
+  .genre-chip.sel small { color: rgba(255,255,255,0.75); }
+  .genre-blurb { grid-column: 1 / -1; font-size: 14px; color: var(--ink-muted); margin: 0 0 2px; }
+  .book-btn em { display: block; font-style: normal; font-size: 13px; color: var(--ink); opacity: 0.8; margin-top: 3px; line-height: 1.35; }
+  .book-tags { display: flex; gap: 6px; margin-top: 6px; }
+  .book-lvl { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(31,138,76,0.12); color: #1F6B3E; }
+  .book-lvl.medium { background: rgba(201,138,0,0.15); color: #8A5E00; }
+  .book-lvl.hard { background: rgba(200,16,46,0.1); color: #A0182E; }
   .book-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .book-btn { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--cream); color: var(--ink); border: 2px solid transparent; border-radius: 12px; padding: 10px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
   .book-btn.sel { border-color: var(--red-accent); background: var(--warm-white); }
   .book-btn b { display: block; font: 700 16px 'Playfair Display', serif; }
   .book-btn small { font-size: 13px; color: var(--ink-muted); }
-  .book-spine { width: 14px; height: 50px; border-radius: 3px; flex: none; }
+  .book-btn { align-items: flex-start; }
+  .book-spine { width: 14px; height: 64px; border-radius: 3px; flex: none; }
   .read-src { font-size: 13px; color: var(--ink-light); margin-top: 10px; }
   .read-title b { display: block; font: 700 22px 'Playfair Display', serif; }
   .read-title small { color: var(--ink-muted); font-size: 13px; }
@@ -1019,6 +1033,24 @@
   .book-page .bp { cursor: pointer; border-radius: 4px; transition: background 0.15s; }
   .book-page .bp:hover { background: rgba(1,33,105,0.08); }
   .book-page .bp.on { background: #FCE3A6; box-shadow: 0 0 0 2px #FCE3A6; }
+  .book-page .w, .read-passage .w { border-radius: 3px; }
+  @media (hover: hover) and (pointer: fine) { .book-page .w:hover, .read-passage .w:hover { text-decoration: underline dotted var(--british-green-light); text-underline-offset: 4px; cursor: help; } }
+  .w.looked { background: rgba(35,64,143,0.16); }
+  .word-tip { position: fixed; z-index: 1200; width: min(340px, calc(100vw - 16px)); background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md); padding: 12px 14px; font: 14px/1.45 'DM Sans', sans-serif; display: none; text-align: left; text-indent: 0; }
+  .word-tip.show { display: block; }
+  .wt-head { display: flex; align-items: center; gap: 8px; }
+  .wt-head b { font: 700 19px 'Playfair Display', serif; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .wt-say, .wt-x { border: none; background: var(--warm-white); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; color: var(--ink); flex: none; }
+  .wt-say.playing { background: var(--gold-light); }
+  .wt-ph { color: var(--ink-muted); font-size: 13px; margin-right: 8px; }
+  .wt-base { color: var(--ink-muted); font-size: 12px; font-style: italic; }
+  .word-tip ol { margin: 6px 0 4px 18px; padding: 0; }
+  .word-tip li { margin: 3px 0; }
+  .word-tip li i { color: var(--british-green-light); font-size: 12px; }
+  .wt-ex { display: block; color: var(--ink-muted); font-size: 13px; font-style: italic; }
+  .wt-load { color: var(--ink-muted); margin: 6px 0 2px; }
+  .wt-src { color: var(--ink-light); font-size: 11px; }
+  .wt-go { margin-top: 8px; width: 100%; }
   .book-hint { font-size: 13px; color: var(--ink-muted); margin: 6px 0 14px; }
   @media (max-width: 560px) { .book-page { padding: 1rem; font-size: 17px; max-height: 45vh; } }
 
@@ -1247,7 +1279,7 @@
 <div id="page-read" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Read Aloud</h2>
-    <p style="color:var(--ink-muted);font-size:15px">Read whole classic books, a passage at a time. Listen to the Tutor voice, then record yourself and get feedback.</p>
+    <p style="color:var(--ink-muted);font-size:15px">Choose a genre, pick a classic book and read it a passage at a time. Listen to the Tutor voice, then record yourself and get feedback. Not sure what a word means? Point at it, or tap it on a phone.</p>
   </div>
   <div class="container">
     <div class="card read-lock" id="readLock">
@@ -1256,9 +1288,11 @@
     </div>
     <div id="readBody">
       <div class="card">
-        <h3 class="lv-h" style="margin-bottom:12px">Choose a book</h3>
+        <h3 class="lv-h" style="margin-bottom:4px">Choose a book</h3>
+        <p class="read-step">Pick a genre, then pick a book from it.</p>
+        <div class="genre-row" id="genreRow" role="tablist" aria-label="Genres"></div>
         <div class="book-shelf" id="bookShelf"></div>
-        <p class="read-src">All books are in the public domain, from Project Gutenberg.</p>
+        <p class="read-src">All books are in the public domain. The texts come from <a href="https://standardebooks.org" target="_blank" rel="noopener">Standard Ebooks</a>, whose editions are free to use for any purpose.</p>
       </div>
       <div class="card" id="readerPanel" style="display:none">
         <div id="readerHead"></div>
@@ -4359,13 +4393,65 @@ const PLACEMENT = [
   [5, 'Can you speak for two minutes on a topic without notes, with few "ums"?', ['Yes, easily', 'Sometimes', 'Not yet'], 0, '']
 ];
 
+// Read Aloud library: genres first, then the books in each. All books are public domain.
+const GENRES = [
+  { id: 'children', icon: '🧸', name: "Children's stories", blurb: 'Fairy tales and much-loved children\'s books, with simpler sentences. A good place to start.' },
+  { id: 'classics', icon: '📖', name: 'Classic novels', blurb: 'The great English novels of love, family and society. Longer sentences and rich vocabulary.' },
+  { id: 'mystery', icon: '🔍', name: 'Mystery & detective', blurb: 'Clever detectives and puzzling crimes, told in lively, clear English.' },
+  { id: 'adventure', icon: '🧭', name: 'Adventure', blurb: 'Pirates, chases, spies and desert islands. Exciting to read aloud.' },
+  { id: 'scifi', icon: '🚀', name: 'Science fiction', blurb: 'Time travel, Martians and lost worlds from the first great science-fiction writers.' },
+  { id: 'horror', icon: '👻', name: 'Ghost & horror', blurb: 'Gothic tales of vampires, ghosts and dark secrets.' },
+  { id: 'humour', icon: '😄', name: 'Comedy & plays', blurb: 'Funny English writing, including a play to read as a conversation.' },
+  { id: 'poetry', icon: '🌿', name: 'Poetry', blurb: 'Poems with rhythm and rhyme: great for practising stress and intonation.' }
+];
+
 const BOOKS = [
-  { slug: 'pride-and-prejudice', title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813, colour: '#7A2E3B' },
-  { slug: 'a-christmas-carol', title: 'A Christmas Carol', author: 'Charles Dickens', year: 1843, colour: '#1F4D3A' },
-  { slug: 'alice-in-wonderland', title: 'Alice\'s Adventures in Wonderland', author: 'Lewis Carroll', year: 1865, colour: '#23408F' },
-  { slug: 'the-wind-in-the-willows', title: 'The Wind in the Willows', author: 'Kenneth Grahame', year: 1908, colour: '#5B4A1F' },
-  { slug: 'adventures-of-sherlock-holmes', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', year: 1892, colour: '#2B2B3A' },
-  { slug: 'the-tale-of-peter-rabbit', title: 'The Tale of Peter Rabbit', author: 'Beatrix Potter', year: 1902, colour: '#3D6B4A' }
+  { slug: 'beatrix-potter-tales', genre: 'children', level: 'Easy', title: "Peter Rabbit and Other Tales", author: "Beatrix Potter", year: 1902, colour: '#3D6B4A', about: "Peter Rabbit, Squirrel Nutkin, Jemima Puddle-Duck and more." },
+  { slug: 'just-so-stories', genre: 'children', level: 'Easy', title: "Just So Stories", author: "Rudyard Kipling", year: 1902, colour: '#B0632A', about: "How the camel got his hump, and other playful tales." },
+  { slug: 'the-happy-prince-and-other-stories', genre: 'children', level: 'Easy', title: "The Happy Prince and Other Stories", author: "Oscar Wilde", year: 1888, colour: '#C98A00', about: "Nine fairy tales, including The Selfish Giant." },
+  { slug: 'alice-in-wonderland', genre: 'children', level: 'Medium', title: "Alice's Adventures in Wonderland", author: "Lewis Carroll", year: 1865, colour: '#23408F', about: "Alice falls down a rabbit-hole into a world of nonsense." },
+  { slug: 'the-wind-in-the-willows', genre: 'children', level: 'Medium', title: "The Wind in the Willows", author: "Kenneth Grahame", year: 1908, colour: '#5B4A1F', about: "Mole, Rat, Badger and the reckless Mr. Toad by the river." },
+  { slug: 'peter-and-wendy', genre: 'children', level: 'Medium', title: "Peter Pan (Peter and Wendy)", author: "J. M. Barrie", year: 1911, colour: '#2E6B5E', about: "The boy who would not grow up, and a trip to Neverland." },
+  { slug: 'the-secret-garden', genre: 'children', level: 'Medium', title: "The Secret Garden", author: "Frances Hodgson Burnett", year: 1911, colour: '#4A7A2E', about: "A lonely girl finds a locked garden in Yorkshire." },
+  { slug: 'black-beauty', genre: 'children', level: 'Medium', title: "Black Beauty", author: "Anna Sewell", year: 1877, colour: '#2B2B2B', about: "The life of a horse in Victorian England, told by the horse." },
+  { slug: 'the-jungle-book', genre: 'children', level: 'Medium', title: "The Jungle Book", author: "Rudyard Kipling", year: 1894, colour: '#3F6B2B', about: "Mowgli, raised by wolves, with Baloo and Bagheera." },
+  { slug: 'grimms-fairy-tales', genre: 'children', level: 'Medium', title: "Grimms' Fairy Tales", author: "Jacob and Wilhelm Grimm", year: 1812, colour: '#6B2E4A', about: "Over 200 tales: Hansel and Gretel, Rapunzel, Snow-White and more." },
+  { slug: 'pride-and-prejudice', genre: 'classics', level: 'Medium', title: "Pride and Prejudice", author: "Jane Austen", year: 1813, colour: '#7A2E3B', about: "Elizabeth Bennet and the proud Mr. Darcy." },
+  { slug: 'a-christmas-carol', genre: 'classics', level: 'Medium', title: "A Christmas Carol", author: "Charles Dickens", year: 1843, colour: '#1F4D3A', about: "Three ghosts visit the miserly Ebenezer Scrooge." },
+  { slug: 'emma', genre: 'classics', level: 'Hard', title: "Emma", author: "Jane Austen", year: 1815, colour: '#8C4A6B', about: "A clever young woman who loves to arrange other people's marriages." },
+  { slug: 'sense-and-sensibility', genre: 'classics', level: 'Hard', title: "Sense and Sensibility", author: "Jane Austen", year: 1811, colour: '#4A5A8C', about: "Two sisters, one sensible and one romantic, find love." },
+  { slug: 'persuasion', genre: 'classics', level: 'Hard', title: "Persuasion", author: "Jane Austen", year: 1817, colour: '#2E5E6B', about: "Anne Elliot meets again the man she was persuaded to refuse." },
+  { slug: 'great-expectations', genre: 'classics', level: 'Hard', title: "Great Expectations", author: "Charles Dickens", year: 1861, colour: '#5A3A2B', about: "Pip, an orphan, is raised up to become a gentleman." },
+  { slug: 'jane-eyre', genre: 'classics', level: 'Hard', title: "Jane Eyre", author: "Charlotte Brontë", year: 1847, colour: '#6B3A5A', about: "A governess, Mr. Rochester, and a secret at Thornfield Hall." },
+  { slug: 'wuthering-heights', genre: 'classics', level: 'Hard', title: "Wuthering Heights", author: "Emily Brontë", year: 1847, colour: '#3A4A5A', about: "Wild love and revenge on the Yorkshire moors." },
+  { slug: 'adventures-of-sherlock-holmes', genre: 'mystery', level: 'Medium', title: "The Adventures of Sherlock Holmes", author: "Arthur Conan Doyle", year: 1892, colour: '#2B2B3A', about: "Twelve cases for the great detective and Dr. Watson." },
+  { slug: 'the-hound-of-the-baskervilles', genre: 'mystery', level: 'Medium', title: "The Hound of the Baskervilles", author: "Arthur Conan Doyle", year: 1902, colour: '#3A2B1F', about: "A ghostly hound haunts a family on Dartmoor." },
+  { slug: 'a-study-in-scarlet', genre: 'mystery', level: 'Medium', title: "A Study in Scarlet", author: "Arthur Conan Doyle", year: 1887, colour: '#8C2E2E', about: "The very first Sherlock Holmes story." },
+  { slug: 'the-sign-of-the-four', genre: 'mystery', level: 'Medium', title: "The Sign of the Four", author: "Arthur Conan Doyle", year: 1890, colour: '#4A3A6B', about: "Stolen treasure, a secret pact and a chase on the Thames." },
+  { slug: 'the-innocence-of-father-brown', genre: 'mystery', level: 'Medium', title: "The Innocence of Father Brown", author: "G. K. Chesterton", year: 1911, colour: '#3A3A2B', about: "A quiet priest solves crimes by understanding people." },
+  { slug: 'the-moonstone', genre: 'mystery', level: 'Hard', title: "The Moonstone", author: "Wilkie Collins", year: 1868, colour: '#2E4A6B', about: "A stolen Indian diamond: one of the first detective novels." },
+  { slug: 'treasure-island', genre: 'adventure', level: 'Medium', title: "Treasure Island", author: "Robert Louis Stevenson", year: 1883, colour: '#8C5A1F', about: "Jim Hawkins, Long John Silver and a pirate treasure map." },
+  { slug: 'kidnapped', genre: 'adventure', level: 'Medium', title: "Kidnapped", author: "Robert Louis Stevenson", year: 1886, colour: '#4A5A2E', about: "A young Scot is kidnapped and escapes across the Highlands." },
+  { slug: 'the-thirty-nine-steps', genre: 'adventure', level: 'Medium', title: "The Thirty-Nine Steps", author: "John Buchan", year: 1915, colour: '#2B3A4A', about: "Richard Hannay on the run from spies across Scotland." },
+  { slug: 'the-call-of-the-wild', genre: 'adventure', level: 'Medium', title: "The Call of the Wild", author: "Jack London", year: 1903, colour: '#5A6B7A', about: "Buck, a pet dog, becomes a sled dog in the Yukon." },
+  { slug: 'the-scarlet-pimpernel', genre: 'adventure', level: 'Medium', title: "The Scarlet Pimpernel", author: "Baroness Orczy", year: 1905, colour: '#A0182E', about: "A secret English hero rescues people from the French Revolution." },
+  { slug: 'king-solomons-mines', genre: 'adventure', level: 'Medium', title: "King Solomon's Mines", author: "H. Rider Haggard", year: 1885, colour: '#7A6B2E', about: "Three men search Africa for a legendary diamond mine." },
+  { slug: 'the-man-who-was-thursday', genre: 'adventure', level: 'Medium', title: "The Man Who Was Thursday", author: "G. K. Chesterton", year: 1908, colour: '#4B2B5A', about: "A poet-detective joins a secret council of anarchists in London." },
+  { slug: 'robinson-crusoe', genre: 'adventure', level: 'Hard', title: "Robinson Crusoe", author: "Daniel Defoe", year: 1719, colour: '#6B5A3A', about: "A sailor survives for years alone on a desert island." },
+  { slug: 'the-time-machine', genre: 'scifi', level: 'Medium', title: "The Time Machine", author: "H. G. Wells", year: 1895, colour: '#2E5A6B', about: "An inventor travels to the year 802,701." },
+  { slug: 'the-war-of-the-worlds', genre: 'scifi', level: 'Medium', title: "The War of the Worlds", author: "H. G. Wells", year: 1898, colour: '#6B2E2E', about: "Martians land in Surrey and attack England." },
+  { slug: 'the-invisible-man', genre: 'scifi', level: 'Medium', title: "The Invisible Man", author: "H. G. Wells", year: 1897, colour: '#5A5A6B', about: "A scientist makes himself invisible, and cannot undo it." },
+  { slug: 'the-lost-world', genre: 'scifi', level: 'Medium', title: "The Lost World", author: "Arthur Conan Doyle", year: 1912, colour: '#3A6B3A', about: "Explorers find dinosaurs living on a South American plateau." },
+  { slug: 'frankenstein', genre: 'scifi', level: 'Hard', title: "Frankenstein", author: "Mary Shelley", year: 1818, colour: '#3A4A3A', about: "A young scientist creates a living creature, with tragic results." },
+  { slug: 'dr-jekyll-and-mr-hyde', genre: 'horror', level: 'Medium', title: "The Strange Case of Dr. Jekyll and Mr. Hyde", author: "Robert Louis Stevenson", year: 1886, colour: '#2B1F2B', about: "A respected doctor and his monstrous other self." },
+  { slug: 'the-picture-of-dorian-gray', genre: 'horror', level: 'Hard', title: "The Picture of Dorian Gray", author: "Oscar Wilde", year: 1890, colour: '#5A2E4A', about: "A portrait ages while its beautiful owner stays young." },
+  { slug: 'dracula', genre: 'horror', level: 'Hard', title: "Dracula", author: "Bram Stoker", year: 1897, colour: '#4A0F1A', about: "The count from Transylvania comes to England." },
+  { slug: 'the-turn-of-the-screw', genre: 'horror', level: 'Hard', title: "The Turn of the Screw", author: "Henry James", year: 1898, colour: '#3A3A4A', about: "A governess believes two children are haunted." },
+  { slug: 'three-men-in-a-boat', genre: 'humour', level: 'Medium', title: "Three Men in a Boat", author: "Jerome K. Jerome", year: 1889, colour: '#2E6B8C', about: "Three friends and a dog take a comic trip up the Thames." },
+  { slug: 'the-importance-of-being-earnest', genre: 'humour', level: 'Medium', title: "The Importance of Being Earnest", author: "Oscar Wilde", year: 1895, colour: '#8C6B2E', about: "Wilde's comedy of false names, in three acts. Great for conversation." },
+  { slug: 'lyrical-ballads', genre: 'poetry', level: 'Medium', title: "Lyrical Ballads", author: "William Wordsworth and Samuel Taylor Coleridge", year: 1798, colour: '#6B7A2E', about: "Including Tintern Abbey and The Rime of the Ancient Mariner." },
+  { slug: 'keats-poems', genre: 'poetry', level: 'Hard', title: "Poems of John Keats", author: "John Keats", year: 1820, colour: '#7A4A2E', about: "Odes, sonnets and longer poems by the great Romantic poet." },
+  { slug: 'yeats-poems', genre: 'poetry', level: 'Hard', title: "Poems of W. B. Yeats", author: "W. B. Yeats", year: 1933, colour: '#2E4A3A', about: "From The Lake Isle of Innisfree to The Tower." }
 ];
 
 // Progress through the levels is kept on this device.
@@ -4621,12 +4707,29 @@ let readBook = null; // { meta, data, ch, passages, idx }
 let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
 const readUnlocked = () => !LOCKS_ON || frontier() >= 4 || highestDone() >= 3;
 
+let readGenre = (() => { try { return localStorage.getItem('rp_read_genre') || ''; } catch (e) { return ''; } })();
+if (!GENRES.some(g => g.id === readGenre)) readGenre = GENRES[0].id;
+
+function pickGenre(id) {
+  readGenre = id;
+  try { localStorage.setItem('rp_read_genre', id); } catch (e) {}
+  renderShelf();
+}
+
 function renderShelf() {
-  const el = document.getElementById('bookShelf');
+  const el = document.getElementById('bookShelf'), row = document.getElementById('genreRow');
   if (!el) return;
-  el.innerHTML = BOOKS.map(b => `<button class="book-btn ${readBook && readBook.meta.slug === b.slug ? 'sel' : ''}" onclick="openBook('${b.slug}')">
+  if (row) row.innerHTML = GENRES.map(g => {
+    const n = BOOKS.filter(b => b.genre === g.id).length;
+    return `<button class="genre-chip ${g.id === readGenre ? 'sel' : ''}" role="tab" aria-selected="${g.id === readGenre}" onclick="pickGenre('${g.id}')"><span aria-hidden="true">${g.icon}</span> ${escapeHtml(g.name)} <small>${n}</small></button>`;
+  }).join('');
+  const g = GENRES.find(x => x.id === readGenre);
+  const list = BOOKS.filter(b => b.genre === readGenre);
+  el.innerHTML = `<p class="genre-blurb">${escapeHtml(g.blurb)}</p>` + list.map(b => `<button class="book-btn ${readBook && readBook.meta.slug === b.slug ? 'sel' : ''}" onclick="openBook('${b.slug}')">
     <span class="book-spine" style="background:${b.colour}"></span>
-    <span><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.author)}, ${b.year}${readPos[b.slug] ? ' · Chapter ' + (readPos[b.slug].c + 1) : ''}</small></span></button>`).join('');
+    <span><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.author)}, ${b.year}${readPos[b.slug] ? ' · Chapter ' + (readPos[b.slug].c + 1) : ''}</small>
+    ${b.about ? `<em>${escapeHtml(b.about)}</em>` : ''}
+    <span class="book-tags"><span class="book-lvl ${b.level.toLowerCase()}">${b.level}</span></span></span></button>`).join('');
 }
 
 function updateReadLock() {
@@ -4714,7 +4817,9 @@ function showPassage() {
     <label class="read-ch">Chapter <select onchange="loadChapter(Number(this.value), 0); showPassage()">${data.chapters.map((c, k) => `<option value="${k}" ${k === ch ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}</select></label>
     <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>
     <div class="book-page" id="bookPage" aria-label="Chapter text">${bookPageHtml()}</div>
-    <p class="book-hint">The highlighted passage is the one you are reading. Tap any passage to read from there.</p>`;
+    <p class="book-hint">The highlighted passage is the one you are reading. ${HOVER_OK
+      ? 'Point at any word to see what it means, and click a passage to read from there.'
+      : 'Tap any word to see what it means, and to read from that passage.'}</p>`;
   const cur = document.querySelector('#bookPage .bp.on'), page = document.getElementById('bookPage');
   if (cur && page) page.scrollTop = Math.max(0, cur.offsetTop - page.clientHeight / 3);
   if (practiceMode !== 'phrase') setPracticeMode('phrase');
@@ -4726,7 +4831,7 @@ function showPassage() {
   if (fb) fb.remove();
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(data.chapters[ch].title)} · passage ${idx + 1}</div>
-    <div class="phrase-main read-passage">${escapeHtml(passages[idx])}</div>
+    <div class="phrase-main read-passage">${wordsHtml(passages[idx])}</div>
     <div class="phrase-tip">Listen to the tutor first, then read it aloud at a calm pace.</div>`;
   document.getElementById('readNav').innerHTML = `
     <button class="action-btn" onclick="stepPassage(-1)" ${idx === 0 && ch === 0 ? 'disabled' : ''}>‹ Previous</button>
@@ -4740,9 +4845,17 @@ function bookPageHtml() {
   let html = `<h4>${escapeHtml(data.chapters[ch].title)}</h4>`, open = -1;
   passages.forEach((t, i) => {
     if (paraOf[i] !== open) { if (open >= 0) html += '</p>'; html += '<p>'; open = paraOf[i]; }
-    html += `<span class="bp ${i === idx ? 'on' : ''}" onclick="readBook.idx = ${i}; showPassage()">${escapeHtml(t)}</span> `;
+    html += `<span class="bp ${i === idx ? 'on' : ''}" data-i="${i}" onclick="onPassageClick(event, ${i})">${wordsHtml(t)}</span> `;
   });
   return html + (open >= 0 ? '</p>' : '');
+}
+
+function onPassageClick(e, i) {
+  // On a touch screen a tap on a word shows its meaning first, with a button to read from that passage.
+  const w = e.target.closest && e.target.closest('.w');
+  if (w && lastPointer !== 'mouse') { e.stopPropagation(); showWordTip(w, i); return; }
+  hideWordTip();
+  readBook.idx = i; showPassage();
 }
 
 function stepPassage(d) {
@@ -4752,6 +4865,176 @@ function stepPassage(d) {
   else if (j < 0) { if (readBook.ch === 0) return; loadChapter(readBook.ch - 1, 0); readBook.idx = readBook.passages.length - 1; }
   else readBook.idx = j;
   showPassage();
+}
+
+// ========== WORD MEANINGS ==========
+// Point at a word (or tap it on a touch screen) in Read Aloud to see what it means.
+// Meanings come from the Free Dictionary API, with Wiktionary as a fallback.
+const HOVER_OK = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)').matches : true;
+let lastPointer = HOVER_OK ? 'mouse' : 'touch';
+const wordCache = {};
+let tipTimer = null, tipHideTimer = null, tipWord = null;
+
+function wordsHtml(t) {
+  return String(t).split(/(\p{L}+(?:['’-]\p{L}+)*)/u).map((x, k) => k % 2 ? `<span class="w">${escapeHtml(x)}</span>` : escapeHtml(x)).join('');
+}
+
+// Forms to try when the word as written isn't in the dictionary: "walked" → "walk".
+function wordForms(w) {
+  const out = [w], add = x => { if (x && x.length > 1 && !out.includes(x)) out.push(x); };
+  add(w.replace(/['’]s$/, ''));
+  if (/ies$/.test(w)) add(w.replace(/ies$/, 'y'));
+  if (/ied$/.test(w)) add(w.replace(/ied$/, 'y'));
+  if (/(ches|shes|sses|xes|zes|oes)$/.test(w)) add(w.replace(/es$/, ''));
+  if (/s$/.test(w) && !/ss$/.test(w)) add(w.replace(/s$/, ''));
+  if (/ed$/.test(w)) { add(w.replace(/d$/, '')); add(w.replace(/ed$/, '')); if (/(.)\1ed$/.test(w)) add(w.replace(/(.)ed$/, '')); }
+  if (/ing$/.test(w)) { add(w.replace(/ing$/, '')); add(w.replace(/ing$/, 'e')); if (/(.)\1ing$/.test(w)) add(w.replace(/(.)ing$/, '')); }
+  if (/ly$/.test(w)) { add(w.replace(/ily$/, 'y')); add(w.replace(/ly$/, '')); }
+  if (/(er|est)$/.test(w)) { add(w.replace(/(er|est)$/, '')); add(w.replace(/(r|st)$/, '')); add(w.replace(/i(er|est)$/, 'y')); }
+  return out;
+}
+
+async function fetchFreeDictionary(w) {
+  const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data) || !data.length) return null;
+  const senses = [];
+  data.forEach(entry => (entry.meanings || []).forEach(m => (m.definitions || []).forEach(d => {
+    if (d.definition) senses.push({ pos: m.partOfSpeech || '', def: d.definition, ex: d.example || '' });
+  })));
+  if (!senses.length) return null;
+  const ph = data.map(e => e.phonetic || ((e.phonetics || []).find(x => x.text) || {}).text).find(Boolean) || '';
+  return { word: data[0].word || w, phonetic: ph, senses, source: 'Free Dictionary' };
+}
+
+async function fetchWiktionary(w) {
+  const res = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(w));
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); };
+  const senses = [];
+  (data.en || []).forEach(m => (m.definitions || []).forEach(d => {
+    const def = strip(d.definition || '');
+    if (def) senses.push({ pos: (m.partOfSpeech || '').toLowerCase(), def, ex: d.examples && d.examples[0] ? strip(d.examples[0]) : '' });
+  }));
+  return senses.length ? { word: w, phonetic: '', senses, source: 'Wiktionary' } : null;
+}
+
+async function lookupWord(raw) {
+  const w = raw.toLowerCase().replace(/’/g, "'");
+  if (w in wordCache) return wordCache[w];
+  const job = (async () => {
+    const forms = wordForms(w);
+    let failed = 0;
+    for (const f of forms) {
+      for (const get of [fetchFreeDictionary, fetchWiktionary]) {
+        try { const r = await get(f); if (r) return r; } catch (e) { failed++; }
+      }
+    }
+    if (failed >= forms.length * 2) throw new Error('offline');
+    return null;
+  })();
+  wordCache[w] = job;
+  job.catch(() => { delete wordCache[w]; });
+  return job;
+}
+
+function wordTipEl() {
+  let t = document.getElementById('wordTip');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'wordTip'; t.className = 'word-tip'; t.setAttribute('role', 'tooltip');
+    document.body.appendChild(t);
+    t.addEventListener('pointerenter', () => clearTimeout(tipHideTimer));
+    t.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') scheduleHideTip(); });
+  }
+  return t;
+}
+
+function placeWordTip(t, w) {
+  const r = w.getBoundingClientRect(), pad = 8;
+  t.style.left = '0px'; t.style.top = '0px';
+  const tw = t.offsetWidth, th = t.offsetHeight;
+  let left = Math.min(Math.max(pad, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - pad);
+  let top = r.bottom + 8;
+  if (top + th > window.innerHeight - pad && r.top - th - 8 > pad) top = r.top - th - 8;
+  t.style.left = left + 'px'; t.style.top = Math.max(pad, top) + 'px';
+}
+
+async function showWordTip(w, passageIdx) {
+  clearTimeout(tipHideTimer);
+  const word = w.textContent;
+  document.querySelectorAll('.w.looked').forEach(x => x.classList.remove('looked'));
+  w.classList.add('looked');
+  tipWord = w;
+  const t = wordTipEl();
+  const goBtn = typeof passageIdx === 'number' && readBook && passageIdx !== readBook.idx
+    ? `<button class="action-btn wt-go" onclick="hideWordTip(); readBook.idx = ${passageIdx}; showPassage()">Read from this passage</button>` : '';
+  const head = `<div class="wt-head"><b>${escapeHtml(word)}</b><button class="wt-say" aria-label="Hear the word" onclick="speakBritish(${escapeHtml(JSON.stringify(word))}, this, { toggle: true })">🔊</button>
+    <button class="wt-x" aria-label="Close" onclick="hideWordTip()">✕</button></div>`;
+  t.innerHTML = head + '<p class="wt-load">Looking it up…</p>' + goBtn;
+  t.classList.add('show');
+  placeWordTip(t, w);
+  let r, err = false;
+  try { r = await lookupWord(word); } catch (e) { err = true; }
+  if (tipWord !== w) return; // moved on to another word
+  let body;
+  if (err) body = '<p class="wt-load">Couldn\'t reach the dictionary. Check your connection and try again.</p>';
+  else if (!r) body = `<p class="wt-load">No meaning found for "${escapeHtml(word)}". It may be a name or an old spelling.</p>`;
+  else {
+    // Show up to 3 meanings, at most 2 for one part of speech, so it stays short.
+    const picked = [], per = {};
+    r.senses.forEach(x => { if (picked.length < 3 && (per[x.pos] || 0) < 2) { picked.push(x); per[x.pos] = (per[x.pos] || 0) + 1; } });
+    body = `${r.phonetic ? `<span class="wt-ph">${escapeHtml(r.phonetic)}</span>` : ''}
+      ${r.word.toLowerCase() !== word.toLowerCase() ? `<span class="wt-base">from "${escapeHtml(r.word)}"</span>` : ''}
+      <ol>${picked.map(x => `<li>${x.pos ? `<i>${escapeHtml(x.pos)}</i> ` : ''}${escapeHtml(x.def)}${x.ex ? `<span class="wt-ex">“${escapeHtml(x.ex)}”</span>` : ''}</li>`).join('')}</ol>
+      <small class="wt-src">From ${r.source}</small>`;
+  }
+  t.innerHTML = head + body + goBtn;
+  placeWordTip(t, w);
+}
+
+function scheduleHideTip() { clearTimeout(tipHideTimer); tipHideTimer = setTimeout(hideWordTip, 250); }
+function hideWordTip() {
+  clearTimeout(tipTimer); clearTimeout(tipHideTimer);
+  tipWord = null;
+  const t = document.getElementById('wordTip');
+  if (t) t.classList.remove('show');
+  document.querySelectorAll('.w.looked').forEach(x => x.classList.remove('looked'));
+}
+
+function wordTipsInit() {
+  const inReader = el => el && el.closest && el.closest('#bookPage, .read-passage');
+  document.addEventListener('pointerdown', e => {
+    lastPointer = e.pointerType || 'mouse';
+    const t = document.getElementById('wordTip');
+    if (t && t.classList.contains('show') && !t.contains(e.target) && !(e.target.closest && e.target.closest('.w'))) hideWordTip();
+  }, true);
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const w = e.target.closest && e.target.closest('.w');
+    if (w && inReader(w)) {
+      clearTimeout(tipHideTimer); clearTimeout(tipTimer);
+      if (tipWord === w) return;
+      tipTimer = setTimeout(() => showWordTip(w), 350);
+    }
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse') return;
+    const w = e.target.closest && e.target.closest('.w');
+    if (w && inReader(w)) { clearTimeout(tipTimer); if (tipWord) scheduleHideTip(); }
+  });
+  // The big passage above the recorder: tap a word for its meaning there too.
+  document.addEventListener('click', e => {
+    const w = e.target.closest && e.target.closest('.read-passage .w');
+    if (w && lastPointer !== 'mouse') showWordTip(w);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideWordTip(); });
+  window.addEventListener('scroll', () => { if (tipWord) hideWordTip(); }, true);
+  window.addEventListener('resize', hideWordTip);
 }
 
 // ========== HOME ==========
@@ -4787,6 +5070,7 @@ function startLevelOne() {
 }
 
 function levelsInit() {
+  wordTipsInit();
   renderHome();
   renderLevels();
   renderShelf();
