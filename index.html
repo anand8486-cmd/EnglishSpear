@@ -4401,7 +4401,7 @@ const GENRES = [
   { id: 'adventure', icon: '🧭', name: 'Adventure', blurb: 'Pirates, chases, spies and desert islands. Exciting to read aloud.' },
   { id: 'scifi', icon: '🚀', name: 'Science fiction', blurb: 'Time travel, Martians and lost worlds from the first great science-fiction writers.' },
   { id: 'horror', icon: '👻', name: 'Ghost & horror', blurb: 'Gothic tales of vampires, ghosts and dark secrets.' },
-  { id: 'humour', icon: '😄', name: 'Comedy & plays', blurb: 'Funny English writing, including a play to read as a conversation.' },
+  { id: 'humour', icon: '🎭', name: 'Plays & comedy', blurb: 'Plays by Shakespeare, Wilde and Shaw to read as conversations, plus funny English writing.' },
   { id: 'poetry', icon: '🌿', name: 'Poetry', blurb: 'Poems with rhythm and rhyme: great for practising stress and intonation.' }
 ];
 
@@ -4451,7 +4451,82 @@ const BOOKS = [
   { slug: 'the-importance-of-being-earnest', genre: 'humour', level: 'Medium', title: "The Importance of Being Earnest", author: "Oscar Wilde", year: 1895, colour: '#8C6B2E', about: "Wilde's comedy of false names, in three acts. Great for conversation." },
   { slug: 'lyrical-ballads', genre: 'poetry', level: 'Medium', title: "Lyrical Ballads", author: "William Wordsworth and Samuel Taylor Coleridge", year: 1798, colour: '#6B7A2E', about: "Including Tintern Abbey and The Rime of the Ancient Mariner." },
   { slug: 'keats-poems', genre: 'poetry', level: 'Hard', title: "Poems of John Keats", author: "John Keats", year: 1820, colour: '#7A4A2E', about: "Odes, sonnets and longer poems by the great Romantic poet." },
-  { slug: 'yeats-poems', genre: 'poetry', level: 'Hard', title: "Poems of W. B. Yeats", author: "W. B. Yeats", year: 1933, colour: '#2E4A3A', about: "From The Lake Isle of Innisfree to The Tower." }
+  { slug: 'yeats-poems', genre: 'poetry', level: 'Hard', title: "Poems of W. B. Yeats", author: "W. B. Yeats", year: 1933, colour: '#2E4A3A', about: "From The Lake Isle of Innisfree to The Tower." },
+  { slug: 'through-the-looking-glass', genre: 'children', level: 'Medium', title: "Through the Looking-Glass", author: "Lewis Carroll", year: 1871, colour: '#2E3A8C', about: "Alice steps through a mirror into a world laid out like a chessboard." },
+  { slug: 'the-wonderful-wizard-of-oz', genre: 'children', level: 'Easy', title: "The Wonderful Wizard of Oz", author: "L. Frank Baum", year: 1900, colour: '#2E8C4A', about: "Dorothy follows the yellow brick road to the Emerald City." },
+  { slug: 'the-story-of-doctor-dolittle', genre: 'children', level: 'Easy', title: "The Story of Doctor Dolittle", author: "Hugh Lofting", year: 1920, colour: '#8C6B2E', about: "A doctor who can talk to animals sails to Africa." },
+  { slug: 'the-railway-children', genre: 'children', level: 'Easy', title: "The Railway Children", author: "E. Nesbit", year: 1906, colour: '#7A3A2E', about: "Three children move to the country and make friends with the railway." },
+  { slug: 'five-children-and-it', genre: 'children', level: 'Easy', title: "Five Children and It", author: "E. Nesbit", year: 1902, colour: '#B08A2E', about: "A grumpy sand-fairy grants one wish a day." },
+  { slug: 'the-princess-and-the-goblin', genre: 'children', level: 'Medium', title: "The Princess and the Goblin", author: "George MacDonald", year: 1872, colour: '#5A3A7A', about: "Princess Irene and Curdie the miner boy outwit the goblins." },
+  { slug: 'anne-of-green-gables', genre: 'children', level: 'Medium', title: "Anne of Green Gables", author: "L. M. Montgomery", year: 1908, colour: '#3A7A3A', about: "A talkative red-haired orphan finds a home on a farm." },
+  { slug: 'little-women', genre: 'children', level: 'Medium', title: "Little Women", author: "Louisa May Alcott", year: 1868, colour: '#8C3A5A', about: "Meg, Jo, Beth and Amy grow up during the American Civil War." },
+  { slug: 'the-adventures-of-tom-sawyer', genre: 'children', level: 'Medium', title: "The Adventures of Tom Sawyer", author: "Mark Twain", year: 1876, colour: '#6B4A2E', about: "A mischievous boy on the Mississippi River." },
+  { slug: 'the-water-babies', genre: 'children', level: 'Medium', title: "The Water-Babies", author: "Charles Kingsley", year: 1863, colour: '#2E6B8C', about: "A young chimney sweep becomes a water-baby in a magical river." },
+  { slug: 'northanger-abbey', genre: 'classics', level: 'Medium', title: "Northanger Abbey", author: "Jane Austen", year: 1817, colour: '#6B5A8C', about: "A young reader of Gothic novels visits a real abbey." },
+  { slug: 'mansfield-park', genre: 'classics', level: 'Hard', title: "Mansfield Park", author: "Jane Austen", year: 1814, colour: '#5A6B4A', about: "Shy Fanny Price grows up with her rich cousins." },
+  { slug: 'oliver-twist', genre: 'classics', level: 'Medium', title: "Oliver Twist", author: "Charles Dickens", year: 1838, colour: '#4A3A2E', about: "An orphan in London falls in with Fagin and his young thieves." },
+  { slug: 'a-tale-of-two-cities', genre: 'classics', level: 'Hard', title: "A Tale of Two Cities", author: "Charles Dickens", year: 1859, colour: '#7A2E2E', about: "London and Paris in the time of the French Revolution." },
+  { slug: 'david-copperfield', genre: 'classics', level: 'Hard', title: "David Copperfield", author: "Charles Dickens", year: 1850, colour: '#3A5A7A', about: "Dickens's favourite: a boy's life from hard childhood to success." },
+  { slug: 'silas-marner', genre: 'classics', level: 'Medium', title: "Silas Marner", author: "George Eliot", year: 1861, colour: '#7A6B4A', about: "A lonely weaver loses his gold and finds a child." },
+  { slug: 'middlemarch', genre: 'classics', level: 'Hard', title: "Middlemarch", author: "George Eliot", year: 1871, colour: '#4A4A6B', about: "Life, love and ambition in an English country town." },
+  { slug: 'far-from-the-madding-crowd', genre: 'classics', level: 'Hard', title: "Far from the Madding Crowd", author: "Thomas Hardy", year: 1874, colour: '#5A7A3A', about: "Bathsheba Everdene and her three very different suitors." },
+  { slug: 'tess-of-the-durbervilles', genre: 'classics', level: 'Hard', title: "Tess of the d'Urbervilles", author: "Thomas Hardy", year: 1891, colour: '#8C4A3A', about: "A country girl's tragic life in Victorian Wessex." },
+  { slug: 'north-and-south', genre: 'classics', level: 'Hard', title: "North and South", author: "Elizabeth Gaskell", year: 1855, colour: '#3A4A5A', about: "A southern girl moves to an industrial northern town." },
+  { slug: 'cranford', genre: 'classics', level: 'Medium', title: "Cranford", author: "Elizabeth Gaskell", year: 1853, colour: '#8C7A5A', about: "Gentle, funny sketches of the ladies of a small English town." },
+  { slug: 'the-warden', genre: 'classics', level: 'Medium', title: "The Warden", author: "Anthony Trollope", year: 1855, colour: '#5A4A3A', about: "A kind clergyman is caught up in a newspaper scandal." },
+  { slug: 'the-memoirs-of-sherlock-holmes', genre: 'mystery', level: 'Medium', title: "The Memoirs of Sherlock Holmes", author: "Arthur Conan Doyle", year: 1894, colour: '#3A2B3A', about: "More cases, ending with Holmes's duel with Moriarty." },
+  { slug: 'the-return-of-sherlock-holmes', genre: 'mystery', level: 'Medium', title: "The Return of Sherlock Holmes", author: "Arthur Conan Doyle", year: 1905, colour: '#2B3A3A', about: "Holmes comes back, starting with The Empty House." },
+  { slug: 'the-valley-of-fear', genre: 'mystery', level: 'Medium', title: "The Valley of Fear", author: "Arthur Conan Doyle", year: 1915, colour: '#4A2B2B', about: "A coded warning and a murder in a moated manor house." },
+  { slug: 'his-last-bow', genre: 'mystery', level: 'Medium', title: "His Last Bow", author: "Arthur Conan Doyle", year: 1917, colour: '#2B2B4A', about: "Later Holmes cases, ending with a wartime spy hunt." },
+  { slug: 'the-wisdom-of-father-brown', genre: 'mystery', level: 'Medium', title: "The Wisdom of Father Brown", author: "G. K. Chesterton", year: 1914, colour: '#3A3A2B', about: "Twelve more puzzles for the quiet priest-detective." },
+  { slug: 'the-woman-in-white', genre: 'mystery', level: 'Hard', title: "The Woman in White", author: "Wilkie Collins", year: 1859, colour: '#6B6B7A', about: "A mysterious woman in white on a moonlit road near London." },
+  { slug: 'trents-last-case', genre: 'mystery', level: 'Medium', title: "Trent's Last Case", author: "E. C. Bentley", year: 1913, colour: '#4A5A4A', about: "An artist-detective investigates a millionaire's death." },
+  { slug: 'the-secret-agent', genre: 'mystery', level: 'Hard', title: "The Secret Agent", author: "Joseph Conrad", year: 1907, colour: '#2B2B2B', about: "Spies and anarchists in the back streets of London." },
+  { slug: 'around-the-world-in-eighty-days', genre: 'adventure', level: 'Medium', title: "Around the World in Eighty Days", author: "Jules Verne", year: 1873, colour: '#2E7A8C', about: "Phileas Fogg bets he can circle the globe in 80 days." },
+  { slug: 'the-three-musketeers', genre: 'adventure', level: 'Hard', title: "The Three Musketeers", author: "Alexandre Dumas", year: 1844, colour: '#3A4A8C', about: "D'Artagnan joins Athos, Porthos and Aramis. All for one!" },
+  { slug: 'the-count-of-monte-cristo', genre: 'adventure', level: 'Hard', title: "The Count of Monte Cristo", author: "Alexandre Dumas", year: 1844, colour: '#1F3A3A', about: "A wrongly jailed sailor escapes and plans his revenge." },
+  { slug: 'gullivers-travels', genre: 'adventure', level: 'Hard', title: "Gulliver's Travels", author: "Jonathan Swift", year: 1726, colour: '#6B5A2E', about: "Voyages to the land of tiny people, giants and talking horses." },
+  { slug: 'the-black-arrow', genre: 'adventure', level: 'Medium', title: "The Black Arrow", author: "Robert Louis Stevenson", year: 1888, colour: '#2B1F1F', about: "Outlaws and knights in the Wars of the Roses." },
+  { slug: 'the-prisoner-of-zenda', genre: 'adventure', level: 'Medium', title: "The Prisoner of Zenda", author: "Anthony Hope", year: 1894, colour: '#7A2E4A', about: "An Englishman must pretend to be a kidnapped king." },
+  { slug: 'captain-blood', genre: 'adventure', level: 'Medium', title: "Captain Blood", author: "Rafael Sabatini", year: 1922, colour: '#8C1F1F', about: "A doctor sold into slavery becomes a famous pirate." },
+  { slug: 'white-fang', genre: 'adventure', level: 'Medium', title: "White Fang", author: "Jack London", year: 1906, colour: '#6B7A8C', about: "A wild wolf-dog slowly learns to trust people." },
+  { slug: 'kim', genre: 'adventure', level: 'Hard', title: "Kim", author: "Rudyard Kipling", year: 1901, colour: '#B0632A', about: "An orphan boy travels India with a holy man, and joins the spy game." },
+  { slug: 'captains-courageous', genre: 'adventure', level: 'Medium', title: "Captains Courageous", author: "Rudyard Kipling", year: 1897, colour: '#2E5A7A', about: "A spoilt rich boy falls overboard and is saved by fishermen." },
+  { slug: 'the-adventures-of-huckleberry-finn', genre: 'adventure', level: 'Hard', title: "The Adventures of Huckleberry Finn", author: "Mark Twain", year: 1884, colour: '#5A4A2E', about: "Huck and Jim float down the Mississippi on a raft." },
+  { slug: 'the-island-of-doctor-moreau', genre: 'scifi', level: 'Medium', title: "The Island of Doctor Moreau", author: "H. G. Wells", year: 1896, colour: '#3A5A3A', about: "A shipwrecked man finds a scientist making animals into people." },
+  { slug: 'the-first-men-in-the-moon', genre: 'scifi', level: 'Medium', title: "The First Men in the Moon", author: "H. G. Wells", year: 1901, colour: '#4A4A5A', about: "Two Englishmen fly to the Moon and find who lives there." },
+  { slug: 'the-food-of-the-gods', genre: 'scifi', level: 'Medium', title: "The Food of the Gods", author: "H. G. Wells", year: 1904, colour: '#7A8C2E', about: "A new food makes everything that eats it grow huge." },
+  { slug: 'a-princess-of-mars', genre: 'scifi', level: 'Medium', title: "A Princess of Mars", author: "Edgar Rice Burroughs", year: 1912, colour: '#A04A2E', about: "John Carter wakes up on Mars among warring tribes." },
+  { slug: 'the-land-that-time-forgot', genre: 'scifi', level: 'Medium', title: "The Land That Time Forgot", author: "Edgar Rice Burroughs", year: 1918, colour: '#4A6B2E', about: "A submarine crew finds an island where dinosaurs still live." },
+  { slug: 'flatland', genre: 'scifi', level: 'Hard', title: "Flatland", author: "Edwin A. Abbott", year: 1884, colour: '#2E2E6B', about: "A square in a two-dimensional world discovers a third dimension." },
+  { slug: 'the-last-man', genre: 'scifi', level: 'Hard', title: "The Last Man", author: "Mary Shelley", year: 1826, colour: '#4A3A3A', about: "A plague sweeps the world of the future." },
+  { slug: 'ghost-stories-of-m-r-james', genre: 'horror', level: 'Medium', title: "Ghost Stories", author: "M. R. James", year: 1904, colour: '#2B2B3A', about: "Classic English ghost stories, including \"Oh, Whistle, and I'll Come to You\"." },
+  { slug: 'ghost-stories-of-e-f-benson', genre: 'horror', level: 'Medium', title: "Ghost Stories", author: "E. F. Benson", year: 1928, colour: '#3A2B3A', about: "Spooky tales from country houses and seaside towns." },
+  { slug: 'le-fanu-stories', genre: 'horror', level: 'Hard', title: "Carmilla and Other Stories", author: "J. Sheridan Le Fanu", year: 1872, colour: '#5A1F2E', about: "Includes Carmilla, the vampire story that came before Dracula." },
+  { slug: 'uncle-silas', genre: 'horror', level: 'Hard', title: "Uncle Silas", author: "J. Sheridan Le Fanu", year: 1864, colour: '#3A2E2E', about: "A young heiress is sent to live with her sinister uncle." },
+  { slug: 'tales-of-edgar-allan-poe', genre: 'horror', level: 'Hard', title: "Tales of Mystery and Terror", author: "Edgar Allan Poe", year: 1845, colour: '#1F1F2B', about: "The Tell-Tale Heart, The Fall of the House of Usher and more." },
+  { slug: 'the-lady-of-the-barge', genre: 'horror', level: 'Medium', title: "The Lady of the Barge", author: "W. W. Jacobs", year: 1902, colour: '#4A5A6B', about: "Short tales, including the famous horror story The Monkey's Paw." },
+  { slug: 'the-castle-of-otranto', genre: 'horror', level: 'Hard', title: "The Castle of Otranto", author: "Horace Walpole", year: 1764, colour: '#5A4A4A', about: "The very first Gothic novel: a cursed castle and a giant helmet." },
+  { slug: 'pygmalion', genre: 'humour', level: 'Medium', title: "Pygmalion", author: "George Bernard Shaw", year: 1913, colour: '#C8102E', about: "A professor bets he can teach a flower girl to speak like a duchess. Perfect for RP!" },
+  { slug: 'arms-and-the-man', genre: 'humour', level: 'Medium', title: "Arms and the Man", author: "George Bernard Shaw", year: 1894, colour: '#6B4A3A', about: "A comedy about a soldier who carries chocolates instead of bullets." },
+  { slug: 'an-ideal-husband', genre: 'humour', level: 'Medium', title: "An Ideal Husband", author: "Oscar Wilde", year: 1895, colour: '#7A5A8C', about: "A politician's secret past comes back to haunt him." },
+  { slug: 'lady-windermeres-fan', genre: 'humour', level: 'Medium', title: "Lady Windermere's Fan", author: "Oscar Wilde", year: 1892, colour: '#8C5A6B', about: "A fan, a birthday ball and a scandal in London society." },
+  { slug: 'a-woman-of-no-importance', genre: 'humour', level: 'Medium', title: "A Woman of No Importance", author: "Oscar Wilde", year: 1893, colour: '#5A6B8C', about: "Witty talk at a country-house party hides an old secret." },
+  { slug: 'saki-stories', genre: 'humour', level: 'Medium', title: "Short Stories of Saki", author: "Saki", year: 1911, colour: '#3A6B5A', about: "Sharp, funny stories such as The Open Window." },
+  { slug: 'sunshine-sketches', genre: 'humour', level: 'Medium', title: "Sunshine Sketches of a Little Town", author: "Stephen Leacock", year: 1912, colour: '#C98A00', about: "Gentle comedy about the people of a small lakeside town." },
+  { slug: 'a-midsummer-nights-dream', genre: 'humour', level: 'Hard', title: "A Midsummer Night's Dream", author: "William Shakespeare", year: 1600, colour: '#4A6B3A', about: "Lovers, fairies and a man with a donkey's head in an enchanted wood." },
+  { slug: 'twelfth-night', genre: 'humour', level: 'Hard', title: "Twelfth Night", author: "William Shakespeare", year: 1602, colour: '#6B3A7A', about: "Shipwrecked twins and a mix-up of love and disguise." },
+  { slug: 'much-ado-about-nothing', genre: 'humour', level: 'Hard', title: "Much Ado About Nothing", author: "William Shakespeare", year: 1600, colour: '#8C6B3A', about: "Beatrice and Benedick trade insults, and fall in love." },
+  { slug: 'romeo-and-juliet', genre: 'humour', level: 'Hard', title: "Romeo and Juliet", author: "William Shakespeare", year: 1597, colour: '#8C1F3A', about: "Two young lovers from feuding families in Verona." },
+  { slug: 'hamlet', genre: 'humour', level: 'Hard', title: "Hamlet", author: "William Shakespeare", year: 1603, colour: '#2B2B3A', about: "The Prince of Denmark seeks revenge for his father's murder." },
+  { slug: 'macbeth', genre: 'humour', level: 'Hard', title: "Macbeth", author: "William Shakespeare", year: 1623, colour: '#4A1F1F', about: "Three witches, a prophecy and a murdered king." },
+  { slug: 'nonsense-books', genre: 'poetry', level: 'Easy', title: "The Nonsense Books", author: "Edward Lear", year: 1846, colour: '#C98A00', about: "Limericks and silly songs, including The Owl and the Pussycat." },
+  { slug: 'shakespeare-poems', genre: 'poetry', level: 'Hard', title: "Shakespeare's Sonnets and Poems", author: "William Shakespeare", year: 1609, colour: '#5A2E4A', about: "All 154 sonnets, plus Venus and Adonis." },
+  { slug: 'wilde-poems', genre: 'poetry', level: 'Medium', title: "Poems of Oscar Wilde", author: "Oscar Wilde", year: 1881, colour: '#3A5A6B', about: "Including The Ballad of Reading Gaol." },
+  { slug: 'owen-poems', genre: 'poetry', level: 'Medium', title: "Poems of Wilfred Owen", author: "Wilfred Owen", year: 1920, colour: '#5A5A4A', about: "Poems of the First World War, including Dulce et Decorum Est." },
+  { slug: 'idylls-of-the-king', genre: 'poetry', level: 'Hard', title: "Idylls of the King", author: "Alfred, Lord Tennyson", year: 1885, colour: '#4A3A6B', about: "King Arthur and his knights, told in verse." },
+  { slug: 'gray-poems', genre: 'poetry', level: 'Hard', title: "Poems of Thomas Gray", author: "Thomas Gray", year: 1768, colour: '#6B6B4A', about: "Including the famous Elegy Written in a Country Churchyard." },
+  { slug: 'arnold-poems', genre: 'poetry', level: 'Hard', title: "Poems of Matthew Arnold", author: "Matthew Arnold", year: 1867, colour: '#3A4A4A', about: "Including Dover Beach." }
 ];
 
 // Progress through the levels is kept on this device.
@@ -4724,7 +4799,8 @@ function renderShelf() {
     return `<button class="genre-chip ${g.id === readGenre ? 'sel' : ''}" role="tab" aria-selected="${g.id === readGenre}" onclick="pickGenre('${g.id}')"><span aria-hidden="true">${g.icon}</span> ${escapeHtml(g.name)} <small>${n}</small></button>`;
   }).join('');
   const g = GENRES.find(x => x.id === readGenre);
-  const list = BOOKS.filter(b => b.genre === readGenre);
+  const rank = { Easy: 0, Medium: 1, Hard: 2 };
+  const list = BOOKS.filter(b => b.genre === readGenre).sort((a, b) => rank[a.level] - rank[b.level]);
   el.innerHTML = `<p class="genre-blurb">${escapeHtml(g.blurb)}</p>` + list.map(b => `<button class="book-btn ${readBook && readBook.meta.slug === b.slug ? 'sel' : ''}" onclick="openBook('${b.slug}')">
     <span class="book-spine" style="background:${b.colour}"></span>
     <span><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.author)}, ${b.year}${readPos[b.slug] ? ' · Chapter ' + (readPos[b.slug].c + 1) : ''}</small>
