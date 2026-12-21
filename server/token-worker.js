@@ -1,4 +1,4 @@
-// SpeakUp scoring server (Cloudflare Worker).
+// EnglishSpear scoring server (Cloudflare Worker).
 //
 // It keeps your secret keys hidden: phones never see them. It works with
 // either scoring engine, whichever key you add in Cloudflare

@@ -1,6 +1,6 @@
 # Switching on real scoring: a step-by-step guide
 
-SpeakUp listens to your recording and scores it for real. It can use one of
+EnglishSpear listens to your recording and scores it for real. It can use one of
 two scoring engines:
 
 | | Google Gemini | Microsoft Azure |
