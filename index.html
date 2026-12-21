@@ -1091,7 +1091,7 @@
     .bg-menu { top: 46px; }
     .nav-tabs {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 110;
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0;
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0;
       background: var(--warm-white); border-top: 1px solid var(--border);
       box-shadow: 0 -4px 18px rgba(14,22,48,0.08);
       padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
@@ -1203,6 +1203,77 @@
     .pl-syl .pl-opt { flex: 0 1 auto; min-width: 60px; }
     .pl-sent { flex-direction: column; align-items: flex-start; }
   }
+  /* ===== IELTS & TOEFL PAGE ===== */
+  .ex-cols { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  .ex-col { margin-bottom:0; display:flex; flex-direction:column; gap:10px; }
+  .ex-col h3, .ex-h3 { font-family:'Playfair Display',serif; font-size:21px; color:var(--ink); }
+  .ex-tag { align-self:flex-start; display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.12em; padding:4px 10px; border-radius:999px; background:var(--gold-pale); color:var(--gold); border:1px solid var(--gold-light); }
+  .ex-tag.toefl { background:#E6ECF8; color:var(--british-green); border-color:#C5D0EA; }
+  .ex-p { font-size:14px; color:var(--ink-muted); line-height:1.55; }
+  .ex-small { font-size:13px; color:var(--ink-muted); line-height:1.5; margin-top:8px; }
+  .ex-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; }
+  .ex-test { text-align:left; border:1.5px solid var(--border); background:var(--cream); border-radius:10px; padding:12px 14px; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--ink); transition:border-color 0.15s, transform 0.15s; }
+  .ex-test:hover { border-color:var(--gold); transform:translateY(-1px); }
+  .ex-test b { display:block; font-size:15px; }
+  .ex-test small { display:block; font-size:12px; color:var(--ink-muted); margin-top:3px; }
+  .ex-col > .ex-test { background:var(--british-green); border-color:var(--british-green); color:#fff; }
+  .ex-col > .ex-test small { color:#D5DDF0; }
+  .ex-col > .ex-test:hover { background:var(--british-green-light); }
+  .ex-settings { margin-top:1.25rem; display:flex; flex-direction:column; gap:8px; font-size:14px; }
+  .ex-settings label { display:flex; gap:8px; align-items:flex-start; line-height:1.45; cursor:pointer; }
+  .ex-settings input { margin-top:3px; accent-color:var(--gold); }
+  .ex-disclaimer { font-size:12px; color:var(--ink-light); line-height:1.5; text-align:center; margin:0.5rem auto 0; max-width:720px; }
+  .ex-hist { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 0; border:none; border-top:1px solid var(--border); background:none; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--ink); }
+  .ex-hist:first-of-type { margin-top:8px; }
+  .ex-hist b { display:block; font-size:14px; } .ex-hist small { color:var(--ink-muted); font-size:12px; }
+  .ex-hist-est { font-size:13px; font-weight:600; color:var(--gold); text-align:right; }
+  .ex-run-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; color:var(--ink-muted); }
+  .ex-run-head b { color:var(--ink); }
+  .ex-quit { margin-left:auto; border:1px solid var(--border); background:none; border-radius:8px; padding:5px 12px; font-family:'DM Sans',sans-serif; color:var(--ink-muted); cursor:pointer; }
+  .ex-prog { height:5px; background:var(--border); border-radius:3px; margin:12px 0 18px; overflow:hidden; }
+  .ex-prog i { display:block; height:100%; background:var(--gold); transition:width 0.3s; }
+  .ex-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-light); margin-bottom:6px; }
+  .ex-q { font-family:'Playfair Display',serif; font-size:clamp(20px, 3.4vw, 26px); line-height:1.35; color:var(--ink); min-height:2.7em; }
+  .ex-q-hidden { color:var(--ink-muted); font-style:italic; }
+  .ex-card { border:2px solid var(--ink); border-radius:10px; padding:14px 18px; background:#fff; }
+  .ex-card-title { font-weight:700; font-size:18px; line-height:1.4; margin-bottom:8px; }
+  .ex-card-say { font-size:15px; color:var(--ink); }
+  .ex-card ul { margin:6px 0 8px 22px; font-size:15px; line-height:1.6; }
+  .ex-notes { width:100%; margin-top:12px; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; background:var(--cream); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); resize:vertical; }
+  .ex-clock { position:relative; width:150px; height:150px; margin:18px auto 8px; }
+  .ex-ring { width:100%; height:100%; transform:rotate(-90deg); }
+  .ex-ring-bg { fill:none; stroke:var(--border); stroke-width:9; }
+  .ex-ring-fg { fill:none; stroke:var(--ink-light); stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset 0.25s linear; }
+  .ex-ring-fg.prep { stroke:#B8860B; } .ex-ring-fg.speak { stroke:var(--gold); } .ex-ring-fg.done { stroke:#1E6B45; } .ex-ring-fg.listen { stroke:var(--british-green-light); }
+  .ex-clock-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ex-time { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .ex-phase { font-size:13px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.06em; text-align:center; }
+  .ex-meter { width:160px; height:6px; border-radius:3px; background:var(--border); margin:0 auto 14px; overflow:hidden; }
+  .ex-meter i { display:block; height:100%; width:0; background:var(--gold); transition:width 0.08s; }
+  .ex-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; min-height:44px; }
+  .ex-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:16px 0 4px; }
+  .ex-tile { background:var(--cream); border-radius:10px; padding:12px 14px; text-align:center; }
+  .ex-tile-l { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); }
+  .ex-tile-v { font-family:'Playfair Display',serif; font-size:34px; font-weight:700; color:var(--gold); margin:4px 0 2px; }
+  .ex-tile-s { font-size:12px; color:var(--ink-light); }
+  .ex-report .pace-box { margin-top:1rem; margin-bottom:0; }
+  .ex-ans { border-top:1px solid var(--border); padding:10px 0; }
+  .ex-ans summary { display:flex; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; font-size:14px; }
+  .ex-ans summary::-webkit-details-marker { display:none; }
+  .ex-ans-q small { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-light); }
+  .ex-ans-m { white-space:nowrap; color:var(--ink-muted); font-size:13px; }
+  .ex-ans-m b { color:var(--gold); }
+  .ex-ans-body { font-size:14px; line-height:1.55; margin-top:8px; display:grid; gap:6px; color:var(--ink); }
+  .ex-warn { color:var(--red-accent); font-size:13px; }
+  .home-exam { display:flex; align-items:center; justify-content:space-between; gap:1.25rem; flex-wrap:wrap; }
+  .home-exam p { color:var(--ink-muted); max-width:620px; line-height:1.6; margin-top:6px; }
+  @media (max-width: 720px) {
+    .ex-cols { grid-template-columns:1fr; gap:0.9rem; }
+    .ex-clock { width:130px; height:130px; }
+    .ex-time { font-size:30px; }
+    .ex-ans summary { flex-direction:column; gap:4px; }
+    .ex-ans-m { white-space:normal; }
+  }
 </style>
 </head>
 <body>
@@ -1219,6 +1290,7 @@
   <div class="nav-tabs" role="navigation" aria-label="Main">
     <button class="nav-tab active" id="tab-home" onclick="goPage('home')" aria-label="Home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span class="tab-long">Home</span><span class="tab-short" aria-hidden="true">Home</span></button>
     <button class="nav-tab" id="tab-practice" onclick="goPage('practice')" aria-label="Practice"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tab-long">Practice</span><span class="tab-short" aria-hidden="true">Practice</span></button>
+    <button class="nav-tab" id="tab-exam" onclick="goPage('exam')" aria-label="IELTS and TOEFL speaking practice"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 4.5H5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-2M8 12l2.5 2.5L16 9M8 17.5h8"/></svg><span class="tab-long">IELTS &amp; TOEFL</span><span class="tab-short" aria-hidden="true">Exams</span></button>
     <button class="nav-tab" id="tab-play" onclick="goPage('play')" aria-label="Play"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></svg><span class="tab-long">Play</span><span class="tab-short" aria-hidden="true">Play</span></button>
     <button class="nav-tab" id="tab-read" onclick="goPage('read')" aria-label="Read Aloud"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span class="tab-long">Read Aloud</span><span class="tab-short" aria-hidden="true">Read</span></button>
     <button class="nav-tab" id="tab-recordings" onclick="goPage('recordings')" aria-label="Recordings"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span class="tab-long">Recordings</span><span class="tab-short" aria-hidden="true">Saved</span></button>
@@ -1277,6 +1349,16 @@
         <div><b>See your score</b><span>Every word is coloured green, amber or red, with an overall score.</span></div>
         <div><b>Fix and move on</b><span>Follow the coach's tip. Score 75 or more to unlock the next session.</span></div>
       </div>
+    </div>
+  </section>
+
+  <section class="home-sec" style="padding-top:0">
+    <div class="home-wrap home-exam">
+      <div>
+        <h2>Preparing for IELTS or TOEFL?</h2>
+        <p>Take a timed speaking practice test: IELTS-style Parts 1, 2 and 3 with a cue card and 1 minute to prepare, or TOEFL-style Listen and Repeat and 45-second interview answers. You get a rough estimate plus feedback on fluency, pace, filler words, pronunciation and grammar.</p>
+      </div>
+      <button class="home-btn" onclick="goPage('exam')">Try a speaking test</button>
     </div>
   </section>
 
@@ -1528,11 +1610,20 @@
   </div>
 </div>
 
+<!-- IELTS & TOEFL PAGE: timed speaking practice tests -->
+<div id="page-exam" class="page">
+  <div class="hero compact">
+    <h1>IELTS &amp; TOEFL <span>Speaking</span></h1>
+    <p style="color:var(--ink-muted);font-size:15px;max-width:640px;margin:0 auto">Timed practice tests with feedback on fluency, pace, filler words and pronunciation.</p>
+  </div>
+  <div class="container" id="examMain"></div>
+</div>
+
 <div class="lvm" id="lvModal" role="dialog" aria-modal="true"><div class="lvm-box"></div></div>
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v24</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v25</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -2437,6 +2528,8 @@ function showPage(name, el) {
   if (name === 'practice') { renderLevels(); renderSessionBar(); }
   if (name === 'read') onReadPage();
   if (name === 'play') renderPlay();
+  if (name === 'exam') onExamPage();
+  if (name !== 'exam' && typeof exam !== 'undefined' && exam) quitExam(true);
   if (name !== 'play' && game) quitGame();
 }
 
@@ -3183,6 +3276,7 @@ function stopRecording() {
   document.getElementById('recLabel').textContent = 'Tap to record';
   document.getElementById('playBtn').disabled = false;
   document.getElementById('analyzeBtn').disabled = false;
+  if (quietRecorder) return; // the IELTS & TOEFL page shows its own messages
   if (livePeak < 0.003) showToast('That recording looks silent. Press Play Back to check.');
   else showToast('Recording ready! Press "Get Feedback" to score it.');
 }
@@ -5401,6 +5495,7 @@ const HOME_FEATURES = [
   ['Read Aloud', 'Read whole classic books, page by page, with the Tutor voice and feedback on every passage.', 'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z'],
   ['Free talk', 'Speak on any topic without a script, with the Ah-counter for fillers and the Grammarian for slips.', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
   ['Intonation, stress and pace', 'See where your voice should rise and fall, and whether you speak too fast.', 'M3 17c3-8 6-8 9 0s6 8 9 0'],
+  ['IELTS & TOEFL speaking', 'Timed practice tests in the style of IELTS Parts 1 to 3 and TOEFL speaking, with feedback on fluency, pace and fillers.', 'M9 3h6v3H9zM7 4.5H5v16h14v-16h-2M8 12l2.5 2.5L16 9'],
   ['RP Guide', 'Every RP sound, with the mouth in motion, blending, clusters and silent letters.', 'M5 4h11l3 3v13H5zM9 9h6M9 13h6'],
   ['Daily streak and games', 'Keep a streak going, fix Indian-English sounds like v/w and th, and play quick listening and speaking games.', 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5'],
   ['Progress report', 'Every 5 to 10 days, see how you have improved and what to practise next.', 'M4 20V10M10 20V4M16 20v-7M22 20H2']
@@ -5839,6 +5934,598 @@ function endGame() {
   renderDrills();
 }
 function renderPlay() { renderStreak(); renderGameList(); renderDrills(); }
+
+// ========== IELTS & TOEFL SPEAKING PRACTICE ==========
+// Timed mock speaking tests in the style of IELTS Speaking (Parts 1, 2 and 3)
+// and the TOEFL iBT Speaking section (Listen and Repeat, Take an Interview).
+// All questions are our own. Each answer is recorded with the same recorder
+// and scored with the same scoring server as Free talk, then turned into a
+// rough practice estimate for fluency, pace, fillers and pronunciation.
+// EnglishSpear is not affiliated with IELTS or ETS/TOEFL.
+
+const IELTS_P1 = [
+  { topic: 'Home and accommodation', qs: ['Do you live in a house or a flat?', 'What is your favourite room in your home, and why?', 'Is there anything you would like to change about where you live?', 'Do you think you will live in the same place in five years?'] },
+  { topic: 'Work or studies', qs: ['Do you work, or are you a student?', 'What do you enjoy most about your work or your studies?', 'Is there anything you find difficult about it?', 'What would you like to do in the future?'] },
+  { topic: 'Food', qs: ['What kind of food do you enjoy eating?', 'Do you prefer cooking at home or eating out?', 'Is there a dish from your country that visitors should try?', 'Have your eating habits changed since you were a child?'] },
+  { topic: 'Mornings', qs: ['Are you a morning person?', 'What is the first thing you do after you wake up?', 'Do you do anything different on weekend mornings?', 'Would you like to get up earlier than you do now?'] },
+  { topic: 'Weather', qs: ['What is the weather usually like where you live?', 'What is your favourite kind of weather?', 'Does the weather ever change your plans?', 'Would you like to live somewhere with a very different climate?'] },
+  { topic: 'Mobile phones', qs: ['How often do you use your phone each day?', 'What do you mostly use it for?', 'Do you ever switch your phone off completely?', 'Do you think people spend too much time on their phones?'] },
+  { topic: 'Music', qs: ['What kind of music do you like?', 'When do you usually listen to music?', 'Did you learn to play an instrument as a child?', 'Has your taste in music changed as you have grown older?'] },
+  { topic: 'Walking', qs: ['Do you walk much in your daily life?', 'Where do you like to go for a walk?', 'Is your town or city a good place for walking?', 'Did you walk more or less when you were younger?'] },
+];
+
+// Part 2 cue cards, each with linked Part 3 discussion questions.
+const IELTS_P2 = [
+  { card: 'Describe a skill you learned that took a long time to master.', say: ['what the skill is', 'when and how you started learning it', 'what made it difficult'], explain: 'and explain how you feel about this skill now.',
+    p3: ['Why do some people give up on learning a new skill quickly?', 'Is it better to learn a skill from a teacher or by yourself?', 'Which skills do you think will matter most for young people in the future?', 'Should schools teach more practical skills, such as cooking or managing money?'] },
+  { card: 'Describe a place in your town or city where you like to spend time.', say: ['where it is', 'what it looks like', 'how often you go there'], explain: 'and explain why you enjoy spending time there.',
+    p3: ['What makes a public place pleasant to spend time in?', 'Should cities spend more money on parks and green spaces?', 'How have the places where young people meet changed in recent years?', 'Do you think towns will look very different in twenty years?'] },
+  { card: 'Describe a time when you helped someone.', say: ['who you helped', 'what the situation was', 'what you did to help'], explain: 'and explain how you felt afterwards.',
+    p3: ['Why do some people find it hard to ask for help?', 'Are people today more or less helpful than in the past?', 'Should helping in the community be part of school life?', 'What can governments do to encourage people to volunteer?'] },
+  { card: 'Describe a book, film or series that made a strong impression on you.', say: ['what it was called and what it was about', 'when you read or watched it', 'who you would recommend it to'], explain: 'and explain why it made such an impression on you.',
+    p3: ['Why do people enjoy stories so much?', 'Do you think reading books is still important now that we have films and video?', 'How do films and series influence the way young people think?', 'Should governments support local film-makers and writers?'] },
+  { card: 'Describe a journey you remember well.', say: ['where you went', 'how you travelled', 'who you were with'], explain: 'and explain why you remember this journey so well.',
+    p3: ['Why do people like to travel to new places?', 'How has travel changed in your country over the last few decades?', 'What are the good and bad effects of tourism on a town?', 'Do you think people will travel more or less in the future?'] },
+  { card: 'Describe a person you admire who works in your community.', say: ['who the person is', 'what they do', 'how you know them'], explain: 'and explain why you admire this person.',
+    p3: ['Which jobs do you think deserve more respect in society?', 'Should people be paid according to how useful their job is?', 'What qualities make someone a good role model?', 'How can communities thank the people who serve them?'] },
+  { card: 'Describe a piece of technology you could not live without.', say: ['what it is', 'when you first started using it', 'what you use it for'], explain: 'and explain why it is so important to you.',
+    p3: ['Has technology made our lives easier or more stressful?', 'Should children be allowed to use phones and tablets at a young age?', 'What kinds of jobs might be replaced by machines in the future?', 'How do older people in your country feel about new technology?'] },
+  { card: 'Describe a celebration or festival you enjoyed.', say: ['what the occasion was', 'where and when it took place', 'what people did'], explain: 'and explain why you enjoyed it.',
+    p3: ['Why are traditional festivals important to a country?', 'Have celebrations become too commercial?', 'How do young people and older people celebrate differently?', 'Is it good for countries to adopt festivals from other cultures?'] },
+  { card: 'Describe a decision you made that changed your life.', say: ['what the decision was', 'when you made it', 'who helped you decide'], explain: 'and explain how it changed your life.',
+    p3: ['Do young people today have more choices than their parents did?', 'Should parents make important decisions for their children?', 'Why do some people find it hard to make decisions?', 'Is it better to plan your life carefully or to be spontaneous?'] },
+  { card: 'Describe a goal you hope to achieve in the next few years.', say: ['what the goal is', 'when you set it', 'what you are doing to reach it'], explain: 'and explain why this goal matters to you.',
+    p3: ['Why is it important for people to set goals?', 'Do you think success depends more on hard work or on luck?', 'How do the goals of people in their twenties differ from those in their fifties?', 'Should companies help their staff reach personal goals?'] },
+];
+
+// TOEFL-style "Take an Interview": four related questions about one theme.
+const TOEFL_INTERVIEW = [
+  { theme: 'Studying online', qs: ['Have you ever taken a course online? Tell me about it.', 'What do you think is the biggest advantage of studying online?', 'Some people say students learn less when they study online. Do you agree? Why or why not?', 'If you could design an online course, what would you teach, and how would you keep students interested?'] },
+  { theme: 'City life', qs: ['Do you live in a big city, a small town or the countryside? Describe it briefly.', 'What is one thing that would make your area a better place to live?', 'Some people think everyone should use public transport instead of cars. What is your opinion?', 'Would you rather live in the city centre or on the edge of a city? Explain your choice.'] },
+  { theme: 'Free time', qs: ['What do you usually do when you have a free afternoon?', 'Is it better to spend free time alone or with friends? Why?', 'Some people say young people today have less free time than in the past. Do you agree?', 'If your university offered a new club, what kind of club would you like it to be, and why?'] },
+  { theme: 'Work experience', qs: ['Have you ever had a part-time job or done volunteer work? Describe what you did.', 'What is the most useful thing you learned from that experience?', 'Should students be required to do an internship before they graduate? Why or why not?', 'Imagine you are choosing between a job with high pay and a job you enjoy. Which would you choose, and why?'] },
+  { theme: 'The environment', qs: ['What is one thing you do in your daily life to help the environment?', 'Do you think individuals or governments can do more to protect the environment?', 'Some universities have banned single-use plastic on campus. Is this a good idea?', 'If you could make one environmental rule for your whole city, what would it be?'] },
+  { theme: 'Friendship', qs: ['Tell me about one of your closest friends and how you met.', 'What do you think makes a good friend?', 'Is it easier to make friends at school or at work? Explain.', 'Some people say online friends can be as close as friends in real life. Do you agree?'] },
+];
+
+// TOEFL-style "Listen and Repeat": seven sentences, short to long, on campus life.
+const TOEFL_REPEAT = [
+  { place: 'The campus library', lines: ['Welcome to the library.', 'Quiet study rooms are on the second floor.', 'Please return your books to the front desk.', 'You can borrow up to ten books at a time.', 'Laptops can be borrowed for four hours with your student card.', 'If a book is not on the shelf, ask a librarian to check the catalogue for you.', 'Group study rooms can be booked online, but please cancel your booking if you no longer need the room.'] },
+  { place: 'The student welcome centre', lines: ['Good morning, everyone.', 'Your student cards are ready to collect.', 'The orientation tour starts at ten o\'clock.', 'Please bring a photo and your letter of acceptance.', 'Lunch will be served in the main hall after the tour.', 'If you have any questions about your timetable, the advice desk is open until five.', 'Remember to register with the health centre during your first week, even if you are feeling perfectly well.'] },
+  { place: 'The science laboratory', lines: ['Please put on your safety glasses.', 'Bags must be left by the door.', 'Read the instructions before you begin.', 'Wash your hands carefully after each experiment.', 'Your lab partner will be the person sitting next to you.', 'Write down every result in your notebook, even if it seems unimportant.', 'If anything is spilled on the bench, tell the lab assistant straight away and do not try to clean it yourself.'] },
+  { place: 'The campus café', lines: ['What would you like to order?', 'We have soup of the day until two.', 'Hot drinks are half price before nine.', 'You can pay by card or with your student account.', 'Please collect your order from the end of the counter.', 'If you bring your own cup, you will get a small discount on any drink.', 'We are closed on public holidays, but the café in the sports centre stays open all weekend.'] },
+];
+
+const EXAM_TESTS = {
+  ieltsFull: { exam: 'IELTS', name: 'IELTS Speaking mock (Parts 1, 2 and 3)', mins: 'about 12 min' },
+  ielts1: { exam: 'IELTS', name: 'IELTS Part 1: Interview', mins: 'about 4 min' },
+  ielts2: { exam: 'IELTS', name: 'IELTS Part 2: Cue card', mins: 'about 4 min' },
+  ielts3: { exam: 'IELTS', name: 'IELTS Part 3: Discussion', mins: 'about 5 min' },
+  toeflFull: { exam: 'TOEFL', name: 'TOEFL Speaking practice (both tasks)', mins: 'about 6 min' },
+  toeflInterview: { exam: 'TOEFL', name: 'TOEFL Take an Interview', mins: 'about 4 min' },
+  toeflRepeat: { exam: 'TOEFL', name: 'TOEFL Listen and Repeat', mins: 'about 2 min' },
+};
+
+let examOpts = (() => {
+  try { return Object.assign({ readAloud: true, thinkTime: false }, JSON.parse(localStorage.getItem('rp_exam_opts') || '{}')); }
+  catch (e) { return { readAloud: true, thinkTime: false }; }
+})();
+let examHistory = (() => { try { return JSON.parse(localStorage.getItem('rp_exams') || '[]'); } catch (e) { return []; } })();
+let exam = null; // the test being taken
+let quietRecorder = false; // the exam drives the recorder itself, without the Practice page's toasts
+
+function saveExamOpts() { try { localStorage.setItem('rp_exam_opts', JSON.stringify(examOpts)); } catch (e) {} }
+function saveExamHistory() { try { localStorage.setItem('rp_exams', JSON.stringify(examHistory.slice(0, 30))); } catch (e) {} }
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function fmtSecs(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+// Build the list of steps for a test. Each step is a section intro or a question.
+function buildExamSteps(id) {
+  const steps = [];
+  const think = examOpts.thinkTime ? 15 : 0;
+  const ieltsP1 = () => {
+    const a = pickOne(IELTS_P1);
+    let b = pickOne(IELTS_P1); while (b === a) b = pickOne(IELTS_P1);
+    steps.push({ intro: true, part: 'Part 1', title: 'Part 1: Introduction and interview', text: 'The examiner asks short questions about you and everyday topics. Answer each one in two to four sentences: give a reason or an example, not just "yes" or "no". You have up to 30 seconds for each answer.' });
+    [a.qs[0], a.qs[1], a.qs[2], b.qs[0], b.qs[1]].forEach((q, i) => steps.push({ kind: 'free', part: 'Part 1', label: (i < 3 ? a.topic : b.topic), q, prep: 0, speak: 30, minGood: 12 }));
+  };
+  const card = pickOne(IELTS_P2);
+  const ieltsP2 = () => {
+    steps.push({ intro: true, part: 'Part 2', title: 'Part 2: Long turn', text: 'You will get a topic card. You have 1 minute to prepare (you can make notes), then talk for 1 to 2 minutes. Keep going until the timer ends: the examiner stops you at 2 minutes.' });
+    steps.push({ kind: 'free', part: 'Part 2', label: 'Cue card', q: card.card, card, prep: 60, speak: 120, minGood: 90 });
+  };
+  const ieltsP3 = () => {
+    steps.push({ intro: true, part: 'Part 3', title: 'Part 3: Discussion', text: 'The examiner asks broader questions linked to the Part 2 topic. Give your opinion, explain why, and add an example or compare two sides. Aim for 30 to 60 seconds per answer.' });
+    card.p3.forEach(q => steps.push({ kind: 'free', part: 'Part 3', label: 'Discussion', q, prep: 0, speak: 60, minGood: 25 }));
+  };
+  const toeflRepeat = () => {
+    const set = pickOne(TOEFL_REPEAT);
+    steps.push({ intro: true, part: 'Listen and Repeat', title: 'Task 1: Listen and Repeat', text: `You will hear 7 sentences, from short to long, set in ${set.place.toLowerCase()}. After each one, repeat it exactly as you heard it. The sentence is not shown until you have answered. Make sure your sound is on.` });
+    set.lines.forEach((line, i) => steps.push({ kind: 'repeat', part: 'Listen and Repeat', label: set.place, q: line, prep: 0, speak: Math.round(5 + line.split(/\s+/).length * 0.6), minGood: 1, n: i + 1 }));
+  };
+  const toeflInterview = () => {
+    const set = pickOne(TOEFL_INTERVIEW);
+    steps.push({ intro: true, part: 'Interview', title: 'Task 2: Take an Interview', text: `An interviewer asks you 4 questions about ${set.theme.toLowerCase()}. In the test, you start speaking as soon as each question ends and have 45 seconds to answer.` + (think ? ' You turned on 15 seconds of thinking time, which the real test does not give.' : '') });
+    set.qs.forEach(q => steps.push({ kind: 'free', part: 'Interview', label: set.theme, q, prep: think, speak: 45, minGood: 30 }));
+  };
+  if (id === 'ieltsFull') { ieltsP1(); ieltsP2(); ieltsP3(); }
+  else if (id === 'ielts1') ieltsP1();
+  else if (id === 'ielts2') ieltsP2();
+  else if (id === 'ielts3') ieltsP3();
+  else if (id === 'toeflFull') { toeflRepeat(); toeflInterview(); }
+  else if (id === 'toeflInterview') toeflInterview();
+  else if (id === 'toeflRepeat') toeflRepeat();
+  return steps;
+}
+
+function renderExamHome() {
+  const host = document.getElementById('examMain');
+  if (!host || exam) return;
+  const btn = (id, sub) => `<button class="ex-test" onclick="startExam('${id}')"><b>${escapeHtml(EXAM_TESTS[id].name.replace(/^(IELTS|TOEFL) /, ''))}</b><small>${escapeHtml(sub)} · ${EXAM_TESTS[id].mins}</small></button>`;
+  host.innerHTML = `
+    <div class="ex-cols">
+      <div class="card ex-col">
+        <div class="ex-tag">IELTS</div>
+        <h3>IELTS Speaking practice</h3>
+        <p class="ex-p">A face-to-face style interview in three parts, read by a British voice. Feedback on fluency, pace, filler words and pronunciation, with a rough band estimate.</p>
+        ${btn('ieltsFull', '11 questions')}
+        <div class="ex-row">${btn('ielts1', '5 questions')}${btn('ielts2', '1 min prep, 2 min talk')}${btn('ielts3', '4 questions')}</div>
+      </div>
+      <div class="card ex-col">
+        <div class="ex-tag toefl">TOEFL</div>
+        <h3>TOEFL Speaking practice</h3>
+        <p class="ex-p">The two task types of the current TOEFL iBT Speaking section: repeat what you hear, then answer interview questions in 45 seconds each.</p>
+        ${btn('toeflFull', '7 sentences + 4 questions')}
+        <div class="ex-row">${btn('toeflRepeat', '7 sentences')}${btn('toeflInterview', '4 × 45 seconds')}</div>
+      </div>
+    </div>
+    <div class="card ex-settings">
+      <label><input type="checkbox" ${examOpts.readAloud ? 'checked' : ''} onchange="examOpts.readAloud = this.checked; saveExamOpts()"> Read the questions aloud (like a real examiner)</label>
+      <label><input type="checkbox" ${examOpts.thinkTime ? 'checked' : ''} onchange="examOpts.thinkTime = this.checked; saveExamOpts()"> Give me 15 seconds to think before each TOEFL interview answer (easier practice: the real test gives none)</label>
+      <p class="ex-small">Use headphones or a quiet room. Each answer is recorded and timed automatically, and you can tap <b>Finish answer</b> to move on early. Your results are kept on this device.</p>
+    </div>
+    ${examHistoryHtml()}
+    <p class="ex-disclaimer">EnglishSpear is an independent practice tool. It is not affiliated with, endorsed by or approved by IELTS (British Council, IDP: IELTS Australia, Cambridge University Press &amp; Assessment) or ETS (TOEFL). IELTS is a trademark of its owners and TOEFL is a registered trademark of ETS. All practice questions here are our own, and scores are rough practice estimates, not official results.</p>`;
+}
+
+function examHistoryHtml() {
+  if (!examHistory.length) return '';
+  return `<div class="card"><h3 class="ex-h3">Your recent tests</h3>${examHistory.slice(0, 8).map((h, i) => `
+    <button class="ex-hist" onclick="showExamHistory(${i})"><span><b>${escapeHtml(h.name)}</b><small>${escapeHtml(h.date)}</small></span><span class="ex-hist-est">${escapeHtml(h.headline || '')}</span></button>`).join('')}</div>`;
+}
+
+function showExamHistory(i) {
+  const h = examHistory[i];
+  if (!h) return;
+  document.getElementById('examMain').innerHTML = examReportHtml(h) + `<div class="ex-actions"><button class="action-btn" onclick="renderExamHome()">← All tests</button></div>`;
+  window.scrollTo(0, 0);
+}
+
+function examCurrentAnswerSteps() { return exam.steps.filter(s => !s.intro); }
+
+function startExam(id) {
+  if (isRecording) stopRecording();
+  stopSpeaking();
+  exam = { id, test: EXAM_TESTS[id], steps: buildExamSteps(id), i: 0, answers: [], queue: Promise.resolve(), timer: null, token: 0, startedAt: Date.now() };
+  showExamStep();
+  window.scrollTo(0, 0);
+}
+
+function quitExam(silent) {
+  if (!exam) return;
+  exam.token++;
+  clearInterval(exam.timer);
+  cancelAnimationFrame(exam.meterRaf || 0);
+  if (isRecording) { quietRecorder = true; stopRecording(); quietRecorder = false; }
+  stopSpeaking();
+  exam = null;
+  if (!silent) renderExamHome();
+}
+
+function examQuestionHtml(step, hidden) {
+  if (hidden) return `<div class="ex-q ex-q-hidden">🎧 Listen carefully…</div>`;
+  if (step.card) return `<div class="ex-card"><div class="ex-card-title">${escapeHtml(step.card.card)}</div><div class="ex-card-say">You should say:</div><ul>${step.card.say.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul><div class="ex-card-say">${escapeHtml(step.card.explain)}</div></div>`;
+  return `<div class="ex-q">${escapeHtml(step.q)}</div>`;
+}
+
+function showExamStep() {
+  if (!exam) return;
+  const step = exam.steps[exam.i];
+  if (!step) return finishExam();
+  const tok = ++exam.token;
+  clearInterval(exam.timer);
+  const qSteps = examCurrentAnswerSteps();
+  const qn = qSteps.indexOf(step) + 1;
+  const host = document.getElementById('examMain');
+  const head = `<div class="ex-run-head"><span class="ex-tag ${exam.test.exam === 'TOEFL' ? 'toefl' : ''}">${exam.test.exam}</span><b>${escapeHtml(step.part)}</b>${qn ? `<span>Question ${qn} of ${qSteps.length}</span>` : ''}<button class="ex-quit" onclick="quitExam()">Quit</button></div>
+    <div class="ex-prog"><i style="width:${Math.round(exam.i / exam.steps.length * 100)}%"></i></div>`;
+  if (step.intro) {
+    host.innerHTML = `<div class="card ex-run">${head}<h3 class="ex-h3">${escapeHtml(step.title)}</h3><p class="ex-p">${escapeHtml(step.text)}</p>
+      <div class="ex-actions"><button class="action-btn primary" onclick="examNext()">${exam.i === 0 ? 'Start' : 'Begin ' + escapeHtml(step.part)}</button></div></div>`;
+    return;
+  }
+  const isRepeat = step.kind === 'repeat';
+  host.innerHTML = `<div class="card ex-run">${head}
+    <div class="ex-label">${escapeHtml(step.label || '')}</div>
+    <div id="exQ">${examQuestionHtml(step, isRepeat)}</div>
+    ${step.prep >= 60 ? `<textarea class="ex-notes" id="exNotes" placeholder="Notes (only you see these)" rows="3"></textarea>` : ''}
+    <div class="ex-clock">
+      <svg viewBox="0 0 120 120" class="ex-ring"><circle cx="60" cy="60" r="52" class="ex-ring-bg"/><circle cx="60" cy="60" r="52" class="ex-ring-fg" id="exRing" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="ex-clock-in"><div class="ex-time" id="exTime">–</div><div class="ex-phase" id="exPhase">Get ready</div></div>
+    </div>
+    <div class="ex-meter"><i id="exMeter"></i></div>
+    <div class="ex-actions" id="exBtns"></div>
+  </div>`;
+  runExamQuestion(step, tok);
+}
+
+function examNext() { if (!exam) return; exam.i++; showExamStep(); }
+
+function examStillOn(tok) { return exam && exam.token === tok; }
+
+function setExamClock(phase, left, total, cls) {
+  const t = document.getElementById('exTime'), p = document.getElementById('exPhase'), r = document.getElementById('exRing');
+  if (t) t.textContent = left == null ? '–' : fmtSecs(left);
+  if (p) p.textContent = phase;
+  if (r) {
+    r.setAttribute('stroke-dashoffset', String(326.7 * (1 - (total ? Math.max(0, left) / total : 1))));
+    r.setAttribute('class', 'ex-ring-fg ' + (cls || ''));
+  }
+}
+function setExamButtons(html) { const b = document.getElementById('exBtns'); if (b) b.innerHTML = html; }
+
+// Speak text with the Tutor voice and wait until it has finished.
+function speakAndWait(text) {
+  return new Promise(resolve => {
+    let doneCalled = false;
+    const done = () => { if (!doneCalled) { doneCalled = true; clearInterval(poll); clearTimeout(cap); resolve(); } };
+    const startedAt = Date.now();
+    speakBritish(text, null, { speed: 1 }).catch(() => {});
+    const busy = () => (ttsAudio && !ttsAudio.paused && !ttsAudio.ended) || ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending));
+    let seenBusy = false;
+    const poll = setInterval(() => {
+      const b = busy();
+      if (b) seenBusy = true;
+      else if ((seenBusy && Date.now() - startedAt > 400) || Date.now() - startedAt > 4000) done();
+    }, 150);
+    const cap = setTimeout(done, 2500 + text.split(/\s+/).length * 600);
+  });
+}
+
+// Count down `secs` seconds; resolves true when time is up, false if cut short.
+function examCountdown(secs, phase, cls, tok) {
+  return new Promise(resolve => {
+    const end = Date.now() + secs * 1000;
+    exam.skip = () => { clearInterval(exam.timer); exam.skip = null; resolve(false); };
+    const tick = () => {
+      if (!examStillOn(tok)) { clearInterval(exam && exam.timer); resolve(false); return; }
+      const left = Math.max(0, (end - Date.now()) / 1000);
+      setExamClock(phase, Math.ceil(left), secs, cls);
+      if (left <= 0) { clearInterval(exam.timer); exam.skip = null; resolve(true); }
+    };
+    clearInterval(exam.timer);
+    exam.timer = setInterval(tick, 250);
+    tick();
+  });
+}
+function examSkip() { if (exam && exam.skip) exam.skip(); }
+
+function examMeter(tok) {
+  const bar = document.getElementById('exMeter');
+  const loop = () => {
+    if (!examStillOn(tok) || !isRecording) { if (bar) bar.style.width = '0%'; return; }
+    if (analyser && dataArray) {
+      analyser.getByteFrequencyData(dataArray);
+      const avg = dataArray.reduce((s, v) => s + v, 0) / dataArray.length;
+      if (bar) bar.style.width = Math.min(100, avg / 1.4) + '%';
+    }
+    exam.meterRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+async function runExamQuestion(step, tok) {
+  const isRepeat = step.kind === 'repeat';
+  // 1. Hear the question.
+  if (isRepeat || examOpts.readAloud) {
+    setExamClock(isRepeat ? 'Listen' : 'Examiner', null, 0, 'listen');
+    setExamButtons('');
+    await speakAndWait(isRepeat ? step.q : (step.card ? step.card.card + ' You should say: ' + step.card.say.join(', ') + ', ' + step.card.explain : step.q));
+    if (!examStillOn(tok)) return;
+  }
+  // 2. Preparation time.
+  if (step.prep) {
+    setExamButtons(`${!isRepeat && examOpts.readAloud ? `<button class="action-btn" onclick="speakBritish(${jsArg(step.card ? step.card.card : step.q)})">🔊 Hear again</button>` : ''}<button class="action-btn primary" onclick="examSkip()">I'm ready: start speaking</button>`);
+    await examCountdown(step.prep, 'Prepare', 'prep', tok);
+    if (!examStillOn(tok)) return;
+  }
+  // 3. Speak.
+  setExamClock('Starting mic…', step.speak, step.speak, 'speak');
+  setExamButtons('');
+  quietRecorder = true;
+  try { await startRecording(); } catch (e) { console.warn(e); }
+  if (!examStillOn(tok)) { if (isRecording) stopRecording(); quietRecorder = false; return; }
+  if (!isRecording) {
+    quietRecorder = false;
+    setExamClock('Microphone needed', null, 0, '');
+    setExamButtons(`<button class="action-btn primary" onclick="showExamStep()">Try again</button>`);
+    return;
+  }
+  const t0 = performance.now();
+  examMeter(tok);
+  setExamButtons(`<button class="action-btn primary" onclick="examSkip()">Finish answer</button>`);
+  await examCountdown(step.speak, 'Speak now', 'speak', tok);
+  stopRecording();
+  quietRecorder = false;
+  if (!examStillOn(tok)) return;
+  const dur = Math.min(step.speak, (performance.now() - t0) / 1000);
+  const blob = currentAudioBlob;
+  const ans = { step, q: step.q, kind: step.kind, part: step.part, dur, limit: step.speak, notes: (document.getElementById('exNotes') || {}).value || '' };
+  exam.answers.push(ans);
+  exam.queue = exam.queue.then(() => scoreExamAnswer(ans, blob));
+  if (isRepeat) document.getElementById('exQ').innerHTML = `<div class="ex-q">${escapeHtml(step.q)}</div>`;
+  setExamClock('Saved', 0, step.speak, 'done');
+  setExamButtons('');
+  setTimeout(() => { if (examStillOn(tok)) examNext(); }, isRepeat ? 1600 : 900);
+}
+
+// Gemini takes about 90 seconds of audio at a time, so a 2-minute answer is
+// scored in two halves, split at the quietest moment near the middle.
+async function geminiFreeTalkLong(pcm, topic) {
+  const maxBytes = 80 * 16000 * 2;
+  if (pcm.byteLength <= maxBytes) {
+    return assessWithGemini(new Blob([pcmToWav(pcm)], { type: 'audio/wav' }), topic, 'free');
+  }
+  const a = new Int16Array(pcm);
+  const mid = Math.floor(a.length / 2);
+  let best = mid, bestE = Infinity;
+  for (let c = mid - 3 * 16000; c <= mid + 3 * 16000; c += 800) {
+    let e = 0;
+    for (let k = c; k < c + 1600 && k < a.length; k++) e += Math.abs(a[k]);
+    if (e < bestE) { bestE = e; best = c + 800; }
+  }
+  const parts = [a.slice(0, best), a.slice(best)];
+  const res = [];
+  for (const p of parts) {
+    try { res.push(await assessWithGemini(new Blob([pcmToWav(p.buffer)], { type: 'audio/wav' }), topic, 'free')); }
+    catch (e) { if (!res.length && p === parts[1]) throw e; }
+  }
+  if (!res.length) throw new Error('scoring-failed');
+  if (res.length === 1) return res[0];
+  const wc = r => String(r.heard || '').split(/\s+/).filter(Boolean).length || 1;
+  const w = res.map(wc), tot = w[0] + w[1];
+  const avg = k => (Number(res[0][k]) * w[0] + Number(res[1][k]) * w[1]) / tot;
+  return {
+    heard: res.map(r => r.heard || '').join(' '),
+    words: [].concat(res[0].words || [], res[1].words || []),
+    overall: avg('overall'), accuracy: avg('accuracy'), fluency: avg('fluency'), completeness: 100,
+    summary: res[0].summary, tips: [].concat(res[0].tips || [], res[1].tips || []).slice(0, 4)
+  };
+}
+
+async function scoreExamAnswer(ans, blob, attempt = 1) {
+  ans.status = 'scoring';
+  updateExamWaiting();
+  try {
+    const pcm = await blobToPcm16k(blob);
+    if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) { ans.status = 'silent'; return; }
+    const eng = await getEngine();
+    let fb;
+    if (ans.kind === 'repeat') {
+      fb = eng.engine === 'azure'
+        ? buildFeedback(await assessWithAzure(blob, ans.q, eng.token, eng.region), ans.q)
+        : buildFeedbackFromGemini(await assessWithGemini(blob, ans.q));
+    } else {
+      const topic = ans.q.slice(0, 280);
+      fb = eng.engine === 'azure'
+        ? buildFreeTalkFeedback(await assessFreeTalkWithAzure(blob, eng.token, eng.region))
+        : buildFreeTalkFromGemini(await geminiFreeTalkLong(pcm, topic));
+    }
+    const heardWords = String(fb.heard || '').split(/\s+/).filter(Boolean).length;
+    ans.wordCount = fb.wordCount || heardWords;
+    ans.pace = ans.kind === 'repeat' ? null : measurePace(fb.timed || [], ans.wordCount, ans.dur);
+    try { ans.fillers = analyzeFillers(pcm, fb.timed || [], fb.heard, ans.dur, ans.kind === 'repeat'); } catch (e) { ans.fillers = null; }
+    ans.score = fb.score;
+    ans.scores = fb.scores || {};
+    ans.heard = fb.heard || '';
+    ans.weak = (fb.words || []).filter(w => w.score < 70 && w.error !== 'Omission').slice(0, 6).map(w => w.word);
+    if (ans.kind === 'repeat') ans.match = repeatMatch(ans.q, ans.heard);
+    ans.status = 'done';
+  } catch (err) {
+    console.warn('Exam answer scoring failed', err);
+    const msg = String(err && err.message || err);
+    if (msg === 'no-speech') { ans.status = 'silent'; return; }
+    if (attempt < 3 && !/^server-4(0|1)/.test(msg)) { await new Promise(r => setTimeout(r, 3000 * attempt)); return scoreExamAnswer(ans, blob, attempt + 1); }
+    ans.status = 'failed';
+    ans.error = (err && err.userMessage) || '';
+  } finally {
+    updateExamWaiting();
+  }
+}
+
+// How much of a Listen and Repeat sentence was said back.
+function repeatMatch(want, heard) {
+  const n = normWords(want).length;
+  const rc = readingCheck(want, heard);
+  if (!n) return null;
+  if (!rc) return { pct: 0, missed: normWords(want) };
+  const missed = rc.skipped.concat(rc.changed.map(c => c[0]));
+  return { pct: Math.round(clampN((n - missed.length) / n, 0, 1) * 100), missed };
+}
+
+function updateExamWaiting() {
+  const el = document.getElementById('exWaiting');
+  if (!el || !exam) return;
+  const done = exam.answers.filter(a => ['done', 'silent', 'failed'].includes(a.status)).length;
+  el.textContent = `Scoring your answers: ${done} of ${exam.answers.length} done…`;
+}
+
+async function finishExam() {
+  if (!exam) return;
+  const ex = exam;
+  const tok = ++ex.token;
+  document.getElementById('examMain').innerHTML = `<div class="card ex-run" style="text-align:center"><div class="spinner" style="margin:1rem auto"></div><p class="ex-p" id="exWaiting">Scoring your answers…</p><p class="ex-small">This can take a minute. Please keep this page open.</p></div>`;
+  updateExamWaiting();
+  if (!scoringIsConfigured()) { exam = null; showSetupNeeded(); renderExamHome(); return; }
+  await ex.queue;
+  if (!examStillOn(tok)) return;
+  const result = buildExamResult(ex);
+  examHistory.unshift(result);
+  saveExamHistory();
+  logActivity('record');
+  exam = null;
+  document.getElementById('examMain').innerHTML = examReportHtml(result) + `
+    <div class="ex-actions"><button class="action-btn primary" onclick="startExam('${ex.id}')">Try another ${escapeHtml(ex.test.exam === 'IELTS' ? 'mock' : 'set')}</button><button class="action-btn" onclick="renderExamHome()">← All tests</button></div>`;
+  window.scrollTo(0, 0);
+  loadExamGrammar(result);
+}
+
+function clampN(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+function roundHalf(n) { return Math.round(n * 2) / 2; }
+
+// Turn the answers into one summary. The estimates are deliberately rough:
+// they come from the same pronunciation and fluency scores as the rest of
+// the app, plus pace, fillers, pauses and how much of the time you used.
+function buildExamResult(ex) {
+  const answers = ex.answers.map(a => ({
+    q: a.q, part: a.part, kind: a.kind, dur: Math.round(a.dur), limit: a.limit, status: a.status || 'failed',
+    score: a.score, scores: a.scores, heard: a.heard, wordCount: a.wordCount || 0, pace: a.pace, weak: a.weak || [],
+    fillers: a.fillers ? { total: a.fillers.total, list: a.fillers.list } : null, match: a.match || null, minGood: a.step.minGood
+  }));
+  const ok = answers.filter(a => a.status === 'done');
+  const free = ok.filter(a => a.kind === 'free');
+  const avgOf = (list, f) => list.length ? list.reduce((s, a) => s + f(a), 0) / list.length : null;
+  const pron = avgOf(ok, a => a.score || 0);
+  const flu = avgOf(ok, a => (a.scores && a.scores.fluency) || 0);
+  const speakSecs = free.reduce((s, a) => s + a.dur, 0);
+  const freeWords = free.reduce((s, a) => s + a.wordCount, 0);
+  const wpm = speakSecs > 5 ? Math.round(freeWords / (speakSecs / 60)) : null;
+  const fillerCounts = {};
+  ok.forEach(a => (a.fillers && a.fillers.list || []).forEach(x => { fillerCounts[x.word] = (fillerCounts[x.word] || 0) + x.n; }));
+  const fillersTotal = Object.values(fillerCounts).reduce((s, n) => s + n, 0);
+  const fillersPerMin = speakSecs > 5 ? Math.round(fillersTotal / Math.max(speakSecs, 10) * 60 * 10) / 10 : 0;
+  const longPauses = free.reduce((s, a) => s + ((a.pace && a.pace.longPauses) || 0), 0);
+  const short = free.filter(a => a.dur < a.minGood);
+  const repeats = ok.filter(a => a.kind === 'repeat');
+  const repeatPct = repeats.length ? Math.round(avgOf(repeats, a => a.match ? a.match.pct : 0)) : null;
+
+  // Fluency estimate: the fluency score, nudged by pace, fillers, long pauses and short answers.
+  let fluencyPts = flu == null ? null : flu;
+  if (fluencyPts != null) {
+    if (wpm != null && (wpm < 95 || wpm > 190)) fluencyPts -= 6;
+    if (fillersPerMin > 5) fluencyPts -= 6; else if (fillersPerMin > 3) fluencyPts -= 3;
+    if (free.length && longPauses / free.length > 2) fluencyPts -= 4;
+    if (free.length && short.length / free.length > 0.4) fluencyPts -= 6;
+  }
+  const toBand = s => s == null ? null : roundHalf(clampN(4 + (s - 40) / 12, 3, 9));
+  const toToefl = s => s == null ? null : roundHalf(clampN(1 + (s - 30) / 13, 1, 6));
+  const isIelts = ex.test.exam === 'IELTS';
+  const est = isIelts
+    ? { fluency: toBand(fluencyPts), pron: toBand(pron) }
+    : { delivery: toToefl(fluencyPts != null && pron != null ? (fluencyPts + pron) / 2 : (pron ?? fluencyPts)), repeat: repeatPct };
+  const headline = isIelts
+    ? (est.fluency != null ? `Fluency ~${est.fluency.toFixed(1)} · Pronunciation ~${est.pron.toFixed(1)}` : 'Not scored')
+    : (est.delivery != null ? `Delivery ~${est.delivery} / 6` : 'Not scored');
+
+  const tips = [];
+  if (!ok.length) tips.push('None of your answers could be scored. Check that your microphone works on the Practice page, then try again.');
+  if (short.length) tips.push(isIelts
+    ? `${short.length} answer${short.length > 1 ? 's were' : ' was'} quite short. Extend each answer with a reason and an example ("…because… For example…").${answers.some(a => a.part === 'Part 2' && a.dur < 90) ? ' In Part 2, try to keep talking for the full 2 minutes: use every point on the card.' : ''}`
+    : `${short.length} answer${short.length > 1 ? 's' : ''} used less than 30 of the 45 seconds. Give your answer, a reason and a short example, then sum up.`);
+  if (wpm != null && wpm < 100) tips.push(`Your pace was ${wpm} words a minute, which sounds hesitant. Aim for about 120 to 160: plan the next idea while you finish the current sentence.`);
+  if (wpm != null && wpm > 180) tips.push(`Your pace was ${wpm} words a minute, which is rushed. Slow down a little and pause at the end of each idea.`);
+  if (fillersPerMin > 3) tips.push(`You used about ${fillersPerMin} filler words a minute (${Object.entries(fillerCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([w]) => '"' + w + '"').join(', ')}). A short silent pause sounds more confident than "um".`);
+  if (longPauses >= 3) tips.push(`There were ${longPauses} pauses of over a second. Useful linking phrases buy thinking time: "That's an interesting question…", "Let me think about that for a moment…", "On the other hand…".`);
+  const weak = [];
+  ok.forEach(a => a.weak.forEach(w => { if (!weak.includes(w.toLowerCase())) weak.push(w.toLowerCase()); }));
+  if (weak.length) tips.push(`Words to practise on the Practice page: ${weak.slice(0, 6).map(w => '"' + w + '"').join(', ')}.`);
+  if (repeatPct != null && repeatPct < 85) tips.push(`In Listen and Repeat you matched ${repeatPct}% of the words. Listen for the whole meaning, then repeat it in chunks, keeping the small words ("the", "to", "at").`);
+  if (!tips.length) tips.push('A strong performance. Try another set, and push for richer vocabulary and longer, linked answers.');
+
+  return {
+    id: Date.now(), testId: ex.id, exam: ex.test.exam, name: ex.test.name,
+    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    est, headline, pron: pron == null ? null : Math.round(pron), flu: flu == null ? null : Math.round(flu), wpm, fillersTotal, fillersPerMin, fillerCounts, longPauses, speakSecs, tips, answers, grammar: null
+  };
+}
+
+function examReportHtml(r) {
+  const isIelts = r.exam === 'IELTS';
+  const tile = (label, val, sub) => `<div class="ex-tile"><div class="ex-tile-l">${label}</div><div class="ex-tile-v">${val == null ? '–' : val}</div><div class="ex-tile-s">${sub}</div></div>`;
+  const tiles = isIelts
+    ? tile('Fluency &amp; coherence', r.est.fluency != null ? '~' + r.est.fluency.toFixed(1) : null, 'estimated band') +
+      tile('Pronunciation', r.est.pron != null ? '~' + r.est.pron.toFixed(1) : null, 'estimated band') +
+      tile('Vocabulary &amp; grammar', '📝', 'see the Grammarian below')
+    : tile('Speaking delivery', r.est.delivery != null ? '~' + r.est.delivery : null, 'estimate on the 1–6 scale') +
+      (r.est.repeat != null ? tile('Listen and Repeat', r.est.repeat + '%', 'of words matched') : '') +
+      tile('Pronunciation', r.pron, 'score out of 100');
+  const pace = r.wpm ? measurePace([], Math.round(r.wpm * Math.max(r.speakSecs, 10) / 60), Math.max(r.speakSecs, 10)) : null;
+  const fillerList = Object.entries(r.fillerCounts || {}).sort((a, b) => b[1] - a[1]).map(([word, n]) => ({ word, n }));
+  const fillLevel = r.fillersTotal === 0 ? 'ok' : r.fillersPerMin <= 2 ? 'ok' : r.fillersPerMin <= 5 ? 'meh' : 'slow';
+  const fillers = `<div class="pace-box"><div class="pace-head"><span>🔔 Filler words</span><span class="pace-label ${fillLevel}">${r.fillersTotal} in total${r.speakSecs > 5 ? ' · ' + r.fillersPerMin + '/min' : ''}</span></div>
+    ${fillerList.length ? `<div class="pace-tip">${fillerList.map(x => `<span class="stress-word ${fillLevel === 'ok' ? '' : 'bad'}">${escapeHtml(x.word)} ×${x.n}</span>`).join(' ')}</div>` : '<div class="pace-tip">No fillers heard. Clean, confident speech.</div>'}</div>`;
+  const statusTxt = a => a.status === 'silent' ? 'No speech heard' : a.status === 'failed' ? 'Could not be scored' : '';
+  const rows = r.answers.map((a, i) => `
+    <details class="ex-ans">
+      <summary><span class="ex-ans-q"><small>${escapeHtml(a.part)}</small>${escapeHtml(a.q)}</span><span class="ex-ans-m">${a.status === 'done'
+        ? `${fmtSecs(a.dur)} / ${fmtSecs(a.limit)}${a.pace ? ' · ' + a.pace.wpm + ' wpm' : ''}${a.fillers && a.fillers.total ? ' · ' + a.fillers.total + ' filler' + (a.fillers.total > 1 ? 's' : '') : ''} · <b>${a.score}</b>`
+        : escapeHtml(statusTxt(a))}</span></summary>
+      ${a.status === 'done' ? `<div class="ex-ans-body">
+        <div><b>${a.kind === 'repeat' ? 'You said' : 'What we heard'}:</b> ${escapeHtml(a.heard || '(nothing)')}</div>
+        ${a.match ? `<div><b>Words matched:</b> ${a.match.pct}%${(a.match.missed || []).length ? ' · missed: ' + a.match.missed.slice(0, 6).map(w => escapeHtml(w)).join(', ') : ''}</div>` : ''}
+        ${a.scores && a.scores.fluency != null ? `<div><b>Pronunciation</b> ${a.score} · <b>Accuracy</b> ${a.scores.accuracy ?? '–'} · <b>Fluency</b> ${a.scores.fluency}</div>` : ''}
+        ${a.weak && a.weak.length ? `<div><b>Words to practise:</b> ${a.weak.map(w => `<span class="stress-word bad">${escapeHtml(w)}</span>`).join(' ')}</div>` : ''}
+        ${a.kind === 'free' && a.dur < a.minGood ? `<div class="ex-warn">This answer was short. Aim for at least ${fmtSecs(a.minGood)}.</div>` : ''}
+      </div>` : ''}
+    </details>`).join('');
+  return `
+    <div class="card ex-report">
+      <div class="ex-run-head"><span class="ex-tag ${r.exam === 'TOEFL' ? 'toefl' : ''}">${r.exam}</span><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.date)}</span></div>
+      <div class="ex-tiles">${tiles}</div>
+      <p class="ex-small">Rough practice estimates from your pronunciation, fluency, pace, filler words and answer length. They are not official ${r.exam} scores${isIelts ? ', and vocabulary and grammar (half of a real IELTS speaking band) are not included in the numbers' : ''}.</p>
+      ${paceHtml(pace)}
+      ${fillers}
+      ${r.longPauses ? `<div class="pace-box"><div class="pace-head"><span>⏸ Long pauses</span><span class="pace-label ${r.longPauses >= 3 ? 'meh' : 'ok'}">${r.longPauses} over a second</span></div></div>` : ''}
+      <div class="coach-box"><div class="coach-title">🎓 What to work on</div>${r.tips.map(t => `<div class="pace-tip">• ${escapeHtml(t)}</div>`).join('')}</div>
+      <div id="examGrammar">${r.grammar ? grammarHtml(r.grammar) : ''}</div>
+      <h3 class="ex-h3" style="margin-top:1.25rem">Your answers</h3>
+      ${rows}
+    </div>`;
+}
+
+// Vocabulary and grammar: the Grammarian reads what you said in the free answers.
+async function loadExamGrammar(result) {
+  const box = document.getElementById('examGrammar');
+  const text = result.answers.filter(a => a.kind === 'free' && a.status === 'done' && a.heard).map(a => a.heard).join(' ').slice(0, 3000);
+  if (!box || text.split(/\s+/).length < 8) return;
+  box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading your answers...</div>`;
+  try {
+    const res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'grammar', transcript: text, topic: result.exam + ' speaking practice answers' }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.result) throw new Error((data && data.error) || 'status ' + res.status);
+    const r = data.result;
+    const g = {
+      summary: String(r.summary || ''),
+      corrections: (Array.isArray(r.corrections) ? r.corrections : []).filter(c => c && c.said && c.better).slice(0, 5)
+        .map(c => ({ said: String(c.said).slice(0, 160), better: String(c.better).slice(0, 160), why: String(c.why || '').slice(0, 120) })),
+      goodWords: (Array.isArray(r.goodWords) ? r.goodWords : []).map(String).filter(Boolean).slice(0, 4),
+      upgrades: (Array.isArray(r.upgrades) ? r.upgrades : []).filter(u => u && u.plain && u.richer).slice(0, 4)
+        .map(u => ({ plain: String(u.plain).slice(0, 60), richer: String(u.richer).slice(0, 80) }))
+    };
+    result.grammar = g;
+    const saved = examHistory.find(h => h.id === result.id);
+    if (saved) { saved.grammar = g; saveExamHistory(); }
+    const live = document.getElementById('examGrammar');
+    if (live) live.innerHTML = grammarHtml(g);
+  } catch (err) {
+    console.warn('Exam grammarian unavailable', err);
+    const live = document.getElementById('examGrammar');
+    if (live) live.innerHTML = `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA;font-size:14px;color:var(--ink-muted)">📝 The grammar and vocabulary check didn't load this time.</div>`;
+  }
+}
+
+function onExamPage() { if (!exam) renderExamHome(); }
 
 init();
 levelsInit();

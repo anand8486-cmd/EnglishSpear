@@ -5,6 +5,9 @@ Gemini to start, Microsoft Azure optional): an overall score, accuracy, fluency
 and completeness, a colour for every word, and RP coaching tips.
 
 - Live: https://englishspear.com/
+- IELTS & TOEFL page: timed speaking practice tests (IELTS-style Parts 1-3 with a cue card;
+  TOEFL-style Listen and Repeat and 45-second interview answers) with feedback on fluency,
+  pace, filler words, pronunciation and grammar. Not affiliated with IELTS or ETS.
 - Installable on phones (Progressive Web App).
 - Setup for real scoring: see [SETUP.md](SETUP.md).
 
