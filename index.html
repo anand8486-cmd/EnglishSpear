@@ -819,6 +819,7 @@
   .sub-score-bar span { display:block; height:100%; background:var(--gold); border-radius:3px; }
   .sub-score-label { font-size:12px; color:var(--ink-muted); margin-top:4px; }
   .sub-score-label b { color:var(--ink); }
+  .all-words { margin:-0.25rem 0 1rem; } .all-words summary { cursor:pointer; font-size:14px; color:var(--british-green-light); margin-bottom:8px; }
   .word-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1rem; }
   .word-chip { display:inline-flex; align-items:baseline; gap:4px; padding:4px 10px; border-radius:20px; font-size:14px; font-weight:500; }
   .word-chip small { font-size:11px; opacity:0.75; }
@@ -1056,17 +1057,16 @@
   .read-prog i b { display: block; height: 100%; border-radius: 3px; background: var(--british-green-light); }
   .read-passage { font-size: clamp(18px, 2.3vw, 22px) !important; line-height: 1.6 !important; text-align: left; }
   .read-loading { color: var(--ink-muted); }
-  #readNav { margin-top: 0.5rem; }
   .rc-box { background: var(--gold-pale); border-left: 4px solid var(--red-accent); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: -0.25rem 0 1rem; }
   .rc-box.ok { background: rgba(31,138,76,0.1); border-left-color: #1F8A4C; }
   .rc-box ul { margin: 6px 0 4px 18px; } .rc-box li { margin: 2px 0; }
   .rc-box span { color: var(--ink-muted); font-size: 13px; }
-  .book-page { background: #FFFDF8; color: #1E1A14; border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem; max-height: 52vh; overflow-y: auto; font: 18px/1.75 'Playfair Display', Georgia, serif; position: relative; }
+  .book-page { background: #FFFDF8; color: #1E1A14; border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem; height: clamp(300px, calc(100vh - 330px), 680px); height: clamp(300px, calc(100dvh - 330px), 680px); overflow-y: auto; font: 18px/1.75 'Playfair Display', Georgia, serif; position: relative; }
   .book-page h4 { font: 700 20px 'Playfair Display', serif; text-align: center; margin-bottom: 1rem; }
   .book-page p { margin: 0 0 1em; text-indent: 1.5em; }
   .book-page .bp { cursor: pointer; border-radius: 4px; transition: background 0.15s; }
   .book-page .bp:hover { background: rgba(1,33,105,0.08); }
-  .book-page .bp.on { background: #FCE3A6; box-shadow: 0 0 0 2px #FCE3A6; }
+  .book-page .bp.on { background: #FCE3A6; box-shadow: 0 0 0 2px #FCE3A6; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .book-page .w, .read-passage .w { border-radius: 3px; }
   @media (hover: hover) and (pointer: fine) { .book-page .w:hover, .read-passage .w:hover { text-decoration: underline dotted var(--british-green-light); text-underline-offset: 4px; cursor: help; } }
   .w.looked { background: rgba(35,64,143,0.16); }
@@ -1085,8 +1085,55 @@
   .wt-load { color: var(--ink-muted); margin: 6px 0 2px; }
   .wt-src { color: var(--ink-light); font-size: 11px; }
   .wt-go { margin-top: 8px; width: 100%; }
-  .book-hint { font-size: 13px; color: var(--ink-muted); margin: 6px 0 14px; }
-  @media (max-width: 560px) { .book-page { padding: 1rem; font-size: 17px; max-height: 45vh; } }
+  .book-hint { font-size: 13px; color: var(--ink-muted); margin: 6px 0 0; }
+  /* Once a book is open, the intro and the book list fold away and the page gets the space. */
+  #page-read.reading .read-intro, #page-read.reading #shelfCard { display: none; }
+  #page-read:not(.reading) #readerPanel { display: none; }
+  #page-read.reading .container { max-width: 1160px; padding-top: 1.25rem; }
+  .read-back { margin-bottom: 1rem; }
+  #readerPanel { scroll-margin-top: 76px; }
+  .read-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .read-top .read-title { flex: 1; min-width: 0; }
+  .read-title b, .read-title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .read-title small { display: block; }
+  .read-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 10px; }
+  .read-tools .read-ch { flex: 1 1 240px; margin: 0; min-width: 0; }
+  .read-len { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-muted); }
+  .read-len .voice-pick button { min-height: 36px; padding-left: 12px; padding-right: 12px; }
+  /* The passage is highlighted on the page itself, so it isn't repeated above the recorder. */
+  #readerPanel #currentPhraseDisplay, #readerPanel #drillNav { display: none !important; }
+  #readNav { margin: 0 0 1rem; }
+  #readNav button { flex: 1; justify-content: center; }
+  @media (min-width: 940px) {
+    #readerPanel { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0 1.5rem; align-items: start; }
+    #readerHead, #readerPanel > #feedbackResult { grid-column: 1 / -1; }
+    #readerPanel > #feedbackResult { margin-top: 1.25rem; }
+  }
+  /* Phones and tablets: the record button stays in reach under the page while you read. */
+  @media (max-width: 939px) {
+    #page-read.reading { --bar: 0px; padding-bottom: 84px; }
+    #page-read.reading .recorder-controls { position: fixed; left: 0; right: 0; bottom: var(--bar); z-index: 90; flex-wrap: nowrap; gap: 12px; padding: 10px 16px; background: var(--warm-white); border-top: 1px solid var(--border); box-shadow: 0 -4px 14px rgba(1,33,105,0.08); }
+    #page-read.reading .recorder-controls .action-btn { flex: 0 1 auto; padding: 10px 14px; white-space: nowrap; }
+    #page-read.reading .record-btn { width: 56px; height: 56px; }
+    #page-read.reading .rec-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #page-read.reading .timer-display { font-size: 22px; min-width: 2.4em; }
+    #page-read.reading ~ .toast { bottom: calc(96px + var(--read-bar, 0px)); }
+    #readerSide { margin-top: 12px; }
+    .book-page { height: clamp(240px, calc(100vh - 430px), 680px); height: clamp(240px, calc(100dvh - 430px), 680px); }
+  }
+  @media (max-width: 820px) {
+    #page-read.reading { --bar: calc(64px + env(safe-area-inset-bottom)); }
+    #page-read.reading ~ .toast { --read-bar: calc(64px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 640px) {
+    #page-read.reading .container { padding-top: 0.75rem; }
+    #page-read.reading #playBtn { font-size: 0; gap: 0; } /* just the play icon */
+    .read-top { gap: 10px; margin-bottom: 8px; } .read-title b { font-size: 18px; }
+    .read-tools { flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; } .read-tools .read-ch { flex: 1 1 0; font-size: 0; gap: 0; }
+    .read-len > span:first-child { display: none; } .read-len .voice-pick button { padding: 7px 9px; }
+    .read-prog { margin-bottom: 8px; }
+    .book-page { padding: 1rem; font-size: 17px; }
+  }
 
   @media (max-width: 860px) {
     .home-hero-grid, .levels-grid { grid-template-columns: minmax(0,1fr); }
@@ -1203,6 +1250,14 @@
   .pl-fb { min-height: 46px; font-size: 15px; margin: 6px 0; }
   .pl-fb.ok { color: #1E7B3E; font-weight: 600; }
   .pl-fb.no { color: var(--gold); font-weight: 600; }
+  .pl-guide { background: var(--gold-pale); border-color: var(--gold-light); color: var(--ink); }
+  .pl-hint { color: var(--ink-muted); font-size: 14px; margin: 10px 0 4px; }
+  .pl-spell { display: flex; gap: 8px; justify-content: center; max-width: 420px; margin: 10px auto; }
+  .pl-spell input { flex: 1; min-width: 0; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; background: var(--warm-white); font: 600 20px 'DM Sans', sans-serif; color: var(--ink); outline: none; text-align: center; }
+  .pl-spell input:focus { border-color: var(--british-green); }
+  .pl-spelt mark { background: #FCE3A6; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .pl-lvl { display: flex; flex-direction: column; gap: 2px; }
+  .pl-lvl small { font-size: 12px; font-weight: 500; color: var(--ink-muted); }
   .pl-tip { display: block; max-width: 520px; margin: 6px auto 0; color: var(--ink-muted); font-weight: 400; font-size: 14px; }
   .pl-ctrl { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .pl-mic { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--gold); color: #fff; font-size: 32px; cursor: pointer; box-shadow: 0 6px 18px rgba(200,16,46,0.3); }
@@ -1541,7 +1596,7 @@
           <div class="rec-label" id="recLabel">Tap to record</div>
         </div>
         <div class="timer-display" id="timerDisplay">0:00</div>
-        <button class="action-btn" id="playBtn" onclick="playRecording()" disabled>
+        <button class="action-btn" id="playBtn" aria-label="Play Back" onclick="playRecording()" disabled>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 3l8 5-8 5V3z" fill="#46506B"/></svg>
           Play Back
         </button>
@@ -1595,9 +1650,9 @@
 
 <!-- READ ALOUD PAGE -->
 <div id="page-read" class="page">
-  <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
+  <div class="read-intro" style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Read Aloud</h2>
-    <p style="color:var(--ink-muted);font-size:15px">Choose a genre, pick a classic book and read it a passage at a time. Listen to the Tutor voice, then record yourself and get feedback. Not sure what a word means? Point at it, or tap it on a phone.</p>
+    <p style="color:var(--ink-muted);font-size:15px">Choose a genre, pick a classic book and read it a few sentences at a time. Listen to the Tutor voice, then record yourself and get feedback. Not sure what a word means? Point at it, or tap it on a phone.</p>
   </div>
   <div class="container">
     <div class="card read-lock" id="readLock">
@@ -1605,17 +1660,21 @@
       <div class="lvm-row"><button class="action-btn primary" onclick="startPlacement()">Find my level</button><button class="action-btn" onclick="goPage('practice')">Go to Practice</button></div>
     </div>
     <div id="readBody">
-      <div class="card">
+      <div class="card" id="shelfCard">
+        <button class="action-btn read-back" id="readBack" onclick="setReadView('reader')" style="display:none"></button>
         <h3 class="lv-h" style="margin-bottom:4px">Choose a book</h3>
         <p class="read-step">Pick a genre, then pick a book from it.</p>
         <div class="genre-row" id="genreRow" role="tablist" aria-label="Genres"></div>
         <div class="book-shelf" id="bookShelf"></div>
         <p class="read-src">All books are in the public domain. The texts come from <a href="https://standardebooks.org" target="_blank" rel="noopener">Standard Ebooks</a>, whose editions are free to use for any purpose.</p>
       </div>
-      <div class="card" id="readerPanel" style="display:none">
+      <div class="card" id="readerPanel">
         <div id="readerHead"></div>
-        <div id="readRecorder"></div>
-        <div class="drill-nav" id="readNav"></div>
+        <div id="readerPage"></div>
+        <div id="readerSide">
+          <div class="drill-nav" id="readNav"></div>
+          <div id="readRecorder"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1701,7 +1760,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v25</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v26</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -3366,6 +3425,12 @@ async function loadGrammar(record, attempt = 1) {
 }
 
 let lastCoachRecord = null;
+// The server cuts the text at 300 characters: mark a longer passage as an extract,
+// so the coach doesn't think the rest was added by the learner.
+function coachExcerpt(text) {
+  return text.length <= 300 ? text : text.slice(0, 250).replace(/\s+\S*$/, '') + ' … (start of a longer passage)';
+}
+
 async function loadCoaching(record, attempt = 1) {
   const box = document.getElementById('coachBox');
   if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
@@ -3376,10 +3441,11 @@ async function loadCoaching(record, attempt = 1) {
       body: JSON.stringify({
         kind: 'coach',
         mode: record.mode || 'phrase',
-        phrase: record.phrase,
+        phrase: coachExcerpt(record.phrase),
         heard: record.heard || '',
         scores: { overall: record.score, ...(record.scores || {}) },
-        words: (record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error })),
+        // The server reads the first 60 words, so a long passage sends its weakest ones first.
+        words: ((record.words || []).length > 60 ? record.words.slice().sort((a, b) => a.score - b.score) : record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error })),
         pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null,
         fillers: record.fillers ? { total: record.fillers.total, perMin: record.fillers.perMin, list: (record.fillers.list || []).slice(0, 6) } : null,
         prosody: record.prosody ? { range: record.prosody.range, variety: record.prosody.variety, stressed: record.prosody.stressed, lightStressed: record.prosody.lightMissed, falls: record.prosody.falls, sentences: record.prosody.ends } : null
@@ -3847,9 +3913,64 @@ async function assessWithAzure(blob, referenceText, token, region) {
   });
 }
 
+// A longer passage: a single Azure request stops at the first long pause, so
+// score it section by section like free talk, then line the words up with the text to
+// find the skipped and added ones (Azure doesn't mark those in this mode).
+// Returns the same shape as assessWithAzure.
+async function assessPassageWithAzure(blob, referenceText, token, region) {
+  const segments = await assessFreeTalkWithAzure(blob, token, region, referenceText);
+  return mergePassageSegments(segments, referenceText);
+}
+
+function mergePassageSegments(segments, referenceText) {
+  const bests = segments.map(s => (s.NBest && s.NBest[0]) || {});
+  const said = []; // one entry per plain word: "well-known" gives two
+  bests.forEach(b => (b.Words || []).forEach(w => normWords(w.Word).forEach((t, k) => said.push({ t, w, first: k === 0 }))));
+  if (!said.length) throw new Error('no-speech');
+  const want = [];
+  referenceText.split(/(?<=[.!?]["'’”)]*)\s+/).forEach(x => {
+    const t = normWords(x);
+    t.forEach((w, k) => want.push({ t: w, end: k === t.length - 1, question: /\?\W*$/.test(x) }));
+  });
+
+  const words = [], matched = new Set();
+  let right = 0, accSum = 0, accN = 0;
+  alignWords(want.map(x => x.t), said.map(x => x.t)).forEach(([op, i, j]) => {
+    if (op === '-') { words.push({ Word: want[i].t, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Omission' } }); accN++; return; }
+    const { w, first } = said[j];
+    if (op === '=') {
+      right++;
+      if (matched.has(w)) { if (want[i].end) Object.assign(words.findLast(x => x.Offset === w.Offset), { SentenceEnd: true, Question: want[i].question }); return; }
+      matched.add(w);
+      const pa = w.PronunciationAssessment || {};
+      accSum += pa.AccuracyScore || 0; accN++;
+      words.push({ ...w, SentenceEnd: want[i].end, Question: want[i].end && want[i].question });
+    } else if (first) {
+      words.push({ ...w, PronunciationAssessment: { ...(w.PronunciationAssessment || {}), ErrorType: 'Insertion' } });
+    }
+  });
+  // A word whose first half didn't match but second half did is only shown once.
+  const list = words.filter(w => !(w.PronunciationAssessment && w.PronunciationAssessment.ErrorType === 'Insertion' && [...matched].some(m => m.Offset === w.Offset)));
+
+  let flu = 0, weight = 0;
+  bests.forEach(b => {
+    const n = (b.Words || []).reduce((t, w) => t + (w.Duration || 0), 0);
+    flu += ((b.PronunciationAssessment || {}).FluencyScore || 0) * n; weight += n;
+  });
+  const accuracy = accN ? accSum / accN : 0, fluency = weight ? flu / weight : 0;
+  const completeness = want.length ? right / want.length * 100 : 0;
+  // Azure's own rule for a scripted reading: the lowest of the three counts most.
+  const [low, mid, high] = [accuracy, fluency, completeness].sort((a, b) => a - b);
+  return { NBest: [{
+    Display: bests.map(b => b.Display).filter(Boolean).join(' '),
+    PronunciationAssessment: { AccuracyScore: accuracy, FluencyScore: fluency, CompletenessScore: completeness, PronScore: low * 0.6 + mid * 0.2 + high * 0.2 },
+    Words: list
+  }] };
+}
+
 // Free talk: no script, so Azure scores what you actually said, section by
 // section (it splits speech at pauses), and we combine the sections.
-async function assessFreeTalkWithAzure(blob, token, region) {
+async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') {
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
   speechConfig.speechRecognitionLanguage = 'en-GB';
@@ -3858,7 +3979,7 @@ async function assessFreeTalkWithAzure(blob, token, region) {
   pushStream.write(pcm);
   pushStream.close();
   const recognizer = new sdk.SpeechRecognizer(speechConfig, sdk.AudioConfig.fromStreamInput(pushStream));
-  const paConfig = new sdk.PronunciationAssessmentConfig('',
+  const paConfig = new sdk.PronunciationAssessmentConfig(referenceText,
     sdk.PronunciationAssessmentGradingSystem.HundredMark,
     sdk.PronunciationAssessmentGranularity.Phoneme, false);
   paConfig.applyTo(recognizer);
@@ -3894,7 +4015,7 @@ function timedWordsFrom(azureWords) {
   return (azureWords || [])
     .filter(w => w && typeof w.Offset === 'number' && w.Duration > 0 &&
       !(w.PronunciationAssessment && /Omission|Insertion/.test(w.PronunciationAssessment.ErrorType || '')))
-    .map((w, i, arr) => ({ word: w.Word, start: w.Offset / 1e7, end: (w.Offset + w.Duration) / 1e7, sentenceEnd: i === arr.length - 1 }));
+    .map((w, i, arr) => ({ word: w.Word, start: w.Offset / 1e7, end: (w.Offset + w.Duration) / 1e7, sentenceEnd: i === arr.length - 1 || !!w.SentenceEnd, question: !!w.Question }));
 }
 
 function measurePace(timed, wordCount, fallbackSeconds) {
@@ -4254,6 +4375,11 @@ function buildFeedbackFromGemini(r) {
   return { score, grade, summary, tips, scores, words, heard: String(r.heard || ''), engine: 'gemini', real: true };
 }
 
+// Name the first few words, so a long passage doesn't make an endless tip.
+function someWords(words, max = 6) {
+  return words.slice(0, max).map(w => '"' + w.word + '"').join(', ') + (words.length > max ? ` and ${words.length - max} more` : '');
+}
+
 // Build the feedback card's content from Azure's real scores.
 function buildFeedback(json, referenceText) {
   const best = (json.NBest && json.NBest[0]) || {};
@@ -4285,9 +4411,9 @@ function buildFeedback(json, referenceText) {
   if (weak.length) summary += ` Weakest word${weak.length > 1 ? 's' : ''}: ${weak.slice(0, 3).map(w => '"' + w.word + '"').join(', ')}.`;
 
   const tips = [];
-  if (omitted.length) tips.push(`You skipped ${omitted.map(w => '"' + w.word + '"').join(', ')}. Say every word of the phrase.`);
+  if (omitted.length) tips.push(`You skipped ${someWords(omitted)}. Say every word of the phrase.`);
   weak.slice(0, 3).forEach(w => tips.push(hintForWord(w.word)));
-  if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${inserted.map(w => '"' + w.word + '"').join(', ')}). Stick to the phrase as written.`);
+  if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${someWords(inserted)}). Stick to the phrase as written.`);
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
   if (!tips.length) tips.push('Try a harder phrase, or record this one again a little faster while keeping every sound clear.');
 
@@ -4295,6 +4421,11 @@ function buildFeedback(json, referenceText) {
   if (timed.length && /\?\s*$/.test(referenceText || best.Display || '')) timed[timed.length - 1].question = true;
   const pace = measurePace(timed, words.filter(w => w.error !== 'Omission').length, seconds);
   return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: 'azure', real: true };
+}
+
+// Read Aloud passages, and anything else too long to say in one breath.
+function isPassage(text) {
+  return document.getElementById('readRecorder').contains(document.getElementById('recorderBlock')) || text.length > 140;
 }
 
 async function analyzeRecording() {
@@ -4333,7 +4464,7 @@ async function analyzeRecording() {
         : buildFreeTalkFromGemini(await assessWithGemini(currentAudioBlob, freeTalkTopic, 'free'));
     } else {
       feedback = eng.engine === 'azure'
-        ? buildFeedback(await assessWithAzure(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
+        ? buildFeedback(await (isPassage(phraseText) ? assessPassageWithAzure : assessWithAzure)(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
         : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
       if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
     }
@@ -4444,8 +4575,16 @@ function showSetupNeeded() {
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// A long passage shows the words to work on, with the full list folded below.
 function wordChipsHtml(words) {
   if (!words || !words.length) return '';
+  if (words.length <= 40) return chipsHtml(words);
+  const work = words.filter(w => w.error === 'Omission' || w.error === 'Insertion' || w.score < 80);
+  return (work.length ? chipsHtml(work) : '<p style="font-size:14px;margin-bottom:0.75rem">Every word was clear. ✓</p>') +
+    `<details class="all-words"><summary>See all ${words.length} words</summary>${chipsHtml(words)}</details>`;
+}
+
+function chipsHtml(words) {
   return `<div class="word-chips">${words.map(w => {
     const cls = w.error === 'Omission' ? 'missed' : w.error === 'Insertion' ? 'extra' : w.score >= 80 ? 'ok' : w.score >= 60 ? 'meh' : 'bad';
     const label = w.error === 'Omission' ? 'skipped' : w.error === 'Insertion' ? 'extra' : w.score;
@@ -4634,6 +4773,10 @@ function showFeedbackModal(record) {
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   showToast(`Score: ${record.score}/100 — ${record.grade}!`);
 
+  clearRecording();
+}
+
+function clearRecording() {
   currentAudioBlob = null;
   document.getElementById('playBtn').disabled = true;
   document.getElementById('analyzeBtn').disabled = true;
@@ -5699,7 +5842,7 @@ function placementAnswer(i) {
 }
 
 // ========== READ ALOUD ==========
-let readBook = null; // { meta, data, ch, passages, idx }
+let readBook = null; // { meta, data, ch, sents: [{ t, pi }], passages: [[from, to]], idx }
 let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
 const readUnlocked = () => !LOCKS_ON || frontier() >= 4 || highestDone() >= 3;
 
@@ -5749,100 +5892,207 @@ async function openBook(slug) {
       <div class="lvm-row"><button class="action-btn primary" onclick="startPlacement()">Find my level</button><button class="action-btn" onclick="closeLvModal(); goPage('practice')">Go to Practice</button></div>`);
   }
   const meta = BOOKS.find(b => b.slug === slug);
-  const reader = document.getElementById('readerPanel');
-  reader.style.display = '';
-  document.getElementById('readerHead').innerHTML = `<p class="read-loading">Opening ${escapeHtml(meta.title)}…</p>`;
+  if (isRecording) { showToast('Stop the recording first.'); return; }
+  const opening = openBook.latest = {};
+  showToast('Opening ' + meta.title + '…');
   try {
     const res = await fetch('books/' + slug + '.json');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const pos = readPos[slug] || { c: 0, p: 0 };
-    readBook = { meta, data, ch: Math.min(pos.c, data.chapters.length - 1), passages: [], idx: 0 };
-    loadChapter(readBook.ch, pos.p);
-    renderShelf();
+    // Ignore this book if the learner has since picked another one or left the page.
+    if (openBook.latest !== opening || !document.getElementById('page-read').classList.contains('active')) return;
+    const pos = readPos[slug] || { c: 0, s: 0 };
+    readBook = { meta, data, ch: 0, sents: [], passages: [], idx: 0 };
+    loadChapter(Math.min(pos.c, data.chapters.length - 1), pos.s);
+    if (pos.s === undefined && pos.p) seekSentence(sentenceFromOldPlace(readBook.sents, pos.p));
     recorderToDock(document.getElementById('readRecorder'));
     showPassage();
-    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setReadView('reader');
   } catch (e) {
-    document.getElementById('readerHead').innerHTML = `<p class="read-loading">Couldn't open this book (${escapeHtml(e.message)}). Check your connection and try again.</p>`;
+    console.warn('Book failed to open', e);
+    if (openBook.latest === opening) showToast("Couldn't open this book. Check your connection and try again.");
   }
 }
 
-// Split a chapter into passages of a sentence or three, short enough to score.
-function makePassages(paras) {
+// How much to read at a time. A passage takes whole sentences until it has `max`
+// sentences or goes past `soft` characters. It won't stop before `min` sentences
+// unless that would take it past `hard`.
+const READ_LENGTHS = {
+  short: { name: 'Short', min: 1, max: 2, soft: 150, hard: 150 },
+  medium: { name: 'Medium', min: 2, max: 3, soft: 280, hard: 430 },
+  long: { name: 'Long', min: 4, max: 7, soft: 560, hard: 760 }
+};
+let readLen = (() => { try { return localStorage.getItem('rp_read_len') || ''; } catch (e) { return ''; } })();
+if (!READ_LENGTHS[readLen]) readLen = 'medium';
+
+// Split a paragraph into sentences. "Mr. Darcy" and "“Stop!” he said" stay whole;
+// a sentence over 300 characters is broken at a comma, or between words.
+function splitSentences(para) {
+  const sents = [];
+  (para.match(/[^.!?]+[.!?]+["'’”)]*\s*|[^.!?]+$|[.!?]+["'’”)]*\s*/g) || [para]).forEach(x => {
+    const last = sents[sents.length - 1];
+    if (last && (!/\s$/.test(last) || /(^|[\s(“‘"'—])(Mr|Mrs|Ms|Dr|St|Esq|Messrs|Mme|Mlle|Capt|Col|Rev|Prof|No|[A-Z])\.\s*$/.test(last) || /^[\s—–-]*\p{Ll}/u.test(x))) sents[sents.length - 1] += x;
+    else sents.push(x);
+  });
   const out = [];
-  paras.forEach(p => {
-    const sents = p.match(/[^.!?]+[.!?]+["'’”)]*\s*|[^.!?]+$/g) || [p];
-    let cur = '';
-    sents.forEach(s => {
-      s = s.trim(); if (!s) return;
-      if (s.length > 300) {
-        if (cur) { out.push(cur); cur = ''; }
-        let part = '';
-        s.split(/(?<=[,;:])\s+/).forEach(w => { if ((part + ' ' + w).length > 300 && part) { out.push(part); part = w; } else part = part ? part + ' ' + w : w; });
-        if (part) out.push(part);
-        // A very long stretch with no commas: break it between words.
-        for (let k = out.length - 1; k >= 0 && out[k].length > 300; k--) {
-          const words = out[k].split(' '); const pieces = []; let cur2 = '';
-          words.forEach(w => { if ((cur2 + ' ' + w).length > 280 && cur2) { pieces.push(cur2); cur2 = w; } else cur2 = cur2 ? cur2 + ' ' + w : w; });
-          if (cur2) pieces.push(cur2);
-          out.splice(k, 1, ...pieces);
-        }
-        return;
-      }
-      if ((cur + ' ' + s).length > 280 && cur) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
-    });
-    if (cur) out.push(cur);
+  sents.map(x => x.trim()).filter(Boolean).forEach(x => {
+    if (x.length <= 300) { out.push(x); return; }
+    const join = (bits, max) => bits.reduce((acc, w) => {
+      const cur = acc[acc.length - 1];
+      if (cur !== undefined && (cur + ' ' + w).length <= max) acc[acc.length - 1] = cur + ' ' + w; else acc.push(w);
+      return acc;
+    }, []);
+    join(x.split(/(?<=[,;:])\s+/), 300).forEach(p => out.push(...(p.length > 300 ? join(p.split(/\s+/), 280) : [p])));
   });
   return out;
 }
 
-function loadChapter(c, p) {
+// Group a chapter's sentences into passages, as [first, last] sentence numbers.
+// A passage can run on into the next paragraph, so quick dialogue isn't read a line at a time.
+function makePassages(sents, len) {
+  const L = READ_LENGTHS[len], out = [];
+  let from = 0, chars = 0;
+  sents.forEach((x, i) => {
+    const n = i - from, next = chars + x.t.length + 1;
+    if (n && (n >= L.max || next > (n < L.min ? L.hard : L.soft))) { out.push([from, i - 1]); from = i; chars = 0; }
+    chars += x.t.length + 1;
+  });
+  if (sents.length) out.push([from, sents.length - 1]);
+  return out;
+}
+
+const passageText = i => readBook.sents.slice(readBook.passages[i][0], readBook.passages[i][1] + 1).map(x => x.t).join(' ');
+
+// Go to the passage that holds this sentence.
+function seekSentence(n) {
+  const k = readBook.passages.findIndex(p => n <= p[1]);
+  readBook.idx = k < 0 ? Math.max(0, readBook.passages.length - 1) : k;
+}
+
+function loadChapter(c, sentence) {
   readBook.ch = c;
-  readBook.passages = []; readBook.paraOf = [];
-  readBook.data.chapters[c].paras.forEach((para, pi) => makePassages([para]).forEach(t => { readBook.passages.push(t); readBook.paraOf.push(pi); }));
-  readBook.idx = Math.max(0, Math.min(p || 0, readBook.passages.length - 1));
+  readBook.sents = [];
+  readBook.data.chapters[c].paras.forEach((para, pi) => splitSentences(para).forEach(t => readBook.sents.push({ t, pi })));
+  readBook.passages = makePassages(readBook.sents, readLen);
+  seekSentence(sentence || 0);
+}
+
+// Places saved before passages had a length were counted in passages of up to 280
+// characters within one paragraph: find the sentence that one started at.
+function sentenceFromOldPlace(sents, p) {
+  let k = 0, chars = 0;
+  for (let i = 0; i < sents.length; i++) {
+    if (i && (sents[i].pi !== sents[i - 1].pi || chars + sents[i].t.length + 1 > 280)) { k++; chars = 0; }
+    if (k >= p) return i;
+    chars += sents[i].t.length + 1;
+  }
+  return Math.max(0, sents.length - 1);
+}
+
+// 'shelf' shows the book list; 'reader' folds it away and shows the open book.
+function setReadView(view) {
+  if (view === 'shelf' && isRecording) { showToast('Stop the recording first.'); return; }
+  document.getElementById('page-read').classList.toggle('reading', view === 'reader');
+  hideWordTip();
+  if (view === 'shelf') stopSpeaking();
+  const back = document.getElementById('readBack');
+  back.style.display = readBook ? '' : 'none';
+  if (readBook) back.textContent = '‹ Back to ' + readBook.meta.title;
+  if (view === 'shelf') renderShelf(); else scrollToPassage();
+  window.scrollTo(0, 0);
+}
+
+function setReadLength(len) {
+  if (!READ_LENGTHS[len] || len === readLen || !canLeavePassage()) return;
+  readLen = len;
+  try { localStorage.setItem('rp_read_len', len); } catch (e) {}
+  loadChapter(readBook.ch, readBook.passages[readBook.idx][0]);
+  showPassage();
+  const b = document.querySelector('.read-len .on');
+  if (b) b.focus();
+}
+
+// A recording belongs to the passage it was made for.
+function canLeavePassage() {
+  if (isRecording || micStarting) { showToast('Stop the recording first.'); return false; }
+  stopSpeaking();
+  return true;
+}
+
+function goToChapter(c) {
+  if (canLeavePassage()) loadChapter(c, 0);
+  showPassage();
+}
+
+function goToPassage(i) {
+  if (!canLeavePassage()) return;
+  readBook.idx = i;
+  showPassage();
+}
+
+function scrollToPassage() {
+  const cur = document.querySelector('#bookPage .bp.on'), page = document.getElementById('bookPage');
+  if (cur && page) page.scrollTop = Math.max(0, cur.offsetTop - 40);
 }
 
 function showPassage() {
   if (!readBook) return;
   const { meta, data, ch, passages, idx } = readBook;
-  readPos[meta.slug] = { c: ch, p: idx };
+  const text = passageText(idx);
+  readPos[meta.slug] = { c: ch, s: passages[idx][0] };
   try { localStorage.setItem('rp_read', JSON.stringify(readPos)); } catch (e) {}
   document.getElementById('readerHead').innerHTML = `
-    <div class="read-title"><b>${escapeHtml(meta.title)}</b><small>${escapeHtml(meta.author)}, ${meta.year} · from ${escapeHtml(data.source)}</small></div>
-    <label class="read-ch">Chapter <select onchange="loadChapter(Number(this.value), 0); showPassage()">${data.chapters.map((c, k) => `<option value="${k}" ${k === ch ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}</select></label>
-    <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>
-    <div class="book-page" id="bookPage" aria-label="Chapter text">${bookPageHtml()}</div>
-    <p class="book-hint">The highlighted passage is the one you are reading. ${HOVER_OK
-      ? 'Point at any word to see what it means, and click a passage to read from there.'
-      : 'Tap any word to see what it means, and to read from that passage.'}</p>`;
-  const cur = document.querySelector('#bookPage .bp.on'), page = document.getElementById('bookPage');
-  if (cur && page) page.scrollTop = Math.max(0, cur.offsetTop - page.clientHeight / 3);
+    <div class="read-top">
+      <div class="read-title"><b>${escapeHtml(meta.title)}</b><small>${escapeHtml(meta.author)}, ${meta.year} · from ${escapeHtml(data.source)}</small></div>
+      <button class="action-btn" onclick="setReadView('shelf')">Change book</button>
+    </div>
+    <div class="read-tools">
+      <label class="read-ch">Chapter <select onchange="goToChapter(Number(this.value))">${data.chapters.map((c, k) => `<option value="${k}" ${k === ch ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}</select></label>
+      <div class="read-len"><span id="readLenLabel">Read</span><span class="voice-pick" role="group" aria-labelledby="readLenLabel">${Object.entries(READ_LENGTHS).map(([k, l]) =>
+        `<button class="${k === readLen ? 'on' : ''}" aria-pressed="${k === readLen}" onclick="setReadLength('${k}')">${l.name}</button>`).join('')}</span></div>
+    </div>
+    <div class="read-prog"><span>Passage ${idx + 1} of ${passages.length}</span><i><b style="width:${(idx + 1) / passages.length * 100}%"></b></i></div>`;
+  document.getElementById('readerPage').innerHTML = `
+    <div class="book-page" id="bookPage" tabindex="0" role="region" aria-label="Chapter text">${bookPageHtml()}</div>
+    <p class="book-hint">Read the highlighted part aloud. ${HOVER_OK
+      ? 'Point at a word for its meaning, or click any sentence to read from there.'
+      : 'Tap a word for its meaning, or to read from there.'}</p>`;
+  scrollToPassage();
   if (practiceMode !== 'phrase') setPracticeMode('phrase');
   guideDrill = null;
   selectedPhrase = 'custom';
-  customPhraseText = passages[idx];
+  // Moving to a new passage: a recording of the last one can't be scored against it.
+  if (customPhraseText !== text && currentAudioBlob) clearRecording();
+  customPhraseText = text;
   renderPhrases(); closePickers(); updatePickerLabels(); renderDrillNav();
   const fb = document.getElementById('feedbackResult');
   if (fb) fb.remove();
+  // Hidden while reading (the page shows the passage); seen if the learner goes back to Practice.
   document.getElementById('currentPhraseDisplay').innerHTML = `
-    <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(data.chapters[ch].title)} · passage ${idx + 1}</div>
-    <div class="phrase-main read-passage">${wordsHtml(passages[idx])}</div>
+    <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(meta.title)} · ${escapeHtml(data.chapters[ch].title)}</div>
+    <div class="phrase-main read-passage">${wordsHtml(text)}</div>
     <div class="phrase-tip">Listen to the tutor first, then read it aloud at a calm pace.</div>`;
   document.getElementById('readNav').innerHTML = `
     <button class="action-btn" onclick="stepPassage(-1)" ${idx === 0 && ch === 0 ? 'disabled' : ''}>‹ Previous</button>
-    <button class="action-btn primary" onclick="stepPassage(1)" ${idx === passages.length - 1 && ch === data.chapters.length - 1 ? 'disabled' : ''}>Next passage ›</button>`;
+    <button class="action-btn" onclick="stepPassage(1)" ${idx === passages.length - 1 && ch === data.chapters.length - 1 ? 'disabled' : ''}>Next ›</button>`;
   refreshTutorVoice();
+  const panel = document.getElementById('readerPanel');
+  if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
 }
 
 // The whole chapter, laid out like a book page, with each passage tappable.
 function bookPageHtml() {
-  const { data, ch, passages, paraOf, idx } = readBook;
+  const { data, ch, sents, passages, idx } = readBook;
   let html = `<h4>${escapeHtml(data.chapters[ch].title)}</h4>`, open = -1;
-  passages.forEach((t, i) => {
-    if (paraOf[i] !== open) { if (open >= 0) html += '</p>'; html += '<p>'; open = paraOf[i]; }
-    html += `<span class="bp ${i === idx ? 'on' : ''}" data-i="${i}" onclick="onPassageClick(event, ${i})">${wordsHtml(t)}</span> `;
+  passages.forEach(([from, to], i) => {
+    // One highlight per paragraph, so a passage can run over a paragraph break.
+    for (let a = from; a <= to;) {
+      let b = a;
+      while (b < to && sents[b + 1].pi === sents[a].pi) b++;
+      if (sents[a].pi !== open) { if (open >= 0) html += '</p>'; html += '<p>'; open = sents[a].pi; }
+      html += `<span class="bp ${i === idx ? 'on' : ''}" onclick="onPassageClick(event, ${i})">${wordsHtml(sents.slice(a, b + 1).map(x => x.t).join(' '))}</span> `;
+      a = b + 1;
+    }
   });
   return html + (open >= 0 ? '</p>' : '');
 }
@@ -5852,12 +6102,12 @@ function onPassageClick(e, i) {
   const w = e.target.closest && e.target.closest('.w');
   if (w && lastPointer !== 'mouse') { e.stopPropagation(); showWordTip(w, i); return; }
   hideWordTip();
-  readBook.idx = i; showPassage();
+  if (i !== readBook.idx) goToPassage(i);
 }
 
 function stepPassage(d) {
-  if (!readBook) return;
-  let j = readBook.idx + d;
+  if (!readBook || !canLeavePassage()) return;
+  const j = readBook.idx + d;
   if (j >= readBook.passages.length) { if (readBook.ch + 1 >= readBook.data.chapters.length) return; loadChapter(readBook.ch + 1, 0); }
   else if (j < 0) { if (readBook.ch === 0) return; loadChapter(readBook.ch - 1, 0); readBook.idx = readBook.passages.length - 1; }
   else readBook.idx = j;
@@ -5969,7 +6219,7 @@ async function showWordTip(w, passageIdx) {
   tipWord = w;
   const t = wordTipEl();
   const goBtn = typeof passageIdx === 'number' && readBook && passageIdx !== readBook.idx
-    ? `<button class="action-btn wt-go" onclick="hideWordTip(); readBook.idx = ${passageIdx}; showPassage()">Read from this passage</button>` : '';
+    ? `<button class="action-btn wt-go" onclick="hideWordTip(); goToPassage(${passageIdx})">Read from here</button>` : '';
   const head = `<div class="wt-head"><b>${escapeHtml(word)}</b><button class="wt-say" aria-label="Hear the word" onclick="speakBritish(${escapeHtml(JSON.stringify(word))}, this, { toggle: true })">🔊</button>
     <button class="wt-x" aria-label="Close" onclick="hideWordTip()">✕</button></div>`;
   t.innerHTML = head + '<p class="wt-load">Looking it up…</p>' + goBtn;
@@ -6089,17 +6339,22 @@ function normWords(t) {
   return String(t || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\s-]/g, ' ').replace(/-/g, ' ')
     .split(/\s+/).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean);
 }
-function readingCheck(phrase, heard) {
-  const a = normWords(phrase), b = normWords(heard);
-  if (!a.length || !b.length || a.length > 120 || b.length > 160) return null;
-  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+// Line up two lists of words: ['=', i, j] matches, ['-', i] is only in a, ['+', , j] only in b.
+function alignWords(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const ops = []; let i = 0, j = 0;
   while (i < n || j < m) {
-    if (i < n && j < m && a[i] === b[j]) { ops.push(['=', a[i]]); i++; j++; }
-    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(['+', b[j]]); j++; }
-    else { ops.push(['-', a[i]]); i++; }
+    if (i < n && j < m && a[i] === b[j]) ops.push(['=', i++, j++]);
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) ops.push(['+', -1, j++]);
+    else ops.push(['-', i++, -1]);
   }
+  return ops;
+}
+function readingCheck(phrase, heard) {
+  const a = normWords(phrase), b = normWords(heard);
+  if (!a.length || !b.length || a.length > 250 || b.length > 320) return null;
+  const ops = alignWords(a, b).map(([o, i, j]) => [o, o === '+' ? b[j] : a[i]]);
   // Pair up a skipped word with an added word next to it: that is a changed word.
   const out = { changed: [], added: [], skipped: [] };
   for (let k = 0; k < ops.length; k++) {
@@ -6142,8 +6397,8 @@ function showToast(msg) {
 // check or a scored recording. Three a day meets the daily goal.
 const DAILY_GOAL = 3;
 let play = (() => {
-  try { return Object.assign({ days: {}, best: {}, drills: {}, seeded: false }, JSON.parse(localStorage.getItem('rp_play') || '{}')); }
-  catch (e) { return { days: {}, best: {}, drills: {}, seeded: false }; }
+  try { return Object.assign({ days: {}, best: {}, drills: {}, seen: {}, seeded: false }, JSON.parse(localStorage.getItem('rp_play') || '{}')); }
+  catch (e) { return { days: {}, best: {}, drills: {}, seen: {}, seeded: false }; }
 })();
 function savePlay() { try { localStorage.setItem('rp_play', JSON.stringify(play)); } catch (e) {} }
 // Count practice days from recordings made before the streak existed.
@@ -6270,31 +6525,171 @@ function openDrill(id) {
 }
 
 // ========== GAMES ==========
-const STRESS_WORDS = [
-  ['photograph', ['pho', 'to', 'graph'], 0], ['photography', ['pho', 'to', 'gra', 'phy'], 1], ['hotel', ['ho', 'tel'], 1],
-  ['comfortable', ['comf', 'ta', 'ble'], 0], ['vegetable', ['veg', 'ta', 'ble'], 0], ['interesting', ['in', 'tres', 'ting'], 0],
-  ['develop', ['de', 'vel', 'op'], 1], ['economic', ['e', 'co', 'nom', 'ic'], 2], ['banana', ['ba', 'na', 'na'], 1],
-  ['computer', ['com', 'pu', 'ter'], 1], ['important', ['im', 'por', 'tant'], 1], ['advertisement', ['ad', 'ver', 'tis', 'ment'], 1],
-  ['category', ['cat', 'e', 'go', 'ry'], 0], ['determine', ['de', 'ter', 'mine'], 1], ['engineer', ['en', 'gi', 'neer'], 2],
-  ['Japanese', ['Ja', 'pa', 'nese'], 2], ['analysis', ['a', 'nal', 'y', 'sis'], 1], ['committee', ['com', 'mit', 'tee'], 1],
-  ['percentage', ['per', 'cen', 'tage'], 1], ['colleague', ['col', 'league'], 0], ['event', ['e', 'vent'], 1],
-  ['hospital', ['hos', 'pi', 'tal'], 0], ['tomorrow', ['to', 'mor', 'row'], 1], ['necessary', ['ne', 'ces', 'sa', 'ry'], 0],
-  ['executive', ['ex', 'ec', 'u', 'tive'], 1], ['police', ['po', 'lice'], 1], ['chocolate', ['choc', 'late'], 0],
-  ['magazine', ['ma', 'ga', 'zine'], 2], ['mobile', ['mo', 'bile'], 0], ['opportunity', ['op', 'por', 'tu', 'ni', 'ty'], 2],
-  ['technology', ['tech', 'nol', 'o', 'gy'], 1], ['understand', ['un', 'der', 'stand'], 2], ['ability', ['a', 'bil', 'i', 'ty'], 1],
-  ['thirteen', ['thir', 'teen'], 1], ['thirty', ['thir', 'ty'], 0], ['volunteer', ['vol', 'un', 'teer'], 2]
+// Stress hunter: syllables split by "·", the stressed one in CAPITALS.
+const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·TEL COMF·ta·ble VEG·ta·ble IN·tres·ting de·VEL·op de·VEL·op·ment ' +
+  'e·co·NOM·ic e·CON·o·my ba·NA·na com·PU·ter im·POR·tant ad·VER·tis·ment CAT·e·go·ry de·TER·mine en·gi·NEER ja·pa·NESE chi·NESE ' +
+  'a·NAL·y·sis AN·a·lyse com·MIT·tee per·CEN·tage COL·league e·VENT HOS·pi·tal to·MOR·row NE·ces·sa·ry ex·EC·u·tive po·LICE ' +
+  'CHOC·late ma·ga·ZINE MO·bile op·por·TU·ni·ty tech·NOL·o·gy un·der·STAND a·BIL·i·ty thir·TEEN THIR·ty fif·TEEN FIF·ty ' +
+  'vol·un·TEER ed·u·CA·tion in·for·MA·tion com·mu·ni·CA·tion de·CI·sion pro·nun·ci·A·tion mu·SI·cian pol·i·TI·cian ' +
+  'e·LEC·tric sci·en·TIF·ic his·TOR·i·cal po·LIT·i·cal bi·OL·o·gy psy·CHOL·o·gy ge·OG·ra·phy u·ni·VER·si·ty e·lec·TRIC·i·ty ' +
+  'per·son·AL·i·ty com·MU·ni·ty em·ploy·EE ref·er·EE guar·an·TEE ca·REER cas·SETTE u·NIQUE an·TIQUE kan·ga·ROO bam·BOO ' +
+  'TA·ble WA·ter HAP·py MON·ey TEACH·er be·GIN re·LAX de·CIDE ex·PLAIN for·GET a·GREE en·JOY pre·FER COF·fee WIN·dow ' +
+  'MOUN·tain BEAU·ti·ful DIF·fi·cult FAM·i·ly CHAR·ac·ter IN·ter·est GOV·ern·ment EN·ve·lope CAL·en·dar SAT·ur·day ' +
+  'TEL·e·phone EX·er·cise CAN·a·da ca·NA·di·an a·MER·i·ca i·TAL·ian MAN·ches·ter ho·RI·zon GA·rage BAL·let em·BAR·rassed ' +
+  'IN·dus·try EV·i·dence ac·a·DEM·ic a·CAD·e·my OB·vi·ous·ly es·PE·cial·ly par·TIC·u·lar·ly DEF·i·nite·ly PROB·ab·ly').split(/\s+/).map(m => {
+  const syl = m.split('·');
+  return { w: syl.join('').toLowerCase(), syl: syl.map(s => s.toLowerCase()), ans: syl.findIndex(s => s === s.toUpperCase()) };
+});
+// Endings that fix where the stress goes: the stress is `back` syllables from the end.
+const STRESS_RULES = [
+  [/(tion|sion|cian)$/, 2, 'Words ending in -tion, -sion or -cian stress the syllable just before the ending: in·for·MA·tion.'],
+  [/(ical|ically)$/, 3, 'Words ending in -ical stress the syllable just before -ical: po·LIT·i·cal.'],
+  [/ic$/, 2, 'Words ending in -ic stress the syllable just before -ic: e·co·NOM·ic.'],
+  [/(ity|ety)$/, 3, 'Words ending in -ity stress the syllable just before -ity: a·BIL·i·ty.'],
+  [/(ogy|graphy|omy)$/, 3, 'Words ending in -ogy, -graphy or -omy stress the syllable just before: tech·NOL·o·gy, pho·TO·gra·phy.'],
+  [/(ee|eer|ese|oo|ique|ette)$/, 1, 'Words ending in -ee, -eer, -ese, -oo, -ique or -ette stress the ending itself: em·ploy·EE, ca·REER.']
 ];
-// The silent letter is in [brackets].
-const SILENT_WORDS = ['[k]nife', '[k]nee', '[k]nock', '[w]rite', '[w]rist', 's[w]ord', 'ans[w]er', 'lis[t]en', 'cas[t]le', 'whis[t]le',
-  'fas[t]en', 'i[s]land', '[h]onest', '[h]our', 'g[h]ost', 'lam[b]', 'clim[b]', 'thum[b]', 'dou[b]t', 'de[b]t', 'sa[l]mon', 'ha[l]f',
-  'ca[l]m', 'wa[l]k', 'autum[n]', 'colum[n]', '[p]sychology', 'recei[p]t', 'mus[c]le', 's[c]issors', 'We[d]nesday', 'han[d]some',
-  'cu[p]board', 'bisc[u]it', 'g[u]itar', 'b[u]ild', 'si[g]n', 'forei[g]n', 'desi[g]n'];
+function stressRule(q) {
+  if (q.w === 'thirteen' || q.w === 'fifteen') return 'Numbers that end in -teen stress the -teen. That is how people tell thir·TEEN from THIR·ty.';
+  if (q.w === 'thirty' || q.w === 'fifty') return 'Numbers that end in -ty stress the first part. That is how people tell THIR·ty from thir·TEEN.';
+  for (const [re, back, txt] of STRESS_RULES) if (re.test(q.w) && q.syl.length - back === q.ans) return txt;
+  const n = q.syl.length, last = q.syl[n - 1];
+  if (/ian$/.test(q.w) && q.ans === (last === 'ian' ? n - 2 : n - 3)) return 'Words ending in -ian stress the syllable just before -ian: ca·NA·di·an, i·TAL·ian.';
+  if (n > 2 && q.ans < n - 1 && /(ment|ful|ly|ness|able|ible|ing|er|ive|ous)$/.test(q.w)) return 'Endings like -ment, -ful, -able, -ive and -ly never take the stress. The beat stays on the main part of the word: de·VEL·op → de·VEL·op·ment.';
+  if (n > 2 && q.ans === 1 && ['de', 're', 'be', 'ex', 'pre', 'for', 'en', 'com', 'im', 'ad', 'per', 'a', 'e', 'to', 'po', 'ho', 'ba'].includes(q.syl[0])) return 'A short, weak first syllable like de-, com-, im- or a- is usually not stressed. The beat falls on the next one: de·TER·mine, com·PU·ter, ba·NA·na.';
+  if (n > 2 && q.ans === 0) return 'Many everyday longer words put the beat on the first syllable and squeeze the rest: FAM·i·ly, VEG·ta·ble.';
+  if (n === 2) return q.ans === 0
+    ? 'Most two-syllable nouns and adjectives stress the first part: TA·ble, HAP·py.'
+    : 'Most two-syllable verbs stress the second part: be·GIN, re·LAX. Some nouns do too, so learn these by ear.';
+  return 'There is no simple rule for this word. Listen to the Tutor voice and copy the beat.';
+}
+// Silent letters: the silent ones are in [brackets].
+const SILENT_WORDS = ('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]nuckle [k]neel [k]nowledge ' +
+  '[w]rite [w]rist [w]rong [w]rap [w]reck [w]rinkle s[w]ord ans[w]er t[w]o [w]hole ' +
+  'lam[b] clim[b] thum[b] com[b] bom[b] tom[b] plum[b]er de[b]t dou[b]t su[b]tle ' +
+  'ha[l]f ca[l]f ca[l]m pa[l]m wa[l]k ta[l]k cha[l]k cou[l]d shou[l]d wou[l]d sa[l]mon yo[l]k fo[l]k ' +
+  'lis[t]en cas[t]le whis[t]le fas[t]en of[t]en sof[t]en glis[t]en Chris[t]mas balle[t] mor[t]gage ' +
+  '[h]our [h]onest [h]onour [h]eir g[h]ost r[h]yme r[h]ythm ve[h]icle ex[h]aust ' +
+  'si[g]n desi[g]n forei[g]n [g]nome rei[g]n campai[g]n ni[g][h]t li[g][h]t dau[g][h]ter ' +
+  '[p]sychology [p]sa[l]m recei[p]t cu[p]board ' +
+  'autum[n] colum[n] hym[n] dam[n] condem[n] solem[n] ' +
+  'mus[c]le s[c]issors s[c]ience s[c]ene s[c]ent fas[c]inate ' +
+  'We[d]nesday han[d]some san[d]wich ' +
+  'g[u]itar b[u]ild bisc[u]it g[u]ess g[u]ard g[u]ide ' +
+  'i[s]land ai[s]le').split(' ').map(m => {
+  const ans = []; let w = '';
+  for (let i = 0; i < m.length; i++) {
+    if (m[i] === '[') { ans.push(w.length); w += m[i + 1]; i += 2; } else w += m[i];
+  }
+  return { w, ans };
+});
+function silentRule(q) {
+  const w = q.w.toLowerCase(), i = q.ans[0], c = w[i], next = w[i + 1], prev = w[i - 1];
+  if (c === 'k') return 'Silent K: K is never said before N at the start of a word (knife, know).';
+  if (c === 'w') return next === 'r' ? 'Silent W: W is not said before R (write, wrong).' : 'Silent W: a few common words hide a W: answer, sword, two, whole.';
+  if (c === 'b') return prev === 'm' ? 'Silent B: B is not said after M at the end of a word (lamb, climb).' : 'Silent B: B is not said before T (doubt, debt), or in subtle.';
+  if (c === 'l') return 'Silent L: L is not said in many -alk, -alm, -alf and -ould words (walk, calm, half, could), and in salmon, yolk and folk.';
+  if (c === 't') return /st(en|le)$/.test(w) || w === 'often' ? 'Silent T: T is not said in -sten and -stle words, or in often (listen, castle).' : 'Silent T: Christmas, ballet and mortgage hide a T.';
+  if (c === 'h') return i === 0 ? 'Silent H: a few words start with a silent H: hour, honest, honour, heir.' : 'Silent H: H is often silent after G or R (ghost, rhyme), and in vehicle and exhaust.';
+  if (c === 'g') return next === 'h' ? 'Silent GH: GH is not said in -igh and -augh words (night, daughter).' : 'Silent G: G is not said before N (sign, foreign, gnome).';
+  if (c === 'p') return i === 0 ? 'Silent P: P is not said at the start of ps- words (psychology, psalm).' : 'Silent P: receipt and cupboard hide a P.';
+  if (c === 'n') return 'Silent N: N is not said after M at the end of a word (autumn, column).';
+  if (c === 'c') return 'Silent C: C is often silent after S (muscle, scissors, science).';
+  if (c === 'd') return 'Silent D: Wednesday, handsome and sandwich hide a D.';
+  if (c === 'u') return 'Silent U: U is often silent after G or B. It keeps the G hard (guitar, guess) or is just there by history (build, biscuit).';
+  if (c === 's') return 'Silent S: island and aisle hide an S.';
+  return 'This letter is written but not said.';
+}
+// Spelling bee: [word, meaning, sentence]. British spellings; `us` marks words whose American spelling differs.
+const SPELL_WORDS = {
+  easy: [
+    ['because', 'for the reason that', 'I stayed in because it was raining.'], ['friend', 'someone you like and trust', 'My best friend lives in Pune.'],
+    ['colour', 'red, blue or green, for example', 'What colour is your car?', 'color'], ['favourite', 'liked most', 'Tea is my favourite drink.', 'favorite'],
+    ['centre', 'the middle', 'The shop is in the town centre.', 'center'], ['beautiful', 'very pretty', 'What a beautiful garden.'],
+    ['which', 'asks for a choice', 'Which bus goes to the station?'], ['answer', 'a reply', 'Write your answer here.'],
+    ['busy', 'with a lot to do', 'I am busy all day today.'], ['people', 'more than one person', 'Many people came to the wedding.'],
+    ['school', 'where children learn', 'The school is near my house.'], ['Wednesday', 'the day after Tuesday', 'The meeting is on Wednesday.'],
+    ['February', 'the second month', 'My birthday is in February.'], ['tomorrow', 'the day after today', 'See you tomorrow.'],
+    ['family', 'parents, children and relatives', 'My family is very big.'], ['minute', 'sixty seconds', 'Wait a minute, please.'],
+    ['neighbour', 'someone who lives next door', 'Our neighbour has a dog.', 'neighbor'], ['enough', 'as much as you need', 'Is there enough rice?'],
+    ['laugh', 'the sound you make when something is funny', 'His jokes make me laugh.'], ['thought', 'past of think', 'I thought you were at work.'],
+    ['through', 'from one side to the other', 'We drove through the tunnel.'], ['quiet', 'with little noise', 'Please be quiet in the library.'],
+    ['guess', 'to give an answer without being sure', 'Can you guess my age?'], ['island', 'land with water all round it', 'Sri Lanka is an island.'],
+    ['travelled', 'went on a journey', 'We travelled to London by train.', 'traveled'], ['theatre', 'where you watch plays', 'We saw a play at the theatre.', 'theater'],
+    ['knee', 'the middle joint of your leg', 'I hurt my knee playing cricket.'], ['listen', 'to pay attention to a sound', 'Listen to the Tutor voice.']
+  ],
+  medium: [
+    ['necessary', 'needed', 'Is it necessary to book a table?'], ['separate', 'apart, not together', 'Keep the two files separate.'],
+    ['receive', 'to get something', 'Did you receive my email?'], ['believe', 'to think something is true', 'I believe you.'],
+    ['definitely', 'without any doubt', 'I will definitely come.'], ['government', 'the people who run a country', 'The government will decide.'],
+    ['environment', 'the natural world around us', 'We must protect the environment.'], ['business', 'buying and selling, or a company', 'She runs her own business.'],
+    ['calendar', 'a chart of days and months', 'Put the date in your calendar.'], ['library', 'a place to borrow books', 'I study at the library.'],
+    ['restaurant', 'a place where you buy meals', 'Let us meet at the restaurant.'], ['organise', 'to plan and arrange', 'Who will organise the party?', 'organize'],
+    ['apologise', 'to say sorry', 'I apologise for the delay.', 'apologize'], ['programme', 'a show on TV or radio, or a plan of events', 'I watched a programme about tigers.', 'program'],
+    ['cheque', 'a paper order to a bank to pay money', 'He paid by cheque.', 'check'], ['jewellery', 'rings, necklaces and bracelets', 'She wore gold jewellery.', 'jewelry'],
+    ['behaviour', 'the way you act', 'His behaviour was very polite.', 'behavior'], ['occasion', 'a special event', 'A wedding is a happy occasion.'],
+    ['tongue', 'the part of your mouth you taste with', 'Put your tongue between your teeth.'], ['foreign', 'from another country', 'Do you speak a foreign language?'],
+    ['height', 'how tall something is', 'What is your height?'], ['weird', 'very strange', 'That was a weird dream.'],
+    ['address', 'where you live', 'Please write your address here.'], ['until', 'up to a time', 'Wait until five o\'clock.'],
+    ['argument', 'an angry talk between people who disagree', 'They had an argument about money.'], ['across', 'from one side to the other', 'Walk across the road carefully.'],
+    ['disappear', 'to go out of sight', 'The sun will disappear behind the clouds.'], ['grammar', 'the rules of a language', 'English grammar can be tricky.']
+  ],
+  hard: [
+    ['accommodation', 'a place to stay', 'The hotel offers cheap accommodation.'], ['embarrass', 'to make someone feel awkward', 'Please do not embarrass me.'],
+    ['conscientious', 'careful and hard-working', 'She is a conscientious student.'], ['pronunciation', 'the way a word is said', 'Your pronunciation is improving.'],
+    ['questionnaire', 'a list of questions', 'Please fill in the questionnaire.'], ['millennium', 'a thousand years', 'The new millennium began in 2000.'],
+    ['occurrence', 'something that happens', 'Rain is a common occurrence here.'], ['rhythm', 'a regular beat', 'English has a strong rhythm.'],
+    ['manoeuvre', 'a careful movement', 'Parking needs a tricky manoeuvre.', 'maneuver'], ['colleague', 'someone you work with', 'My colleague will help you.'],
+    ['committee', 'a group that makes decisions', 'The committee meets every month.'], ['entrepreneur', 'someone who starts a business', 'He is a young entrepreneur.'],
+    ['mischievous', 'playful and naughty', 'The mischievous boy hid my shoes.'], ['privilege', 'a special right or honour', 'It is a privilege to be here.'],
+    ['recommend', 'to suggest as good', 'Can you recommend a good book?'], ['parliament', 'the group that makes a country\'s laws', 'Parliament will vote today.'],
+    ['lieutenant', 'an officer in the army or navy', 'The lieutenant gave an order.'], ['queue', 'a line of people waiting', 'We waited in the queue for an hour.'],
+    ['aesthetic', 'about beauty and how things look', 'The design has a simple aesthetic.', 'esthetic'], ['licence', 'an official paper that lets you do something', 'Show me your driving licence.', 'license'],
+    ['catalogue', 'a list of things for sale', 'Look in the catalogue.', 'catalog'], ['anaesthetic', 'a drug that stops pain during an operation', 'The dentist gave me an anaesthetic.', 'anesthetic'],
+    ['bureaucracy', 'slow official rules and paperwork', 'The bureaucracy took months.'], ['Worcestershire', 'a county in England, and a sauce', 'Add a dash of Worcestershire sauce.'],
+    ['Leicester', 'a city in England', 'We took the train to Leicester.'], ['silhouette', 'a dark shape against a light background', 'I saw her silhouette at the window.'],
+    ['fluorescent', 'very bright', 'He wore a fluorescent jacket.'], ['handkerchief', 'a small cloth for your nose', 'He took out a handkerchief.']
+  ]
+};
 const GAMES = [
   { id: 'ear', icon: '🎧', t: 'Which word?', d: 'Hear a word, then tap the one you heard: vest or west, thin or tin.' },
   { id: 'stress', icon: '🥁', t: 'Stress hunter', d: 'Tap the loud part of the word, as a British speaker says it.' },
   { id: 'silent', icon: '🤫', t: 'Silent letters', d: 'Find the letter that is written but never said: the k in knife.' },
-  { id: 'say', icon: '🎙', t: 'Say it right', d: 'Say the word on screen. We check you didn\'t say its sound-alike.', speech: true }
+  { id: 'say', icon: '🎙', t: 'Say it right', d: 'Say the word on screen. We check you didn\'t say its sound-alike.', speech: true },
+  { id: 'spell', icon: '🐝', t: 'Spelling bee', d: 'Hear a word, then type how it is spelt. Easy, medium or hard words.' }
 ];
+// Where each drill's sounds are explained in the RP Guide.
+const DRILL_GUIDE = { vw: ['v', 'w'], th1: ['θ', 't'], th2: ['ð', 'd'], z: ['z', 'dʒ'], ssh: ['s', 'ʃ'], pb: ['p', 'b'], ei: ['eɪ', 'e'], ou: ['əʊ', 'ɔː'] };
+function guideIndex(name) { return RP_GUIDE.findIndex(sec => sec.jump === name || sec.title.startsWith(name)); }
+function goGuide(name) {
+  const i = guideIndex(name);
+  if (i < 0) return;
+  quitGame(); goPage('guide');
+  setTimeout(() => openGuideSection(i), 60);
+}
+function goGuideSound(sym) {
+  quitGame(); goPage('guide');
+  setTimeout(() => {
+    openGuideSection(guideIndex('IPA chart'));
+    const k = document.querySelector('.ipa-key[data-sym="' + sym + '"]');
+    if (k) k.click();
+  }, 80);
+}
+function guideBtn(label, call) { return `<button class="action-btn pl-guide" onclick="${escapeHtml(call)}">📖 ${escapeHtml(label)}</button>`; }
+function drillGuideBtns(drill) {
+  const syms = DRILL_GUIDE[drill.id] || [];
+  return syms.map(sy => guideBtn('/' + sy + '/ in the RP Guide', 'goGuideSound(' + JSON.stringify(sy) + ')')).join('') + guideBtn('Minimal pairs', "goGuide('Minimal pairs')");
+}
+// Pick n items, skipping the ones you saw in your last games until the list runs out.
+function pickFresh(gid, pool, key, n) {
+  const seen = new Set(play.seen[gid] || []);
+  let fresh = shuffle(pool.filter(x => !seen.has(key(x))));
+  if (fresh.length < n) { fresh = fresh.concat(shuffle(pool.filter(x => seen.has(key(x))))); play.seen[gid] = []; }
+  const out = fresh.slice(0, n);
+  play.seen[gid] = (play.seen[gid] || []).concat(out.map(key)).slice(-Math.max(0, pool.length - n));
+  savePlay();
+  return out;
+}
 const ROUNDS = 10;
 let game = null;
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -6322,11 +6717,13 @@ function startGame(id, drillId) {
     stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
+  if (id === 'spell') return spellMenu();
   let qs;
-  if (id === 'ear') qs = shuffle(pairPool(drillId)).slice(0, ROUNDS).map(({ pair, drill }) => ({ opts: Math.random() < 0.5 ? pair : [pair[1], pair[0]], ans: pair[Math.random() < 0.5 ? 0 : 1], drill }));
-  if (id === 'say') qs = shuffle(pairPool(drillId)).slice(0, ROUNDS).map(({ pair, drill }) => { const k = Math.random() < 0.5 ? 0 : 1; return { ans: pair[k], other: pair[1 - k], drill }; });
-  if (id === 'stress') qs = shuffle(STRESS_WORDS).slice(0, ROUNDS).map(([w, syl, ans]) => ({ w, syl, ans }));
-  if (id === 'silent') qs = shuffle(SILENT_WORDS).slice(0, ROUNDS).map(m => { const i = m.indexOf('['); return { w: m.replace(/[\[\]]/g, ''), ans: i }; });
+  const pk = x => x.pair.join('/');
+  if (id === 'ear') qs = (drillId ? shuffle(pairPool(drillId)).slice(0, ROUNDS) : pickFresh('ear', pairPool(), pk, ROUNDS)).map(({ pair, drill }) => ({ opts: Math.random() < 0.5 ? pair : [pair[1], pair[0]], ans: pair[Math.random() < 0.5 ? 0 : 1], drill }));
+  if (id === 'say') qs = (drillId ? shuffle(pairPool(drillId)).slice(0, ROUNDS) : pickFresh('say', pairPool(), pk, ROUNDS)).map(({ pair, drill }) => { const k = Math.random() < 0.5 ? 0 : 1; return { ans: pair[k], other: pair[1 - k], drill }; });
+  if (id === 'stress') qs = pickFresh('stress', STRESS_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
+  if (id === 'silent') qs = pickFresh('silent', SILENT_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
   game = { id, g, drillId, qs, i: 0, res: [], answered: false };
   wakeSpeaker();
   stage.style.display = '';
@@ -6344,7 +6741,7 @@ function quitGame() {
 function gameHead() {
   const { g, i, res, drillId } = game;
   const d = drillId && IE_DRILLS.find(x => x.id === drillId);
-  return `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b><small>${d ? escapeHtml(d.t) + ' · ' : ''}Round ${Math.min(i + 1, game.qs.length)} of ${game.qs.length}</small></div><button class="sb-x" onclick="quitGame()" aria-label="Stop the game">✕</button></div>` + dotsHtml();
+  return `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b><small>${d ? escapeHtml(d.t) + ' · ' : ''}${game.level ? escapeHtml(SPELL_LEVELS.find(l => l[0] === game.level)[1]) + ' · ' : ''}Round ${Math.min(i + 1, game.qs.length)} of ${game.qs.length}</small></div><button class="sb-x" onclick="quitGame()" aria-label="Stop the game">✕</button></div>` + dotsHtml();
 }
 function dotsHtml() {
   const { i, res } = game;
@@ -6370,6 +6767,14 @@ function renderRound(speak) {
     body = `<div class="pl-q">Tap the silent letter.</div>
       <div class="pl-ctrl"><button class="action-btn" onclick="speakBritish(${jsArg(q.w)}, this)">🔊 Hear the word</button></div>
       <div class="pl-letters">${q.w.split('').map((c, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(c)}</button>`).join('')}</div>`;
+  } else if (game.id === 'spell') {
+    body = `<div class="pl-q">Listen, then type the word.</div>
+      <div class="pl-ctrl"><button class="action-btn" id="plHear" onclick="speakBritish(${jsArg(q.w)}, this)">🔊 Hear the word</button><button class="action-btn" onclick="speakBritish(${jsArg(q.w)}, this, { speed: 0.5 })">🐢 Slowly</button><button class="action-btn" onclick="speakBritish(${jsArg(q.ex)}, this)">💬 In a sentence</button></div>
+      <p class="pl-hint">Hint: ${escapeHtml(q.m)} · ${q.w.length} letters</p>
+      <form class="pl-spell" onsubmit="event.preventDefault(); answerSpell()">
+        <input id="plSpell" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word" placeholder="Type the word">
+        <button class="action-btn primary" id="plSpellGo" type="submit">Check</button>
+      </form>`;
   } else if (game.id === 'say') {
     body = `<div class="pl-q">Tap the microphone and say this word:</div>
       <div class="pl-big">${escapeHtml(q.ans)}</div>
@@ -6378,15 +6783,20 @@ function renderRound(speak) {
   }
   stage.innerHTML = gameHead() + body + `<div class="pl-fb" id="plFb"></div><div class="pl-ctrl" id="plNext"></div>`;
   if (speak && game.id === 'ear') setTimeout(() => speakBritish(q.ans, document.getElementById('plHear')), 250);
+  if (game.id === 'spell') {
+    const inp = document.getElementById('plSpell');
+    if (inp) inp.focus({ preventScroll: true });
+    if (speak) setTimeout(() => speakBritish(q.w, document.getElementById('plHear')), 250);
+  }
 }
-function showRoundResult(ok, msg, hearWord) {
+function showRoundResult(ok, msg, hearWord, extra) {
   game.answered = true;
   game.res[game.i] = ok;
   const fb = document.getElementById('plFb');
   fb.className = 'pl-fb ' + (ok ? 'ok' : 'no');
   fb.innerHTML = msg;
   const last = game.i + 1 >= game.qs.length;
-  document.getElementById('plNext').innerHTML = `${hearWord ? `<button class="action-btn" onclick="speakBritish(${jsArg(hearWord)}, this)">🔊 Hear it</button>` : ''}<button class="action-btn primary" id="plNextBtn" onclick="nextRound()">${last ? 'See my score' : 'Next ›'}</button>`;
+  document.getElementById('plNext').innerHTML = `${hearWord ? `<button class="action-btn" onclick="speakBritish(${jsArg(hearWord)}, this)">🔊 Hear it</button>` : ''}${extra || ''}<button class="action-btn primary" id="plNextBtn" onclick="nextRound()">${last ? 'See my score' : 'Next ›'}</button>`;
   const dots = document.querySelector('#gameStage .pl-dots');
   if (dots) dots.outerHTML = dotsHtml();
   document.getElementById('plNextBtn').focus({ preventScroll: true });
@@ -6398,24 +6808,79 @@ function answerRound(k) {
   btns.forEach(b => { b.disabled = true; });
   if (game.id === 'ear') {
     const ok = q.opts[k] === q.ans;
+    const other = q.opts.find(o => o !== q.ans);
     btns.forEach((b, j) => { if (q.opts[j] === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
-    showRoundResult(ok, ok ? 'Correct! Well heard.' : `It was <b>${escapeHtml(q.ans)}</b>.<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`, null);
-    if (!ok) game.qs[game.i].miss = q.opts.join(' / ');
+    const both = `<button class="action-btn" onclick="hearPair(${jsArg(q.ans)}, ${jsArg(other)}, this)">🔊 Hear both</button>`;
+    showRoundResult(ok, ok ? 'Correct! Well heard.'
+      : `It was <b>${escapeHtml(q.ans)}</b>, not ${escapeHtml(other)}.<span class="pl-tip"><b>Why they sound alike:</b> ${escapeHtml(q.drill.why)}</span><span class="pl-tip"><b>How to hear and say the difference:</b> ${escapeHtml(q.drill.how)}</span>`,
+      null, ok ? '' : both + drillGuideBtns(q.drill));
+    if (!ok) game.qs[game.i].miss = q.ans + ' / ' + other;
   } else if (game.id === 'stress') {
     const ok = k === q.ans;
     btns.forEach((b, j) => { if (j === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
     const shown = q.syl.map((s, j) => j === q.ans ? s.toUpperCase() : s).join('·');
-    showRoundResult(ok, (ok ? 'Correct! ' : 'Not quite. ') + `It's <b>${escapeHtml(shown)}</b>.`, q.w);
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not quite. ') + `It's <b>${escapeHtml(shown)}</b>.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(stressRule(q))}</span>`,
+      q.w, ok ? '' : guideBtn('Word stress in the RP Guide', "goGuide('Stress & intonation')"));
     if (!ok) game.qs[game.i].miss = shown;
     speakBritish(q.w);
   } else if (game.id === 'silent') {
-    const ok = k === q.ans;
-    btns.forEach((b, j) => { if (j === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
-    const shown = q.w.slice(0, q.ans) + '(' + q.w[q.ans] + ')' + q.w.slice(q.ans + 1);
-    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + `The <b>${escapeHtml(q.w[q.ans])}</b> in <b>${escapeHtml(q.w)}</b> is silent.`, q.w);
+    const ok = q.ans.includes(k);
+    btns.forEach((b, j) => { if (q.ans.includes(j)) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    const shown = q.w.split('').map((c, j) => q.ans.includes(j) ? '(' + c + ')' : c).join('');
+    const letters = q.ans.map(j => q.w[j].toUpperCase()).join('');
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + `The <b>${escapeHtml(letters)}</b> in <b>${escapeHtml(q.w)}</b> is silent.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(silentRule(q))}</span>`,
+      q.w, ok ? '' : guideBtn('Silent letters in the RP Guide', "goGuide('Silent letters')"));
     if (!ok) game.qs[game.i].miss = shown;
     speakBritish(q.w);
   }
+}
+async function hearPair(a, b, btn) {
+  const first = speakBritish(a, btn);
+  const token = speakToken; // speakBritish has already moved it on for this word
+  await first;
+  await new Promise(r => setTimeout(r, 250));
+  if (token === speakToken) speakBritish(b, btn); // not if another sound started meanwhile
+}
+// ---- Spelling bee ----
+const SPELL_LEVELS = [['easy', 'Easy', 'Everyday words'], ['medium', 'Medium', 'Words people often get wrong'], ['hard', 'Hard', 'Long and tricky words']];
+function spellMenu() {
+  const stage = document.getElementById('gameStage');
+  stage.style.display = '';
+  stage.innerHTML = `<div class="pl-gh"><div><b>🐝 Spelling bee</b><small>Choose your level</small></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
+    <p class="pl-q">Listen to each word, then type how it is spelt. We use British spellings, such as colour and centre.</p>
+    <div class="pl-opts">${SPELL_LEVELS.map(([id, t, d]) => `<button class="pl-opt pl-lvl" onclick="startSpell('${id}')">${t}<small>${d}</small></button>`).join('')}</div>`;
+  stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function startSpell(level) {
+  const pool = SPELL_WORDS[level].map(([w, m, ex, us]) => ({ w, m, ex, us }));
+  const qs = pickFresh('spell-' + level, pool, x => x.w, ROUNDS).map(x => Object.assign({}, x));
+  const g = GAMES.find(x => x.id === 'spell');
+  game = { id: 'spell', g, level, qs, i: 0, res: [], answered: false };
+  renderRound(true);
+}
+function spellDiff(typed, right) {
+  // Mark the letters of the right spelling that the typed word got wrong.
+  const a = typed.toLowerCase(), b = right.toLowerCase();
+  let s = 0; while (s < a.length && s < b.length && a[s] === b[s]) s++;
+  let e = 0; while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
+  return escapeHtml(right.slice(0, s)) + '<mark>' + escapeHtml(right.slice(s, right.length - e)) + '</mark>' + escapeHtml(right.slice(right.length - e));
+}
+function answerSpell() {
+  if (!game || game.answered) return;
+  const q = game.qs[game.i];
+  const inp = document.getElementById('plSpell');
+  const typed = (inp.value || '').trim();
+  if (!typed) { inp.focus(); return; }
+  inp.disabled = true;
+  document.getElementById('plSpellGo').disabled = true;
+  const ok = typed.toLowerCase() === q.w.toLowerCase();
+  let msg;
+  if (ok) msg = `Correct! <b>${escapeHtml(q.w)}</b>.`;
+  else if (q.us && typed.toLowerCase() === q.us.toLowerCase()) msg = `Nearly! <b>${escapeHtml(q.us)}</b> is the American spelling. In British English it is <b>${escapeHtml(q.w)}</b>.`;
+  else msg = `It's spelt <b class="pl-spelt">${spellDiff(typed, q.w)}</b>. You typed "${escapeHtml(typed)}".`;
+  msg += `<span class="pl-tip"><b>Meaning:</b> ${escapeHtml(q.m)}. <i>"${escapeHtml(q.ex)}"</i></span>`;
+  if (!ok) game.qs[game.i].miss = q.w;
+  showRoundResult(ok, msg, q.w);
 }
 // ---- "Say it right": the same recorder and checker as the Practice page ----
 // (It used to use the browser's own speech recognition, which ignores the
@@ -6538,10 +7003,11 @@ function answerSay(r) {
   if (!ok) q.miss = q.ans + (heard ? ' (heard "' + heard + '")' : '');
   const mic = document.getElementById('plMic');
   if (mic) mic.disabled = true;
-  showRoundResult(ok, msg, q.ans);
+  showRoundResult(ok, msg, q.ans, ok ? '' : drillGuideBtns(q.drill));
 }
 function nextRound() { if (!game) return; stopSpeaking(); game.i++; renderRound(true); }
 function endGame() {
+  if (game.id === 'spell') { const b = play.best['spell-' + game.level]; const sc = game.res.filter(Boolean).length; if (typeof b !== 'number' || sc > b) play.best['spell-' + game.level] = sc; }
   if (game.id === 'say') releaseMic();
   const score = game.res.filter(Boolean).length, n = game.qs.length;
   const prevBest = play.best[game.id];
@@ -6559,11 +7025,22 @@ function endGame() {
     <div class="pl-end"><div class="pl-stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <div class="pl-big">${score} / ${n}</div><p style="font-size:17px;font-weight:600;margin:6px 0">${word}${isBest && typeof prevBest === 'number' ? ' New best score!' : ''}</p>
     <p style="color:var(--ink-muted);font-size:14px">${allDrill ? 'Drill passed ✓ · ' : ''}This game counts towards today's goal.</p>
-    ${misses.length ? `<div class="pl-miss"><b>To practise:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>` : ''}
-    <div class="pl-ctrl" style="margin-top:12px"><button class="action-btn primary" onclick="startGame('${game.id}'${game.drillId ? `, '${game.drillId}'` : ''})">Play again</button><button class="action-btn" onclick="quitGame()">Done</button></div></div>`;
+    ${misses.length ? `<div class="pl-miss"><b>To practise:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>${endGuide(game)}` : ''}
+    <div class="pl-ctrl" style="margin-top:12px"><button class="action-btn primary" onclick="${game.level ? `startSpell('${game.level}')` : `startGame('${game.id}'${game.drillId ? `, '${game.drillId}'` : ''})`}">Play again</button>${game.level ? `<button class="action-btn" onclick="spellMenu()">Change level</button>` : ''}<button class="action-btn" onclick="quitGame()">Done</button></div></div>`;
   game = null;
   renderGameList();
   renderDrills();
+}
+// Links to the RP Guide on the score screen, for the sounds or rules you missed.
+function endGuide(g) {
+  let btns = '';
+  if (g.id === 'ear' || g.id === 'say') {
+    const ds = [...new Set(g.qs.filter(q => q.miss).map(q => q.drill))];
+    btns = ds.map(d => (DRILL_GUIDE[d.id] || []).map(sy => guideBtn('/' + sy + '/', 'goGuideSound(' + JSON.stringify(sy) + ')')).join('')).join('') + guideBtn('Minimal pairs', "goGuide('Minimal pairs')");
+  }
+  if (g.id === 'stress') btns = guideBtn('Word stress', "goGuide('Stress & intonation')");
+  if (g.id === 'silent') btns = guideBtn('Silent letters', "goGuide('Silent letters')");
+  return btns ? `<div class="pl-miss"><b>Learn the rules in the RP Guide:</b><div class="pl-ctrl" style="justify-content:flex-start;margin-top:6px">${btns}</div></div>` : '';
 }
 function renderPlay() { renderStreak(); renderGameList(); renderDrills(); }
 
