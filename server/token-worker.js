@@ -191,7 +191,7 @@ Reply with JSON only.`;
 
 function geminiAssess(input, env, origin) {
   const audio = typeof input.audio === 'string' ? input.audio : '';
-  const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 300) : '';
+  const phrase = typeof input.phrase === 'string' ? input.phrase.trim().slice(0, 1000) : '';
   if (!audio || !phrase) return json({ error: 'audio and phrase are required' }, 400, origin);
   if (audio.length > MAX_AUDIO_BASE64) return json({ error: 'recording too long' }, 413, origin);
   return geminiJson(env, [
