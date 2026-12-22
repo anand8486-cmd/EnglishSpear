@@ -1,10 +1,12 @@
 // Englishspear Documents page.
 //
-// People bring their own material and speak about it:
-//  - Questions: pick easy, moderate or difficult, answer aloud, and get
-//    feedback on both the content of the answer and the RP accent.
-//  - Rehearse: go through slides or a script section by section, and get
-//    timing, pace, fillers, accent, and what was left out.
+// People bring their own material and first choose what to do with it:
+//  - Rehearse a speech: go through slides or a script section by section, with
+//    the Tutor voice to copy, and get timing, pace, fillers, accent, and what
+//    was left out.
+//  - Understand a document: a spoken interview at easy, moderate or difficult
+//    level. Questions are heard, not shown, until they have been answered.
+//    Feedback covers both the content of the answer and the RP accent.
 //
 // The file itself is opened on the user's own device and is never uploaded.
 // Only its text is sent, and only when the user asks for questions or
@@ -255,8 +257,8 @@ async function readDocument(file) {
 
 // ========== PAGE STATE ==========
 const DOC_LEVEL_NAMES = { easy: 'Easy', moderate: 'Moderate', difficult: 'Difficult' };
-const noDoc = () => ({ doc: null, busy: '', error: '', target: 0, agreed: false });
-let docs = noDoc();
+const noDoc = mode => ({ mode, doc: null, busy: '', error: '', target: 0, agreed: false }); // mode: '', 'rehearse' or 'questions'
+let docs = noDoc('');
 let docsAi = true;   // false where questions and suggestions aren't available
 let docRun = null;   // the questions or rehearsal in progress
 let docToken = 0;    // goes up whenever the screen moves on, so late answers are ignored
@@ -281,18 +283,34 @@ function leaveDocsPage() {
   docToken++;
   docRun = null;
 }
+function chooseDocMode(mode) { docs.mode = mode; docs.error = ''; renderDocsHome(); docsTop(); }
+const docBackHtml = () => `<button class="action-btn dc-back" onclick="chooseDocMode('')">← Choose again</button>`;
+
+function renderDocChoice() {
+  const card = (mode, icon, title, text, action) => `<button class="card dc-choice" onclick="chooseDocMode('${mode}')" ${mode === 'questions' && !docsAi ? 'disabled' : ''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><b>${title}</b><span>${text}</span><em>${action}</em></button>`;
+  docsHost().innerHTML = `<h3 class="ex-h3" style="margin-bottom:12px">What would you like to do?</h3>
+    <div class="ex-cols">
+      ${card('rehearse', 'M3 4h18M4.5 4v11h15V4M12 15v3M8 21l4-3 4 3', 'Rehearse a speech', 'Add your script or slides, hear the Tutor voice, then practise out loud. You get your timing, pace, filler words and accent, and what you left out.', 'Start rehearsing')}
+      ${card('questions', 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', 'Understand a document', docsAi ? 'Add a document, then take a spoken interview about it. Listen to each question and answer aloud. You get feedback on your answer and your accent.' : "This isn't available in your country yet. You can still rehearse a speech.", docsAi ? 'Start an interview' : '')}
+    </div>`;
+}
+
 function docsHomeButton() { leaveDocsPage(); renderDocsHome(); docsTop(); }
 
 function renderDocsHome() {
   const host = docsHost();
   if (!host) return;
+  if (!docs.mode) { renderDocChoice(); return; }
   if (docs.doc) { renderDocReady(); return; }
+  const rehearse = docs.mode === 'rehearse';
   host.innerHTML = `
+    ${docBackHtml()}
     <div class="card">
-      <h3 class="ex-h3" style="margin-bottom:12px">Add your document, script or slides</h3>
+      <h3 class="ex-h3" style="margin-bottom:12px">${rehearse ? 'Add your script or slides' : 'Add your document'}</h3>
       <div class="dc-consent">
         <b>Please use public documents only.</b> Don't share anything secret, confidential or personal.
-        ${docsAi ? "If you ask for questions or content suggestions, your document's text and what you said are sent to Google Gemini's free service. Google may use them to improve its products, and its reviewers may read them." : ''}
+        ${docsAi ? "If you ask for interview questions or content suggestions, your document's text and what you said are sent to Google Gemini's free service. Google may use them to improve its products, and its reviewers may read them." : ''}
         Your recordings are sent to our speech scoring service.
         <label><input type="checkbox" id="docAgree" ${docs.agreed ? 'checked' : ''} onchange="docs.agreed = this.checked; docAgreeChanged()"> I agree, and my document has nothing confidential in it.</label>
       </div>
@@ -347,7 +365,7 @@ function usePastedDoc() {
   renderDocsHome();
 }
 
-function forgetDoc() { leaveDocsPage(); docs = noDoc(); renderDocsHome(); docsTop(); }
+function forgetDoc() { leaveDocsPage(); docs = noDoc(docs.mode); renderDocsHome(); docsTop(); }
 
 function renderDocReady() {
   const d = docs.doc, slides = d.type === 'slides';
@@ -357,28 +375,28 @@ function renderDocReady() {
   const estimate = countWords(spoken) > 40 ? ` · about ${mins} min to say aloud${slides ? ' from your notes' : ''}` : '';
   const levelBtn = (id, sub) => `<button class="ex-test" onclick="startDocQuestions('${id}')"><b>${DOC_LEVEL_NAMES[id]}</b><small>${sub}</small></button>`;
   const targets = [0, 2, 3, 5, 7, 10, 15, 20, 30, 45];
+  const rehearsal = `<div class="card ex-col">
+      <h3>Rehearse your ${slides ? 'presentation' : 'speech'}</h3>
+      <p class="ex-p">${slides ? 'Go slide by slide.' : 'Go part by part.'} You can hear the Tutor voice before you speak, and make the text bigger or smaller.</p>
+      <label class="dc-field">Time allowed
+        <select onchange="docs.target = Number(this.value)">${targets.map(t => `<option value="${t}" ${docs.target === t ? 'selected' : ''}>${t ? t + ' minutes' : 'No limit'}</option>`).join('')}</select>
+      </label>
+      <button class="action-btn primary" style="justify-content:center" onclick="startRehearsal()">Start rehearsal</button>
+      ${d.cutSections ? `<p class="ex-small">Only the first ${DOC_MAX_SECTIONS} ${slides ? 'slides' : 'parts'} are used.</p>` : ''}
+    </div>`;
+  const interview = `<div class="card ex-col">
+      <h3>Choose your interview</h3>
+      ${docsAi ? `<p class="ex-p">Five questions, asked aloud. You won't see the words until you have answered, so turn your sound on and listen carefully.</p>
+      <div class="ex-row dc-levels">${levelBtn('easy', 'Find the facts')}${levelBtn('moderate', 'Explain and compare')}${levelBtn('difficult', 'Judge and argue')}</div>
+      <p class="ex-small">This sends the document's text to Google Gemini. Google may use it, and its reviewers may read it.${d.cutText ? ' This one is long, so the questions cover the first part (about 6,500 words).' : ''}</p>` : `<p class="ex-p">Interviews aren't available in your country yet. You can still rehearse a speech.</p>`}
+    </div>`;
   docsHost().innerHTML = `
+    ${docBackHtml()}
     <div class="card dc-file">
-      <div><b>${escapeHtml(d.name)}</b><small>${slides ? n + (n === 1 ? ' slide' : ' slides') : d.words.toLocaleString('en-GB') + ' words'}${estimate}</small></div>
+      <div><b>${escapeHtml(d.name)}</b><small>${slides ? n + (n === 1 ? ' slide' : ' slides') : d.words.toLocaleString('en-GB') + ' words'}${docs.mode === 'rehearse' ? estimate : ''}</small></div>
       <button class="action-btn" onclick="forgetDoc()">Use a different file</button>
     </div>
-    <div class="ex-cols">
-      <div class="card ex-col">
-        <h3>Rehearse it</h3>
-        <p class="ex-p">${slides ? 'Present slide by slide.' : 'Deliver your script part by part.'} You get your timing, pace, filler words and accent, and what you left out.</p>
-        <label class="dc-field">Time allowed
-          <select onchange="docs.target = Number(this.value)">${targets.map(t => `<option value="${t}" ${docs.target === t ? 'selected' : ''}>${t ? t + ' minutes' : 'No limit'}</option>`).join('')}</select>
-        </label>
-        <button class="action-btn primary" style="justify-content:center" onclick="startRehearsal()">Start rehearsal</button>
-        ${d.cutSections ? `<p class="ex-small">Only the first ${DOC_MAX_SECTIONS} ${slides ? 'slides' : 'parts'} are used.</p>` : ''}
-      </div>
-      <div class="card ex-col">
-        <h3>Answer questions about it</h3>
-        ${docsAi ? `        <p class="ex-p">Five questions, answered aloud. You get feedback on what you said as well as your accent.</p>
-        <div class="ex-row dc-levels">${levelBtn('easy', 'Find the facts')}${levelBtn('moderate', 'Explain and compare')}${levelBtn('difficult', 'Judge and argue')}</div>
-        <p class="ex-small">This sends the document's text to Google Gemini. Google may use it, and its reviewers may read it.${d.cutText ? ' This one is long, so the questions cover the first part (about 6,500 words).' : ''}</p>` : `<p class="ex-p">Questions aren't available in your country yet. You can still rehearse your document and get feedback on how you speak.</p>`}
-      </div>
-    </div>`;
+    ${docs.mode === 'rehearse' ? rehearsal : interview}`;
 }
 
 // ========== TALKING TO THE SERVER ==========
@@ -539,7 +557,10 @@ async function startDocQuestions(level) {
       .map(q => ({ question: String(q.question).slice(0, 400), points: asList(q.points, 6, 300), evidence: String(q.evidence || '').slice(0, 1500), take: null, content: null }));
     if (!docRun.items.length) throw docError('No questions came back. Please try again.');
     asked.push(...docRun.items.map(q => q.question));
-    renderDocQuestion();
+    docsHost().innerHTML = `<div class="card ex-run">${docRunHead(DOC_LEVEL_NAMES[level], 'Interview', 0, 1)}
+      <h3 class="ex-h3">Your interviewer is ready</h3>
+      <p class="ex-p">You will hear ${docRun.items.length} questions about your document. They aren't shown on screen, and you can hear each one again. Make sure your sound is on.</p>
+      <div class="ex-actions"><button class="action-btn primary" onclick="renderDocQuestion()">Start the interview</button></div></div>`;
   } catch (e) {
     if (token !== docToken) return;
     docsHost().innerHTML = `<div class="card ex-run"><h3 class="ex-h3">The questions didn't load</h3><p class="ex-p">${escapeHtml(e && e.forUser ? e.message : 'Something went wrong. Please try again.')}</p>
@@ -557,16 +578,34 @@ function renderDocQuestion() {
   const run = docRun, q = run.items[run.i];
   docsHost().innerHTML = `<div class="card ex-run">
     ${docRunHead(DOC_LEVEL_NAMES[run.level], `Question ${run.i + 1} of ${run.items.length}`, run.i, run.items.length)}
-    <div class="ex-q">${escapeHtml(q.question)}</div>
-    <div class="dc-big" id="docTime">0:00<small id="docHint">Aim for 20 to 60 seconds</small></div>
+    <div class="dc-ask" id="docAsk"></div>
+    <div class="dc-big" id="docTime"></div>
     <div class="ex-meter" style="margin-top:10px"><i id="docMeter"></i></div>
     <div class="ex-actions" id="docBtns"></div>
   </div><div id="docResult"></div>`;
+  setDocTime(0, 'Aim for 20 to 60 seconds');
+  askDocQuestion();
+}
+
+// The question is only heard. Its words appear once it has been answered.
+function docAskHtml(state) {
+  const q = docRun.items[docRun.i];
+  if (q.shown) return `<div class="ex-q">${escapeHtml(q.question)}</div>`;
+  return `<svg class="${state === 'asking' ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+    <div role="status">${state === 'asking' ? 'Listen to the question…' : state === 'answering' ? "The interviewer is listening" : 'Your turn. Answer when you are ready.'}</div>`;
+}
+function setDocAsk(state) { const el = document.getElementById('docAsk'); if (el) el.innerHTML = docAskHtml(state); }
+
+async function askDocQuestion() {
+  const token = ++docToken;
+  setDocAsk('asking');
   docQuestionButtons();
+  await speakBritish(docRun.items[docRun.i].question, null, { speed: 1 }).catch(() => {});
+  if (token === docToken) setDocAsk('ready');
 }
 function docQuestionButtons() {
   const b = document.getElementById('docBtns');
-  if (b) b.innerHTML = `<button class="action-btn" onclick="speakBritish(docRun.items[docRun.i].question, this)">🔊 Hear the question</button><button class="action-btn primary" onclick="recordDocAnswer()">Record my answer</button>`;
+  if (b) b.innerHTML = `<button class="action-btn" onclick="askDocQuestion()">🔊 Hear it again</button><button class="action-btn primary" onclick="recordDocAnswer()">Record my answer</button><button class="action-btn" onclick="nextDocQuestion()">Skip</button>`;
 }
 
 function setDocTime(secs, hint) {
@@ -578,10 +617,11 @@ async function recordDocAnswer() {
   const token = ++docToken;
   document.getElementById('docBtns').innerHTML = '';
   document.getElementById('docResult').innerHTML = '';
+  setDocAsk('answering');
   setDocTime(0, 'Starting the microphone…');
   const ok = await startDocRecording();
   if (token !== docToken) { stopDocRecording(); return; }
-  if (!ok) { setDocTime(0, 'The microphone is needed to answer.'); docQuestionButtons(); return; }
+  if (!ok) { setDocAsk('ready'); setDocTime(0, 'The microphone is needed to answer.'); docQuestionButtons(); return; }
   document.getElementById('docBtns').innerHTML = `<button class="action-btn primary" onclick="finishDocAnswer()">Finish answer</button>`;
   setDocTime(0, 'Speak now');
   docRun.t0 = performance.now();
@@ -639,7 +679,9 @@ function showDocAnswer() {
   const q = docRun.items[docRun.i], t = q.take, box = document.getElementById('docResult');
   if (!box) return;
   const last = docRun.i === docRun.items.length - 1;
-  document.getElementById('docBtns').innerHTML = `<button class="action-btn" onclick="recordDocAnswer()">Answer again</button><button class="action-btn primary" onclick="nextDocQuestion()">${last ? 'See my results' : 'Next question'}</button>`;
+  if (t.status === 'done') q.shown = true;
+  setDocAsk('ready');
+  document.getElementById('docBtns').innerHTML = `<button class="action-btn" onclick="askDocQuestion()">🔊 Hear it again</button><button class="action-btn" onclick="recordDocAnswer()">Answer again</button><button class="action-btn primary" onclick="nextDocQuestion()">${last ? 'See my results' : 'Next question'}</button>`;
   if (t.status !== 'done') {
     box.innerHTML = `<div class="card"><p class="ex-p">${escapeHtml(t.status === 'silent' ? "No speech was heard. Check your microphone on the Practice page, then answer again." : t.error)}</p></div>`;
     return;
@@ -673,8 +715,8 @@ function renderDocResults() {
     ${weakWordsHtml(weak)}
     ${run.items.map((q, i) => `<div class="ex-ans"><div class="ex-ans-q"><small>Question ${i + 1}</small>${escapeHtml(q.question)}</div>
       <div class="ex-ans-m">${q.take && q.take.status === 'done' ? `Content <b>${q.content ? q.content.score : '–'}</b> · Accent <b>${q.take.score}</b>` : 'Not answered'}</div></div>`).join('')}
-    <div class="ex-actions">${next ? `<button class="action-btn primary" onclick="startDocQuestions('${next}')">Try ${DOC_LEVEL_NAMES[next].toLowerCase()} questions</button>` : ''}
-      <button class="action-btn ${next ? '' : 'primary'}" onclick="startDocQuestions('${run.level}')">New ${DOC_LEVEL_NAMES[run.level].toLowerCase()} questions</button>
+    <div class="ex-actions">${next ? `<button class="action-btn primary" onclick="startDocQuestions('${next}')">Try a ${DOC_LEVEL_NAMES[next].toLowerCase()} interview</button>` : ''}
+      <button class="action-btn ${next ? '' : 'primary'}" onclick="startDocQuestions('${run.level}')">New ${DOC_LEVEL_NAMES[run.level].toLowerCase()} interview</button>
       <button class="action-btn" onclick="docsHomeButton()">Back to my document</button></div>
   </div>`;
 }
@@ -686,6 +728,62 @@ function startRehearsal() {
   docsTop();
 }
 
+// Text size, kept for next time. The sizes multiply the normal text size.
+const DOC_SIZES = [0.8, 1, 1.25, 1.5, 1.8, 2.2];
+let docSize = (() => { const n = Number(localStorage.getItem('rp_doc_size')); return DOC_SIZES.includes(n) ? n : 1; })();
+function changeDocSize(step) {
+  docSize = DOC_SIZES[clampN(DOC_SIZES.indexOf(docSize) + step, 0, DOC_SIZES.length - 1)];
+  try { localStorage.setItem('rp_doc_size', String(docSize)); } catch (e) {}
+  showDocSize();
+}
+function showDocSize() {
+  const box = document.getElementById('docText');
+  if (!box) return;
+  box.style.setProperty('--dc-size', docSize);
+  document.getElementById('docSmaller').disabled = docSize === DOC_SIZES[0];
+  document.getElementById('docBigger').disabled = docSize === DOC_SIZES[DOC_SIZES.length - 1];
+}
+
+// The Tutor voice reads this part: the script, or a slide's notes (its text if it has none).
+// Long parts are read in pieces of a few sentences.
+let docTutorOn = 0;
+function tutorPieces(s) {
+  const text = s.text || s.notes || [s.title, ...s.bullets].map(x => /[.!?:]$/.test(x) ? x : x + '.').join(' ');
+  const out = [];
+  text.split(/(?<=[.!?]["'”’)]?)\s+|\n+/).filter(Boolean).forEach(x => {
+    if (out.length && out[out.length - 1].length + x.length < 600) out[out.length - 1] += ' ' + x; else out.push(x.slice(0, 1500));
+  });
+  return out;
+}
+async function playDocTutor(btn) {
+  if (docTutorOn) { docTutorOn = 0; stopSpeaking(); btn.classList.remove('playing'); return; }
+  const mine = docTutorOn = Date.now(), token = docToken;
+  btn.classList.add('playing');
+  for (const piece of tutorPieces(docs.doc.sections[docRun.i])) {
+    await speakBritish(piece).catch(() => {});
+    if (docTutorOn !== mine || token !== docToken) return;
+  }
+  docTutorOn = 0;
+  btn.classList.remove('playing');
+}
+function setDocVoice(v) {
+  setTutorVoice(v);
+  document.querySelectorAll('[data-dcvoice]').forEach(b => b.classList.toggle('on', b.dataset.dcvoice === tutorVoice));
+}
+function docTutorHtml() {
+  const voice = (v, name) => `<button data-dcvoice="${v}" class="${tutorVoice === v ? 'on' : ''}" onclick="stopDocTutor(); setDocVoice('${v}')">${name}</button>`;
+  return `<div class="tutor-voice" style="margin:14px 0 0"><button class="action-btn" id="docTutorBtn" onclick="playDocTutor(this)">🔊 Tutor voice</button>
+    <span class="voice-pick speed-pick" role="group" aria-label="Tutor's speed" onclick="stopDocTutor()">${speedPickHtml()}</span>
+    <span class="voice-pick" role="group" aria-label="Tutor's voice">${voice('male', 'Male')}${voice('female', 'Female')}</span></div>`;
+}
+function stopDocTutor() {
+  if (!docTutorOn) return;
+  docTutorOn = 0;
+  stopSpeaking();
+  const b = document.getElementById('docTutorBtn');
+  if (b) b.classList.remove('playing');
+}
+
 function sectionHtml(s, slides) {
   const text = slides
     ? `<div class="dc-slide"><h4>${escapeHtml(s.title)}</h4>${s.bullets.length ? `<ul>${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}</div>`
@@ -694,17 +792,29 @@ function sectionHtml(s, slides) {
 }
 
 function renderRehearsalStep() {
+  stopDocTutor();
   const d = docs.doc, run = docRun, slides = d.type === 'slides', n = d.sections.length;
   docsHost().innerHTML = `<div class="card ex-run">
     ${docRunHead('Rehearsal', `${slides ? 'Slide' : 'Part'} ${run.i + 1} of ${n}`, run.i, n)}
-    ${sectionHtml(d.sections[run.i], slides)}
+    <div class="dc-sizes" role="group" aria-label="Text size"><span>Text size</span><button class="action-btn" id="docSmaller" onclick="changeDocSize(-1)" aria-label="Smaller text">A−</button><button class="action-btn" id="docBigger" onclick="changeDocSize(1)" aria-label="Bigger text">A+</button></div>
+    <div id="docText">${sectionHtml(d.sections[run.i], slides)}</div>
+    <div id="docTutor">${docTutorHtml()}</div>
     <div class="dc-big" id="docTime"></div>
     <div class="ex-meter" style="margin-top:10px"><i id="docMeter"></i></div>
     <div class="ex-actions" id="docBtns"></div>
   </div>`;
   rehearsalClock(0);
-  if (!isRecording) document.getElementById('docBtns').innerHTML = `<button class="action-btn primary" onclick="recordRehearsal()">${run.takes.length ? 'Carry on' : 'Start speaking'}</button>`;
+  showDocSize();
+  const what = slides ? 'slide' : 'part';
+  document.getElementById('docBtns').innerHTML = `${run.i ? `<button class="action-btn" onclick="moveRehearsal(-1)">← Previous ${what}</button>` : ''}
+    <button class="action-btn primary" onclick="recordRehearsal()">${run.takes.length ? 'Carry on' : 'Start speaking'}</button>
+    ${run.i < n - 1 ? `<button class="action-btn" onclick="moveRehearsal(1)">Next ${what} →</button>` : ''}
+    ${run.takes.length ? '<button class="action-btn" onclick="finishRehearsal()">Finish</button>' : ''}`;
 }
+
+// Look through the parts, or listen to the Tutor voice, without recording.
+function moveRehearsal(step) { docRun.i += step; renderRehearsalStep(); }
+function pauseRehearsal() { keepRehearsalTake(); renderRehearsalStep(); }
 
 function rehearsalClock(secs) {
   const run = docRun, all = run.spoken + secs;
@@ -716,12 +826,14 @@ async function recordRehearsal() {
   const token = ++docToken;
   const btns = document.getElementById('docBtns');
   btns.innerHTML = '';
+  stopDocTutor();
+  document.getElementById('docTutor').style.display = 'none'; // the microphone would pick it up
   const ok = await startDocRecording();
   if (token !== docToken) { stopDocRecording(); return; }
-  if (!ok) { btns.innerHTML = `<button class="action-btn primary" onclick="recordRehearsal()">Try the microphone again</button>`; return; }
+  if (!ok) { document.getElementById('docTutor').style.display = ''; btns.innerHTML = `<button class="action-btn primary" onclick="recordRehearsal()">Try the microphone again</button>`; return; }
   docRun.t0 = performance.now();
   const last = docRun.i === docs.doc.sections.length - 1;
-  btns.innerHTML = `${last ? '' : `<button class="action-btn primary" onclick="nextRehearsalStep()">Next ${docs.doc.type === 'slides' ? 'slide' : 'part'}</button>`}<button class="action-btn ${last ? 'primary' : ''}" onclick="finishRehearsal()">${last ? 'Finish' : 'Finish early'}</button>`;
+  btns.innerHTML = `${last ? '' : `<button class="action-btn primary" onclick="nextRehearsalStep()">Next ${docs.doc.type === 'slides' ? 'slide' : 'part'}</button>`}<button class="action-btn" onclick="pauseRehearsal()">Pause</button><button class="action-btn ${last ? 'primary' : ''}" onclick="finishRehearsal()">${last ? 'Finish' : 'Finish early'}</button>`;
   // The recorder stops itself after 15 minutes, so save the part just before that.
   runDocClock(token, s => { rehearsalClock(s); if (s >= 14.5 * 60) { keepRehearsalTake(); renderRehearsalStep(); showToast('One part ran for over 14 minutes, so it was saved. Tap Carry on to continue.'); } });
 }
@@ -850,7 +962,7 @@ function renderRehearsalReport() {
 function docAdviceOffer(error) {
   return `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA">
     <div class="coach-title" style="color:#012169">Make it more effective</div>
-    <div class="pace-tip">${error ? escapeHtml(error) : `Get suggestions on your message, structure and wording, a stronger opening and closing, and questions your audience may ask. This sends your ${docs.doc.type === 'slides' ? 'slide text, notes' : 'script'} and what you said to Google Gemini. Google may use them, and its reviewers may read them.`}</div>
+    <div class="pace-tip">${error ? escapeHtml(error) : `Get suggestions on your message, structure and wording, and a stronger opening and closing. This sends your ${docs.doc.type === 'slides' ? 'slide text, notes' : 'script'} and what you said to Google Gemini. Google may use them, and its reviewers may read them.`}</div>
     <button class="action-btn primary" style="margin-top:10px" onclick="loadDocAdvice()">${error ? 'Try again' : 'Get suggestions'}</button></div>`;
 }
 
@@ -871,7 +983,6 @@ async function loadDocAdvice() {
       ${changes.length ? `<div class="dc-sub">What to change</div>${changes.map(c => `<div class="dc-change"><b>${escapeHtml(String(c.where || ''))}</b> ${escapeHtml(String(c.change))}${c.example ? `<i>${escapeHtml(String(c.example))}</i>` : ''}</div>`).join('')}` : ''}
       ${r.opening ? `<div class="dc-sub">A stronger opening</div><div class="pace-tip">${escapeHtml(String(r.opening))}</div>` : ''}
       ${r.closing ? `<div class="dc-sub">A stronger closing</div><div class="pace-tip">${escapeHtml(String(r.closing))}</div>` : ''}
-      ${docList('Questions your audience may ask', asList(r.questions, 4, 300))}
     </div>`;
   } catch (e) {
     if (run === docRun) box.innerHTML = docAdviceOffer(e && e.forUser ? e.message : 'Something went wrong.');

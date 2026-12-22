@@ -10,9 +10,9 @@ and completeness, a colour for every word, and RP coaching tips.
   pace, filler words, pronunciation and grammar. Not affiliated with IELTS or ETS.
 - RP Guide: sounds, connected speech and basic grammar, plus a sentence checker that labels
   subject, verb, object and explains mistakes (needs `GEMINI_API_KEY` on the scoring server).
-- Documents page: upload a PDF, Word, PowerPoint or text file (read on the user's device), then
-  answer easy, moderate or difficult questions about it, or rehearse it as a talk with feedback on
-  timing, pace, fillers, accent and what was left out.
+- Documents & Presentation page: add a PDF, Word, PowerPoint or text file (read on the user's
+  device), then rehearse it as a speech with the Tutor voice and feedback on timing, pace, fillers,
+  accent and what was left out, or take a spoken interview about it at three levels.
 - Installable on phones (Progressive Web App).
 - Setup for real scoring: see [SETUP.md](SETUP.md).
 
