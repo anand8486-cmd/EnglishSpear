@@ -1776,7 +1776,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v26</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v27</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -7164,6 +7164,7 @@ let examOpts = (() => {
 })();
 let examHistory = (() => { try { return JSON.parse(localStorage.getItem('rp_exams') || '[]'); } catch (e) { return []; } })();
 let exam = null; // the test being taken
+let lastExamRun = null; // the test just finished, with its recordings, so failed answers can be scored again
 let quietRecorder = false; // the exam drives the recorder itself, without the Practice page's toasts
 
 function saveExamOpts() { try { localStorage.setItem('rp_exam_opts', JSON.stringify(examOpts)); } catch (e) {} }
@@ -7401,6 +7402,7 @@ async function runExamQuestion(step, tok) {
   const dur = Math.min(step.speak, (performance.now() - t0) / 1000);
   const blob = currentAudioBlob;
   const ans = { step, q: step.q, kind: step.kind, part: step.part, dur, limit: step.speak, notes: (document.getElementById('exNotes') || {}).value || '' };
+  ans.blob = blob; // kept until it is scored, so a technical failure can be retried
   exam.answers.push(ans);
   exam.queue = exam.queue.then(() => scoreExamAnswer(ans, blob));
   if (isRepeat) document.getElementById('exQ').innerHTML = `<div class="ex-q">${escapeHtml(step.q)}</div>`;
@@ -7447,6 +7449,7 @@ async function scoreExamAnswer(ans, blob, attempt = 1) {
   ans.status = 'scoring';
   updateExamWaiting();
   try {
+    if (!blob || blob.size <= 44) { ans.status = 'silent'; return; } // finished before anything was recorded
     const pcm = await blobToPcm16k(blob);
     if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) { ans.status = 'silent'; return; }
     const eng = await getEngine();
@@ -7514,10 +7517,39 @@ async function finishExam() {
   saveExamHistory();
   logActivity('record');
   exam = null;
-  document.getElementById('examMain').innerHTML = examReportHtml(result) + `
-    <div class="ex-actions"><button class="action-btn primary" onclick="startExam('${ex.id}')">Try another ${escapeHtml(ex.test.exam === 'IELTS' ? 'mock' : 'set')}</button><button class="action-btn" onclick="renderExamHome()">← All tests</button></div>`;
+  lastExamRun = { ex, id: result.id };
+  showExamReport(ex, result);
   window.scrollTo(0, 0);
   loadExamGrammar(result);
+}
+
+function showExamReport(ex, result) {
+  document.getElementById('examMain').innerHTML = examReportHtml(result) + `
+    <div class="ex-actions"><button class="action-btn primary" onclick="startExam('${ex.id}')">Try another ${escapeHtml(ex.test.exam === 'IELTS' ? 'mock' : 'set')}</button><button class="action-btn" onclick="renderExamHome()">← All tests</button></div>`;
+}
+
+// Score again the answers that failed for a technical reason, such as a lost
+// connection. The recordings are only kept until the page is closed.
+async function retryExamScoring(btn) {
+  const run = lastExamRun;
+  if (!run || run.busy) return;
+  run.busy = true;
+  btn.disabled = true;
+  btn.textContent = 'Scoring again…';
+  const failed = run.ex.answers.filter(a => a.status === 'failed');
+  for (const a of failed) await scoreExamAnswer(a, a.blob);
+  run.busy = false;
+  const at = examHistory.findIndex(h => h.id === run.id);
+  if (at < 0) return;
+  const fixed = failed.some(a => a.status !== 'failed');
+  const result = Object.assign(buildExamResult(run.ex), { id: run.id, date: examHistory[at].date, grammar: examHistory[at].grammar });
+  examHistory[at] = result;
+  saveExamHistory();
+  const box = document.querySelector('#examMain .ex-report');
+  if (exam || !box || box.dataset.id !== String(run.id)) return; // they have moved on to something else
+  showExamReport(run.ex, result);
+  if (fixed) loadExamGrammar(result);
+  else showToast('Still could not score. Check your internet connection and try again in a minute.');
 }
 
 function clampN(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -7526,6 +7558,8 @@ function roundHalf(n) { return Math.round(n * 2) / 2; }
 // Turn the answers into one summary. The estimates are deliberately rough:
 // they come from the same pronunciation and fluency scores as the rest of
 // the app, plus pace, fillers, pauses and how much of the time you used.
+// A silent answer counts as zero. An answer that failed for a technical reason
+// is left out, because that isn't the learner's silence.
 function buildExamResult(ex) {
   const answers = ex.answers.map(a => ({
     q: a.q, part: a.part, kind: a.kind, dur: Math.round(a.dur), limit: a.limit, status: a.status || 'failed',
@@ -7535,8 +7569,11 @@ function buildExamResult(ex) {
   const ok = answers.filter(a => a.status === 'done');
   const free = ok.filter(a => a.kind === 'free');
   const avgOf = (list, f) => list.length ? list.reduce((s, a) => s + f(a), 0) / list.length : null;
-  const pron = avgOf(ok, a => a.score || 0);
-  const flu = avgOf(ok, a => (a.scores && a.scores.fluency) || 0);
+  // If nothing at all was heard, the microphone is the likely problem, so there is no score.
+  const silent = ok.length ? answers.filter(a => a.status === 'silent') : [];
+  const counted = ok.concat(silent);
+  const pron = avgOf(counted, a => a.score || 0);
+  const flu = avgOf(counted, a => (a.scores && a.scores.fluency) || 0);
   const speakSecs = free.reduce((s, a) => s + a.dur, 0);
   const freeWords = free.reduce((s, a) => s + a.wordCount, 0);
   const wpm = speakSecs > 5 ? Math.round(freeWords / (speakSecs / 60)) : null;
@@ -7546,7 +7583,7 @@ function buildExamResult(ex) {
   const fillersPerMin = speakSecs > 5 ? Math.round(fillersTotal / Math.max(speakSecs, 10) * 60 * 10) / 10 : 0;
   const longPauses = free.reduce((s, a) => s + ((a.pace && a.pace.longPauses) || 0), 0);
   const short = free.filter(a => a.dur < a.minGood);
-  const repeats = ok.filter(a => a.kind === 'repeat');
+  const repeats = counted.filter(a => a.kind === 'repeat');
   const repeatPct = repeats.length ? Math.round(avgOf(repeats, a => a.match ? a.match.pct : 0)) : null;
 
   // Fluency estimate: the fluency score, nudged by pace, fillers, long pauses and short answers.
@@ -7569,6 +7606,7 @@ function buildExamResult(ex) {
 
   const tips = [];
   if (!ok.length) tips.push('None of your answers could be scored. Check that your microphone works on the Practice page, then try again.');
+  if (silent.length) tips.push(`We heard nothing for ${silent.length} answer${silent.length > 1 ? 's, so they' : ', so it'} counted as zero. Always say something, even if you are unsure: a short attempt scores more than silence.`);
   if (short.length) tips.push(isIelts
     ? `${short.length} answer${short.length > 1 ? 's were' : ' was'} quite short. Extend each answer with a reason and an example ("…because… For example…").${answers.some(a => a.part === 'Part 2' && a.dur < 90) ? ' In Part 2, try to keep talking for the full 2 minutes: use every point on the card.' : ''}`
     : `${short.length} answer${short.length > 1 ? 's' : ''} used less than 30 of the 45 seconds. Give your answer, a reason and a short example, then sum up.`);
@@ -7585,7 +7623,7 @@ function buildExamResult(ex) {
   return {
     id: Date.now(), testId: ex.id, exam: ex.test.exam, name: ex.test.name,
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
-    est, headline, pron: pron == null ? null : Math.round(pron), flu: flu == null ? null : Math.round(flu), wpm, fillersTotal, fillersPerMin, fillerCounts, longPauses, speakSecs, tips, answers, grammar: null
+    est, headline, pron: pron == null ? null : Math.round(pron), flu: flu == null ? null : Math.round(flu), wpm, fillersTotal, fillersPerMin, fillerCounts, longPauses, speakSecs, tips, answers, silentAsZero: silent.length, grammar: null
   };
 }
 
@@ -7604,7 +7642,7 @@ function examReportHtml(r) {
   const fillLevel = r.fillersTotal === 0 ? 'ok' : r.fillersPerMin <= 2 ? 'ok' : r.fillersPerMin <= 5 ? 'meh' : 'slow';
   const fillers = `<div class="pace-box"><div class="pace-head"><span>🔔 Filler words</span><span class="pace-label ${fillLevel}">${r.fillersTotal} in total${r.speakSecs > 5 ? ' · ' + r.fillersPerMin + '/min' : ''}</span></div>
     ${fillerList.length ? `<div class="pace-tip">${fillerList.map(x => `<span class="stress-word ${fillLevel === 'ok' ? '' : 'bad'}">${escapeHtml(x.word)} ×${x.n}</span>`).join(' ')}</div>` : '<div class="pace-tip">No fillers heard. Clean, confident speech.</div>'}</div>`;
-  const statusTxt = a => a.status === 'silent' ? 'No speech heard' : a.status === 'failed' ? 'Could not be scored' : '';
+  const statusTxt = a => a.status === 'silent' ? 'No speech heard' + (r.silentAsZero ? ' · 0' : '') : a.status === 'failed' ? 'Could not be scored' : '';
   const rows = r.answers.map((a, i) => `
     <details class="ex-ans">
       <summary><span class="ex-ans-q"><small>${escapeHtml(a.part)}</small>${escapeHtml(a.q)}</span><span class="ex-ans-m">${a.status === 'done'
@@ -7618,11 +7656,15 @@ function examReportHtml(r) {
         ${a.kind === 'free' && a.dur < a.minGood ? `<div class="ex-warn">This answer was short. Aim for at least ${fmtSecs(a.minGood)}.</div>` : ''}
       </div>` : ''}
     </details>`).join('');
+  const failedN = r.answers.filter(a => a.status === 'failed').length;
+  const failedBox = failedN ? `<div class="ex-warn" style="margin-top:8px">${failedN} of ${r.answers.length} answers could not be scored because of a technical problem, so ${failedN > 1 ? 'they are' : 'it is'} left out of the estimate.${
+    lastExamRun && lastExamRun.id === r.id ? ' <button class="action-btn" onclick="retryExamScoring(this)">Try scoring again</button>' : ''}</div>` : '';
   return `
-    <div class="card ex-report">
+    <div class="card ex-report" data-id="${r.id}">
       <div class="ex-run-head"><span class="ex-tag ${r.exam === 'TOEFL' ? 'toefl' : ''}">${r.exam}</span><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.date)}</span></div>
       <div class="ex-tiles">${tiles}</div>
-      <p class="ex-small">Rough practice estimates from your pronunciation, fluency, pace, filler words and answer length. They are not official ${r.exam} scores${isIelts ? ', and vocabulary and grammar (half of a real IELTS speaking band) are not included in the numbers' : ''}.</p>
+      <p class="ex-small">Rough practice estimates from your pronunciation, fluency, pace, filler words and answer length. They are not official ${r.exam} scores${isIelts ? ', and vocabulary and grammar (half of a real IELTS speaking band) are not included in the numbers' : ''}.${r.silentAsZero ? ' Answers with no speech count as zero.' : ''}</p>
+      ${failedBox}
       ${paceHtml(pace)}
       ${fillers}
       ${r.longPauses ? `<div class="pace-box"><div class="pace-head"><span>⏸ Long pauses</span><span class="pace-label ${r.longPauses >= 3 ? 'meh' : 'ok'}">${r.longPauses} over a second</span></div></div>` : ''}
