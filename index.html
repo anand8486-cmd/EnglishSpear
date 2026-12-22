@@ -6355,6 +6355,7 @@ function answerRound(k) {
 // microphone chosen in Practice and hears nothing from some headsets.)
 const SAY_MAX_MS = 6000; // stop by itself after this long
 const SAY_END_MS = 800; // or once the voice has been quiet for this long
+const SAY_CHECK_MS = 5000; // a check normally takes 1 to 2 seconds
 let sayTurn = 0; // goes up when listening is stopped, so a late result is ignored
 let sayBusy = null; // null, 'starting', 'listening' or 'checking'
 function stopListening() {
@@ -6434,9 +6435,15 @@ async function checkSaid(blob, q) {
   if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) return { silent: true };
   const eng = await getEngine();
   if (eng.engine === 'azure') {
-    const score = word => assessWithAzure(blob, word, eng.token, eng.region)
-      .then(json => buildFeedback(json, word).scores.accuracy, e => { if (e.message === 'no-speech') return null; throw e; });
-    const [said, other] = await Promise.all([score(q.ans), score(q.other)]);
+    const ask = word => Promise.race([
+      assessWithAzure(blob, word, eng.token, eng.region),
+      pause(SAY_CHECK_MS).then(() => { throw new Error('check-timeout'); })
+    ]).then(json => buildFeedback(json, word).scores.accuracy, e => { if (e.message === 'no-speech') return null; throw e; });
+    const score = word => ask(word).catch(() => pause(1000).then(() => ask(word)));
+    // One at a time: Azure's free plan refuses two checks at once.
+    const said = await score(q.ans);
+    if (said === 100) return { ok: true }; // the other word can't beat that
+    const other = await score(q.other);
     if (said === null && other === null) return { unheard: true };
     return { ok: said >= 60 && said >= other, other: other >= 60 && other > said };
   }
