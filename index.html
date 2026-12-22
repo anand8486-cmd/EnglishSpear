@@ -2968,10 +2968,11 @@ function stopSpeaking() {
 
 // Bluetooth headsets and many speakers go to sleep when nothing is playing, and
 // swallow the first part of the next sound: a short word like "pin" can vanish.
-// So the first tap starts a silent loop, the word follows once the speaker is
-// awake, and the loop runs on for a minute so later words start at once.
-const SPEAKER_WAKE_MS = 350;
-const SPEAKER_AWAKE_MS = 60000;
+// So any tap (outside the home page) starts a silent loop, sounds follow once the
+// speaker is awake, and the loop runs on for two minutes so later ones start at once.
+// Everything the site plays must go through speakBritish, playSound or playRecording.
+const SPEAKER_WAKE_MS = 800;
+const SPEAKER_AWAKE_MS = 120000;
 let silentLoop = null;
 let speakerAwake = null; // promise: the silent loop has played long enough
 let speakerTimer = null;
@@ -2992,6 +2993,7 @@ function wakeSpeaker() {
 }
 function sleepSpeaker() { clearTimeout(speakerTimer); if (silentLoop) silentLoop.pause(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) sleepSpeaker(); });
+document.addEventListener('click', () => { if (!document.querySelector('#page-home.active')) wakeSpeaker(); }, true);
 
 // Play a clip. Resolves true when it has finished, false if something else took over.
 async function playClip(url, token, onstart) {
@@ -3029,14 +3031,17 @@ function prefetchSpeech(words) {
   if (scoringIsConfigured()) words.forEach(w => voiceClip(w, tutorVoice, tutorSpeed).catch(() => {}));
 }
 
-// Load the voice engine on the first tap anywhere, before a word is asked for.
+// Load the voice engine when the site opens, and refresh it on later taps, before a word is asked for.
 let voiceWarmedAt = 0;
-document.addEventListener('pointerdown', () => {
+function warmVoice() {
   if (!scoringIsConfigured() || Date.now() - voiceWarmedAt < 60000) return;
   voiceWarmedAt = Date.now();
   getEngine().then(eng => eng.engine === 'azure' && loadAzureSdk()).catch(() => {});
-}, { passive: true });
+}
+window.addEventListener('load', () => setTimeout(warmVoice, 500));
+document.addEventListener('pointerdown', warmVoice, { passive: true });
 
+// Resolves when the speech has finished or been stopped.
 async function speakBritish(text, btn, opts = {}) {
   const voice = opts.voice || tutorVoice;
   const speed = TUTOR_SPEEDS.includes(opts.speed) ? opts.speed : tutorSpeed;
@@ -3057,7 +3062,7 @@ async function speakBritish(text, btn, opts = {}) {
     console.warn('Azure voice unavailable, using device voice', e);
   }
   if (token !== speakToken) { enable(); return; }
-  deviceSpeak(text, { voice, speed, onstart: enable, onend: done }, token);
+  await new Promise(resolve => deviceSpeak(text, { voice, speed, onstart: enable, onend: () => { done(); resolve(); } }, token));
 }
 
 // ---- The 44 sounds on their own ----
@@ -3094,7 +3099,7 @@ async function playSound(sym, word) {
     console.warn('Sound clip failed', e);
     if (!word) showToast('That sound could not be loaded. Check your connection and try again.');
   }
-  if (word && token === speakToken) speakBritish(word);
+  if (word && token === speakToken) await speakBritish(word);
 }
 
 function xmlEscape(str) {
@@ -3489,6 +3494,7 @@ function micIsLive() {
 function releaseMic() {
   if (micStream) micStream.getTracks().forEach(t => t.stop());
   micStream = null; micStreamId = null;
+  sleepSpeaker(); // a headset changes mode when its microphone closes, so wake it again next time
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && !isRecording) releaseMic(); });
 
@@ -3616,9 +3622,9 @@ function renderIdleWaveform() {
 
 function playRecording() {
   if (!currentAudioBlob) return;
-  const url = URL.createObjectURL(currentAudioBlob);
-  const audio = new Audio(url);
-  audio.play().catch(() => showToast("Couldn't play the recording. Try recording again."));
+  stopSpeaking();
+  wakeSpeaker();
+  playClip(URL.createObjectURL(currentAudioBlob), speakToken).catch(() => showToast("Couldn't play the recording. Try recording again."));
   showToast('Playing back your recording...');
 }
 
@@ -6741,20 +6747,8 @@ function setExamButtons(html) { const b = document.getElementById('exBtns'); if 
 
 // Speak text with the Tutor voice and wait until it has finished.
 function speakAndWait(text) {
-  return new Promise(resolve => {
-    let doneCalled = false;
-    const done = () => { if (!doneCalled) { doneCalled = true; clearInterval(poll); clearTimeout(cap); resolve(); } };
-    const startedAt = Date.now();
-    speakBritish(text, null, { speed: 1 }).catch(() => {});
-    const busy = () => (ttsAudio && !ttsAudio.paused && !ttsAudio.ended) || ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending));
-    let seenBusy = false;
-    const poll = setInterval(() => {
-      const b = busy();
-      if (b) seenBusy = true;
-      else if ((seenBusy && Date.now() - startedAt > 400) || Date.now() - startedAt > 4000) done();
-    }, 150);
-    const cap = setTimeout(done, 2500 + text.split(/\s+/).length * 600);
-  });
+  const longest = 15000 + text.split(/\s+/).length * 600; // never hold up the test for good
+  return Promise.race([speakBritish(text, null, { speed: 1 }).catch(() => {}), pause(longest)]);
 }
 
 // Count down `secs` seconds; resolves true when time is up, false if cut short.
