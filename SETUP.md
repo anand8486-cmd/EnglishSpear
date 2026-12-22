@@ -65,8 +65,10 @@ and three practice drills after each recording. Only text is sent to Google
 ### Part 2d (later, optional): Google's paid plan
 
 Google's terms don't allow its free Gemini plan for people in the UK, the EEA
-or Switzerland, so the Documents page's questions and content suggestions are
-switched off for visitors from there. If you turn on billing for the Gemini
+or Switzerland, so everything that uses Gemini is switched off for visitors from
+there: coach's notes and reports, grammar feedback, the sentence checker, document
+questions and suggestions, and recording scores if you use Gemini rather than
+Azure to score. Azure scoring still works everywhere. If you turn on billing for the Gemini
 key, add `GEMINI_PAID_PLAN` (Text, `yes`) to the worker to switch them on. The
 notice on the Documents page (`documents.js`) describes the free plan, so
 update its wording at the same time.

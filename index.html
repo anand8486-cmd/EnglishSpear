@@ -5000,6 +5000,10 @@ async function getCoachReport() {
     });
     let data = {};
     try { data = await res.json(); } catch {}
+    if (res.status === 403) {
+      out.innerHTML = '<div class="coach-box" style="margin-top:1.25rem;font-size:14px;color:var(--ink-muted)">🎓 The coach’s report is not available in your country yet. Your numbers above still update as you practise.</div>';
+      return;
+    }
     if (!res.ok || !data.result) {
       const why = (data && data.error) || 'server status ' + res.status;
       throw new Error(/audio and phrase/.test(why) ? 'the scoring server needs the latest code (re-paste it in Cloudflare)' : why);
@@ -5311,7 +5315,7 @@ async function checkSentence() {
       const why = String((data && data.error) || '');
       // A server without the 'sentence' request treats it as a recording and asks for audio.
       if (/audio and phrase/.test(why)) say('The sentence checker isn’t switched on yet: the scoring server needs its latest code.');
-      else say(why || 'The sentence checker didn’t answer. Please try again.', true);
+      else say(why || 'The sentence checker didn’t answer. Please try again.', res.status !== 403); // 403: not offered in this country
       return;
     }
     const results = cleanSentenceResult(data.result);
@@ -7595,6 +7599,7 @@ async function loadExamGrammar(result) {
   const box = document.getElementById('examGrammar');
   const text = result.answers.filter(a => a.kind === 'free' && a.status === 'done' && a.heard).map(a => a.heard).join(' ').slice(0, 3000);
   if (!box || text.split(/\s+/).length < 8) return;
+  if (cachedEngine && !cachedEngine.coach) return; // no grammarian on this server, or not in this country
   box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading your answers...</div>`;
   try {
     const res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },

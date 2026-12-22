@@ -15,7 +15,9 @@
 //   GEMINI_PAID_PLAN       (type: Text, optional) set to yes once billing is on for the
 //                          Gemini key. Google's terms don't allow its free plan for
 //                          people in the UK, EEA or Switzerland, so until then the
-//                          Documents page's questions and suggestions are off there.
+//                          Gemini features (coach's notes, reports, grammar, sentence
+//                          checker, document questions, Gemini scoring) are off there.
+//                          Azure scoring still works everywhere.
 //
 //   ALLOWED_ORIGINS        (type: Text, optional) comma-separated web addresses
 //                          allowed to use this server. Default: englishspear.com, www.englishspear.com and
@@ -571,18 +573,17 @@ export default {
     }
 
     if (request.method === 'GET') {
-      const documents = hasGemini && !freePlanBlocked(request, env);
-      if (hasAzure) return azureToken(env, origin, hasGemini, documents);
-      return json({ engine: 'gemini', coach: true, documents }, 200, origin);
+      const geminiOn = hasGemini && !freePlanBlocked(request, env);
+      if (hasAzure) return azureToken(env, origin, geminiOn, geminiOn);
+      return json({ engine: 'gemini', coach: geminiOn, documents: geminiOn }, 200, origin);
     }
     if (request.method === 'POST' && hasGemini) {
+      // Every request below goes to Gemini. Azure scoring doesn't come through here, so it still works.
+      if (freePlanBlocked(request, env)) return json({ error: 'This part is not available in your country yet.' }, 403, origin);
       let input;
       try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
       if (input && input.kind === 'report') return geminiReport(input, env, origin);
       if (input && input.kind === 'grammar') return geminiGrammar(input, env, origin);
-      if (input && ['docquestions', 'docanswer', 'rehearse'].includes(input.kind) && freePlanBlocked(request, env)) {
-        return json({ error: 'This part is not available in your country yet.' }, 403, origin);
-      }
       if (input && input.kind === 'docquestions') return geminiDocQuestions(input, env, origin);
       if (input && input.kind === 'docanswer') return geminiDocAnswer(input, env, origin);
       if (input && input.kind === 'rehearse') return geminiRehearse(input, env, origin);
