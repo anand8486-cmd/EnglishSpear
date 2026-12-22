@@ -1,4 +1,4 @@
-# EnglishSpear: British (RP) accent coach
+# Englishspear: British (RP) accent coach
 
 Record yourself saying a phrase and get a real pronunciation score (Google
 Gemini to start, Microsoft Azure optional): an overall score, accuracy, fluency
@@ -8,6 +8,8 @@ and completeness, a colour for every word, and RP coaching tips.
 - IELTS & TOEFL page: timed speaking practice tests (IELTS-style Parts 1-3 with a cue card;
   TOEFL-style Listen and Repeat and 45-second interview answers) with feedback on fluency,
   pace, filler words, pronunciation and grammar. Not affiliated with IELTS or ETS.
+- RP Guide: sounds, connected speech and basic grammar, plus a sentence checker that labels
+  subject, verb, object and explains mistakes (needs `GEMINI_API_KEY` on the scoring server).
 - Installable on phones (Progressive Web App).
 - Setup for real scoring: see [SETUP.md](SETUP.md).
 
@@ -19,5 +21,6 @@ and completeness, a colour for every word, and RP coaching tips.
 | `config.js` | Where the scoring server lives (no secrets) |
 | `server/token-worker.js` | Tiny Cloudflare Worker that keeps the keys private: sends recordings to Gemini, or hands out short-lived Azure tokens |
 | `manifest.webmanifest`, `service-worker.js`, `icons/` | Make the app installable |
-| `logo.svg` | The EnglishSpear logo shown in the header |
+| `logo.png` | The Englishspear logo (full artwork). The header uses `icons/logo-emblem.png` |
 | `books/` | Public-domain books for Read Aloud (from Standard Ebooks), one JSON file per book: chapters split into paragraphs. The genres and book list are in `GENRES` and `BOOKS` in `index.html` |
+| `sounds/` | One short clip for each of the 44 RP sounds in the guide, made with the Kokoro text-to-speech model (Apache-2.0) by `tools/build_sounds.py` |
