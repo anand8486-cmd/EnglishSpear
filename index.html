@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>EnglishSpear — Master Received Pronunciation</title>
+<title>Englishspear — Master Received Pronunciation</title>
 <meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
 <meta name="theme-color" content="#C8102E">
 <script>try{var b=localStorage.getItem('rp_bg');if(b&&b!=='navy')document.documentElement.dataset.bg=b;}catch(e){}</script>
@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="EnglishSpear">
+<meta name="apple-mobile-web-app-title" content="Englishspear">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --cream: #C9D6EE;
@@ -855,6 +855,26 @@
   .gram-fix:first-of-type { border-top:none; }
   .gram-said { color:var(--red-accent); text-decoration:line-through; text-decoration-thickness:1px; }
   .gram-better { color:#1E6B45; font-weight:600; }
+  /* Grammar lessons and the sentence checker */
+  .sp-row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:flex-start; }
+  .sp { display:inline-flex; flex-direction:column; border-radius:8px; padding:6px 10px; background:#fff; border:1px solid; border-bottom-width:3px; max-width:100%; }
+  .sp b { font-size:16px; font-weight:600; color:#0E1630; overflow-wrap:anywhere; }
+  .sp small { font-size:11px; font-weight:600; }
+  .sp-plain { padding:7px 2px; font-size:16px; overflow-wrap:anywhere; }
+  .sp-subj { color:#23408F; background:#EEF2FB; } .sp-verb { color:#B00E25; background:#FDEEF0; }
+  .sp-obj { color:#1E6B45; background:#E5F3EC; } .sp-iobj { color:#0F6573; background:#E3F3F5; }
+  .sp-comp { color:#6B3A94; background:#F4ECFA; } .sp-adv { color:#85540A; background:#FBF1DD; } .sp-link { color:#46506B; background:#F1F3F7; }
+  .sc-input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; background:#fff; color:var(--ink); font-family:'DM Sans',sans-serif; font-size:16px; line-height:1.5; resize:vertical; }
+  .sc-input:focus { outline:2px solid #23408F; outline-offset:1px; }
+  .sc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; }
+  .sc-note { flex:1 1 240px; font-size:12px; color:var(--ink-muted); line-height:1.45; }
+  .sc-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:1rem 1.1rem; margin-top:1rem; }
+  .sc-msg { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:14px; color:var(--ink-muted); }
+  .sc-kind { text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink-muted); margin-left:6px; }
+  .sc-details { font-size:13px; color:var(--ink-muted); } .sc-details summary { cursor:pointer; padding:4px 0; }
+  .sc-ok { color:#1E6B45; font-weight:600; font-size:14px; margin-top:8px; }
+  .sc-corrected { font-size:16px; color:var(--ink); line-height:1.5; }
+  .sc-rule { border:0; background:none; color:var(--gold); font:600 12px 'DM Sans',sans-serif; cursor:pointer; padding:2px 0; }
   .mode-switch { display:flex; gap:6px; background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:1rem; }
   .mode-btn { flex:1; border:none; background:none; padding:9px 10px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; color:var(--ink-muted); cursor:pointer; }
   .mode-btn.active { background:var(--warm-white); color:var(--gold); box-shadow:var(--shadow); }
@@ -883,14 +903,12 @@
 
   /* ===== LOGO ===== */
   /* Header wordmark: live text in the brand badge, so it stays crisp and readable */
-  .nav-logo { --brand-font: 800 29px/1 'Cinzel', 'Trajan Pro', Georgia, serif; --brand-spear: 42px;
-    position: relative; display: inline-flex; align-items: flex-end; gap: 4px; background: #012169; color: #fff;
-    border-radius: 10px; border-bottom: 4px solid #C8102E; padding: 8px 10px 7px 14px; }
-  .nav-logo-word { font: var(--brand-font); letter-spacing: 0.03em; padding-top: 10px; white-space: nowrap; }
-  .nav-logo-crown { position: absolute; left: 9px; top: -1px; width: 24px; height: auto; }
-  .nav-logo-spear { height: var(--brand-spear); width: auto; margin: 0 0 1px 2px; flex: none; }
-  @media (max-width: 1100px) and (min-width: 821px) { .nav-logo { --brand-font: 800 21px/1 'Cinzel', 'Trajan Pro', Georgia, serif; --brand-spear: 34px; } }
-  #levelsCard, #practiceCard, #readerPanel, #homeLevels { scroll-margin-top: 88px; }
+  .nav-logo { --brand-font: 700 28px/1 'DM Sans', sans-serif; --brand-mark: 46px;
+    display: inline-flex; align-items: center; gap: 8px; color: #1C44C9; }
+  .nav-logo-word { font: var(--brand-font); letter-spacing: -0.01em; white-space: nowrap; }
+  .nav-logo-mark { width: var(--brand-mark); height: var(--brand-mark); flex: none; }
+  @media (max-width: 1100px) and (min-width: 821px) { .nav-logo { --brand-font: 700 22px/1 'DM Sans', sans-serif; --brand-mark: 38px; } }
+  .guide-section, #levelsCard, #practiceCard, #readerPanel, #homeLevels { scroll-margin-top: 88px; }
 
   /* ===== HOME ===== */
   .home-wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.5rem; }
@@ -1083,11 +1101,11 @@
     .home-wrap { padding: 0 1rem; }
   }
 
-  @media (max-width: 1200px) { .nav-tab { padding: 8px 6px; font-size: 13px; white-space: nowrap; } }
+  @media (max-width: 1260px) { .nav-tab { padding: 8px 6px; font-size: 13px; white-space: nowrap; } }
   /* ===== PHONES AND SMALL TABLETS: bottom tab bar ===== */
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     nav { height: auto; min-height: 64px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); position: relative; }
-    .nav-logo { --brand-font: 800 25px/1 'Cinzel', 'Trajan Pro', Georgia, serif; --brand-spear: 38px; }
+    .nav-logo { --brand-font: 700 25px/1 'DM Sans', sans-serif; --brand-mark: 42px; }
     .bg-pick { margin-left: auto; }
     .bg-menu { top: 46px; }
     .nav-tabs {
@@ -1113,7 +1131,7 @@
   }
   @media (max-width: 480px) { .nav-tab { font-size: 10px; } }
   @media (max-width: 360px) {
-    .nav-logo { --brand-font: 800 21px/1 'Cinzel', 'Trajan Pro', Georgia, serif; --brand-spear: 32px; padding-left: 12px; }
+    .nav-logo { --brand-font: 700 21px/1 'DM Sans', sans-serif; --brand-mark: 36px; }
     .nav-tab { font-size: 9px; letter-spacing: -0.03em; }
   }
   /* ===== PLAY PAGE: streak, games, sound drills ===== */
@@ -1315,10 +1333,11 @@
 
 <!-- NAV -->
 <nav>
-  <a class="nav-brand" href="#" onclick="goPage('home'); return false" aria-label="EnglishSpear home">
+  <a class="nav-brand" href="#" onclick="goPage('home'); return false" aria-label="Englishspear home">
     <span class="nav-logo">
-      <svg class="nav-logo-crown" viewBox="0 0 32 26" aria-hidden="true"><path d="M5 21L3 8l7 6 6-10 6 10 7-6-2 13Z" fill="#E3B23C" stroke="#B8860B" stroke-width="0.8" stroke-linejoin="round"/><rect x="4.6" y="20.5" width="22.8" height="4" rx="1" fill="#E3B23C" stroke="#B8860B" stroke-width="0.8"/><circle cx="3" cy="7" r="2.2" fill="#E3B23C"/><circle cx="16" cy="3" r="2.4" fill="#E3B23C"/><circle cx="29" cy="7" r="2.2" fill="#E3B23C"/><circle cx="16" cy="22.5" r="1.1" fill="#C8102E"/></svg>
-      <span class="nav-logo-word">EnglishSpear</span>
+      <img class="nav-logo-mark" src="icons/logo-emblem.png" alt="" width="44" height="44">
+      <span class="nav-logo-word">Englishspear</span>
+    </span>
       <svg class="nav-logo-spear" viewBox="702 26 48 188" aria-hidden="true"><defs><linearGradient id="navSpearTip" x1="0" x2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".51" stop-color="#C9D0DA"/><stop offset="1" stop-color="#AEB7C4"/></linearGradient></defs><rect x="719.4" y="98" width="12" height="114" rx="6" fill="#8B5A2B" stroke="#C08A55" stroke-width="1.5"/><path d="M725.4 28L747.4 70Q745.4 88 725.4 96Q705.4 88 703.4 70Z" fill="url(#navSpearTip)" stroke="#8A94A6" stroke-width="2" stroke-linejoin="round"/><rect x="710.4" y="94" width="30" height="11" rx="5.5" fill="#E3B23C" stroke="#B8860B" stroke-width="1"/></svg>
     </span>
   </a>
@@ -1348,7 +1367,7 @@
   <section class="home-hero">
     <div class="home-wrap home-hero-grid">
       <div>
-        <h1>Speak British English the way it sounds in London</h1>
+        <h1>Speak English the way it sounds in London</h1>
         <p>Record a phrase, get a real pronunciation score for every word, and a coach that tells you exactly which sound to fix. Built for non-native speakers learning RP.</p>
         <div class="home-ctas">
           <button class="home-btn" onclick="startLevelOne()">Start Level 1</button>
@@ -1649,7 +1668,7 @@
 <div id="page-guide" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">RP Pronunciation Guide</h2>
-    <p style="color:var(--ink-muted);font-size:15px">Master the sounds of Received Pronunciation</p>
+    <p style="color:var(--ink-muted);font-size:15px">Master the sounds of Received Pronunciation, brush up your grammar and check your own sentences</p>
   </div>
   <div class="container">
     <div class="guide-sections" id="guideSections"></div>
@@ -1678,7 +1697,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">EnglishSpear v25</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v25</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -2029,6 +2048,183 @@ const RP_GUIDE = [
     ]
   }
 ];
+
+// Basic grammar for the RP Guide. Each lesson has rules [name, explanation, examples]
+// and common slips [wrong, right, why]. `key` lets the sentence checker link to a lesson.
+const GRAMMAR_LESSONS = [
+  {
+    key: "sentence", jump: "Basic grammar",
+    title: "Building a Sentence — Subject, Verb, Object",
+    body: `Every full English sentence has a subject and a verb. Most also have an object or something else that completes the meaning. The usual order is subject, verb, object, then where and when.`,
+    parts: [
+      [["Birds", "subject"], ["sing", "verb"]],
+      [["My sister", "subject"], ["drinks", "verb"], ["tea", "object"], ["every morning", "adverbial"]],
+      [["The soup", "subject"], ["is", "verb"], ["delicious", "complement"]],
+      [["She", "subject"], ["gave", "verb"], ["me", "indirect object"], ["a book", "object"]],
+      [["Do", "helping verb"], ["you", "subject"], ["like", "verb"], ["London", "object"]],
+      [["I", "subject"], ["stayed", "verb"], ["at home", "adverbial"], ["because", "linking word"], ["it", "subject"], ["was raining", "verb"]]
+    ],
+    rows: [
+      ["Subject", "Who or what the sentence is about. It usually comes before the verb.", ["The train is late.", "My parents live in Leeds."]],
+      ["Verb", "The action or state. It can be more than one word.", ["She works here.", "They have been waiting."]],
+      ["Object", "Who or what receives the action. Ask “what?” or “whom?” after the verb.", ["I read the report.", "He called his mother."]],
+      ["Indirect object", "The person who receives the object.", ["She sent him a letter.", "Dad bought us ice cream."]],
+      ["Complement", "Describes the subject after be, seem, become, feel or look. It is not an object.", ["He is a doctor.", "You look tired."]],
+      ["Adverbial", "Says when, where, how or why. You can often move it or leave it out.", ["We met at the station.", "Yesterday, I walked home."]]
+    ],
+    slips: [
+      ["Is raining today.", "It is raining today.", "An English sentence needs a subject, even an empty “it”."],
+      ["I like very much tea.", "I like tea very much.", "Keep the verb and its object together."]
+    ]
+  },
+  {
+    key: "word-types",
+    title: "Types of Words",
+    body: `Each word in a sentence does a job. Knowing the type of a word tells you where it can go.`,
+    rows: [
+      ["Noun", "A person, place, thing or idea.", ["The teacher opened the door.", "Honesty matters."]],
+      ["Pronoun", "Replaces a noun. Use I, he, she, we, they as subjects and me, him, her, us, them as objects.", ["She helped him.", "They invited us."]],
+      ["Verb", "An action or a state.", ["We walk to work.", "I know the answer."]],
+      ["Adjective", "Describes a noun. It goes before the noun, or after be.", ["It was a cold morning.", "The room is quiet."]],
+      ["Adverb", "Describes a verb, an adjective or another adverb. Many end in -ly.", ["He speaks clearly.", "It is very quiet."]],
+      ["Preposition", "Links a noun to the rest of the sentence.", ["The keys are on the table.", "We talked about work."]],
+      ["Conjunction", "Joins words or parts of a sentence.", ["I called, but nobody answered.", "Wait here until I come back."]]
+    ],
+    slips: [
+      ["She sings beautiful.", "She sings beautifully.", "Use an adverb to describe how someone does something."],
+      ["Me and Ravi went home.", "Ravi and I went home.", "Use “I”, not “me”, as the subject in standard English."]
+    ]
+  },
+  {
+    key: "tenses",
+    title: "Tenses — Talking About Time",
+    body: `The verb changes to show when something happens and whether it is finished.`,
+    rows: [
+      ["Present simple", "Habits and facts. Add -s with he, she or it.", ["I work from home.", "The shop opens at nine."]],
+      ["Present continuous", "Happening now or around now: am, is or are + -ing.", ["I am writing an email.", "They are staying with us."]],
+      ["Past simple", "Finished, at a known time in the past.", ["We met last week.", "She went to Oxford in 2019."]],
+      ["Past continuous", "In progress at a moment in the past: was or were + -ing.", ["I was cooking when you called."]],
+      ["Present perfect", "Past, but connected to now: have or has + past participle.", ["I have lost my keys.", "She has lived here for ten years."]],
+      ["Past perfect", "Before another point in the past: had + past participle.", ["The train had left when we arrived."]],
+      ["Future", "Use will for a decision or a prediction, and going to for a plan.", ["I will call you later.", "We are going to move in June."]]
+    ],
+    slips: [
+      ["I have seen him yesterday.", "I saw him yesterday.", "With a finished time such as “yesterday”, use the past simple."],
+      ["I am working here since 2020.", "I have been working here since 2020.", "Started in the past and still true: use the present perfect."],
+      ["I am having two brothers.", "I have two brothers.", "“Have” meaning own or relationship is not used with -ing."],
+      ["If it will rain, we will stay in.", "If it rains, we will stay in.", "Use the present after “if” to talk about the future."]
+    ]
+  },
+  {
+    key: "agreement",
+    title: "Subject and Verb Agreement",
+    body: `The verb must match its subject. Find the main noun of the subject first, then choose the verb.`,
+    rows: [
+      ["He, she, it", "Add -s or -es in the present simple.", ["He goes by bus.", "It costs ten pounds."]],
+      ["Main noun decides", "Ignore the words between the main noun and the verb.", ["The box of chocolates is empty.", "The results of the test are ready."]],
+      ["Everyone, each, nobody", "These take a singular verb.", ["Everyone is here.", "Each room has a view."]],
+      ["Two subjects with “and”", "Usually plural.", ["Tom and Priya are friends."]],
+      ["There is, there are", "Match the noun that follows.", ["There is a problem.", "There are two problems."]]
+    ],
+    slips: [
+      ["She don’t like coffee.", "She doesn’t like coffee.", "Use “doesn’t” with he, she and it."],
+      ["One of my friend is a pilot.", "One of my friends is a pilot.", "“One of” takes a plural noun and a singular verb."],
+      ["Everybody have finished.", "Everybody has finished.", "“Everybody” is singular in grammar."]
+    ]
+  },
+  {
+    key: "articles",
+    title: "A, An, The — or Nothing",
+    body: `Ask two questions. Can I count it? Does the listener know which one I mean?`,
+    rows: [
+      ["A or an", "One of many, or mentioned for the first time. Choose by sound, not spelling.", ["I bought a jacket.", "She waited an hour.", "He goes to a university."]],
+      ["The", "Both of us know which one, or there is only one.", ["The jacket was expensive.", "The sun is bright today."]],
+      ["No article", "For things in general, and most names of people, cities and countries.", ["I love music.", "Dogs are loyal.", "We live in India."]],
+      ["Jobs", "Use a or an for a person’s job.", ["My aunt is an engineer."]]
+    ],
+    slips: [
+      ["He is engineer.", "He is an engineer.", "A single countable noun needs an article."],
+      ["The life is short.", "Life is short.", "No “the” for something in general."],
+      ["I live in the London.", "I live in London.", "Most city names take no article."]
+    ]
+  },
+  {
+    key: "prepositions",
+    title: "Prepositions — In, On, At and Friends",
+    body: `Prepositions rarely translate word for word, so learn them together with the words around them.`,
+    rows: [
+      ["Time", "At a clock time, on a day or date, in a month, year or part of the day.", ["The class starts at six.", "We met on Friday.", "She was born in May."]],
+      ["Place", "At a point, on a surface, in a space.", ["Meet me at the entrance.", "The phone is on the desk.", "He is in the kitchen."]],
+      ["Since and for", "Since + a starting point. For + a length of time.", ["I have been here since Monday.", "I have been here for three days."]],
+      ["Verb + preposition", "Some verbs need one.", ["Listen to me.", "It depends on the weather.", "I am waiting for Sam."]],
+      ["Verb with no preposition", "Discuss, enter, reach and marry take a direct object.", ["We discussed the plan.", "She entered the room."]]
+    ],
+    slips: [
+      ["Let us discuss about it.", "Let us discuss it.", "“Discuss” already means “talk about”."],
+      ["She is married with a teacher.", "She is married to a teacher.", "Use “married to”."],
+      ["He is good in maths.", "He is good at maths.", "Use “good at” for skills."]
+    ]
+  },
+  {
+    key: "questions",
+    title: "Questions and Negatives",
+    body: `To ask a question, put a helping verb before the subject. To make a negative, add “not” after the helping verb. If there is no helping verb, use do, does or did.`,
+    rows: [
+      ["Yes or no questions", "Helping verb + subject + main verb.", ["Do you speak French?", "Has she arrived?", "Can we start?"]],
+      ["Question words", "Question word + helping verb + subject + main verb.", ["Where do you work?", "Why did he leave?"]],
+      ["Negatives", "Helping verb + not + main verb.", ["I do not agree.", "They haven’t replied."]],
+      ["After do, does, did", "Use the basic form of the verb.", ["Did you see it?", "He doesn’t know."]],
+      ["Indirect questions", "Keep the normal order inside a longer sentence. This sounds more polite.", ["Could you tell me where the station is?"]],
+      ["Question tags", "The tag matches the verb and the subject.", ["You are coming, aren’t you?", "She works here, doesn’t she?"]]
+    ],
+    slips: [
+      ["Why you are late?", "Why are you late?", "The helping verb comes before the subject."],
+      ["Did you went there?", "Did you go there?", "“Did” already shows the past."],
+      ["You are coming, isn’t it?", "You are coming, aren’t you?", "The tag must match “you are”."]
+    ]
+  },
+  {
+    key: "nouns",
+    title: "Countable and Uncountable Nouns",
+    body: `Things you can count have a plural. Things you cannot count one by one do not, and they take a singular verb.`,
+    rows: [
+      ["Countable", "Use a, an, many, a few, and plurals.", ["I have a few questions.", "How many chairs do we need?"]],
+      ["Uncountable", "No plural and no “a”. Use much, a little, some or a piece of.", ["The information is useful.", "She gave me a piece of advice."]],
+      ["Irregular plurals", "Some plurals do not end in -s.", ["The children are asleep.", "Three people came."]],
+      ["Fewer and less", "Fewer with things you can count, less with things you cannot.", ["Fewer cars, less noise."]]
+    ],
+    slips: [
+      ["Please send me the informations.", "Please send me the information.", "“Information” has no plural."],
+      ["We bought new furnitures.", "We bought new furniture.", "Also: luggage, equipment, advice, homework."],
+      ["I have much friends.", "I have many friends.", "Use “many” with things you can count."]
+    ]
+  },
+  {
+    key: "word-choice",
+    title: "Indian English to British English",
+    body: `These phrases are widely understood in India but sound unusual in Britain. Here is what a British speaker would normally say.`,
+    slips: [
+      ["Please do the needful.", "Please do what is necessary.", "Better still, say exactly what you need."],
+      ["Please revert back to me.", "Please reply to me.", "In Britain, “revert” means go back to an earlier state."],
+      ["Let us prepone the meeting.", "Let us bring the meeting forward.", "“Prepone” is not used in British English."],
+      ["I have a doubt.", "I have a question.", "“Doubt” suggests you do not believe something."],
+      ["I met him today morning.", "I met him this morning.", "Also: “last night”, not “yesterday night”."],
+      ["What is your good name?", "What is your name?", "“May I ask your name?” is more formal."],
+      ["She passed out of college in 2018.", "She graduated in 2018.", "In Britain, “pass out” usually means faint."],
+      ["I am out of station.", "I am out of town.", "Or simply “I am away”."]
+    ]
+  }
+];
+RP_GUIDE.push(
+  {
+    group: "Grammar", key: "checker", jump: "Sentence checker",
+    title: "Sentence Checker — See How Your Sentence Works",
+    body: `Type or paste a sentence. You will see its subject, verb, object and other parts, with any mistakes explained and a corrected version to practise.`,
+    html: () => sentenceCheckerHtml()
+  },
+  ...GRAMMAR_LESSONS.map(l => ({ group: "Grammar", key: l.key, jump: l.jump, title: l.title, body: l.body, html: () => grammarLessonHtml(l) }))
+);
+const GUIDE_GROUPS = { "Toolkit": "Toolkit", "Sound guide": "Key RP sounds", "Grammar": "Basic grammar" };
 
 const IPA_SOUNDS = {
   "Short vowels": [["ɪ","sit"],["e","bed"],["æ","cat"],["ʌ","cup"],["ɒ","hot"],["ʊ","put"],["ə","about"]],
@@ -2452,7 +2648,7 @@ function openDock(opts, anchorEl) {
   el.id = 'soundDock';
   el.className = 'sound-dock';
   // Put the panel just after the row or grid the user tapped.
-  const after = anchorEl.closest('.ipa-grid, .sound-cards, .pair-list, .tw-list, .mouth-row, .vowel-chart, .chip-row') || anchorEl;
+  const after = anchorEl.closest('.ipa-grid, .sound-cards, .pair-list, .tw-list, .mouth-row, .vowel-chart, .chip-row, .sc-actions') || anchorEl;
   after.parentNode.insertBefore(el, after.nextSibling);
   el.innerHTML = `
     <div class="dock-head">
@@ -4632,7 +4828,7 @@ function renderGuide() {
   const jumps = RP_GUIDE.map((s, i) => s.jump ? `<button onclick="openGuideSection(${i})">${s.jump}</button>` : '').join('');
   document.getElementById('guideSections').innerHTML = `<div class="guide-jump">${jumps}<button onclick="openGuideSection(${RP_GUIDE.findIndex(s => s.group === 'Sound guide')})">Key RP sounds</button></div>` +
     RP_GUIDE.map((section, i) => {
-      const head = section.group !== lastGroup ? `<div class="guide-group">${section.group === 'Toolkit' ? 'Toolkit' : 'Key RP sounds'}</div>` : '';
+      const head = section.group !== lastGroup ? `<div class="guide-group">${GUIDE_GROUPS[section.group] || section.group}</div>` : '';
       lastGroup = section.group;
       return head + `
     <div class="guide-section" id="gs${i}">
@@ -4691,6 +4887,181 @@ function practiceThisSection(i, btn) {
     how: 'Tap a drill to hear it, then record yourself.',
     items: sec.drills.map((d, k) => ({ text: d.text, ipa: d.ipa, tip: d.tip, label: 'Drill ' + (k + 1) }))
   }, btn);
+}
+
+// ========== GRAMMAR LESSONS AND SENTENCE CHECKER ==========
+// The lessons are fixed text. The checker sends the typed text to the private
+// scoring server, where Gemini labels each part and explains any mistakes.
+const SENTENCE_ROLES = {
+  'subject': ['Subject', 'subj'], 'verb': ['Verb', 'verb'], 'helping verb': ['Helping verb', 'verb'],
+  'object': ['Object', 'obj'], 'indirect object': ['Indirect object', 'iobj'], 'complement': ['Complement', 'comp'],
+  'adverbial': ['Adverbial', 'adv'], 'linking word': ['Linking word', 'link'], 'other': ['Other', 'link']
+};
+
+// parts: [{ text, role }]. A part with no role is shown as plain text.
+function sentencePartsHtml(parts) {
+  return `<div class="sp-row">${parts.map(p => {
+    const r = SENTENCE_ROLES[p.role];
+    return r ? `<span class="sp sp-${r[1]}"><b>${escapeHtml(p.text)}</b><small>${r[0]}</small></span>` : `<span class="sp-plain">${escapeHtml(p.text)}</span>`;
+  }).join('')}</div>`;
+}
+
+function hearChip(text) {
+  return `<button class="sym-chip word" onclick="speakBritish(${jsArg(text)}, this, { toggle: true })">🔊 ${escapeHtml(text)}</button>`;
+}
+
+function grammarLessonHtml(l) {
+  return `
+    ${l.parts ? `<div class="ipa-group">Sentence patterns</div>${l.parts.map(s => sentencePartsHtml(s.map(([text, role]) => ({ text, role })))).join('')}` : ''}
+    ${l.rows ? `<div class="ipa-group">The rules</div><div class="mouth-list">${l.rows.map(([name, how, ex]) => `
+      <div class="mouth-row"><div><b>${name}</b></div><div>${how}<div class="chip-row" style="margin-top:6px">${ex.map(hearChip).join('')}</div></div></div>`).join('')}</div>` : ''}
+    <div class="ipa-group">${l.rows ? 'Common mistakes' : 'Say this instead'}</div>
+    ${l.slips.map(([wrong, right, why]) => `<div class="gram-fix"><div><span class="gram-said">${wrong}</span> → <span class="gram-better">${right}</span></div><div class="drill-focus">${why}</div></div>`).join('')}
+    <button class="action-btn" style="margin-top:14px" onclick="openGuideKey('checker')">Check my own sentence ›</button>`;
+}
+
+function openGuideKey(key) {
+  const i = RP_GUIDE.findIndex(s => s.key === key);
+  if (i >= 0) openGuideSection(i);
+}
+
+const SENTENCE_MAX = 600;
+function sentenceCheckerHtml() {
+  const tries = ['She don’t like coffee.', 'Yesterday I have met my old friend at the station.', 'The children are playing football in the park.'];
+  return `
+    <textarea class="sc-input" id="scText" rows="3" maxlength="${SENTENCE_MAX}" aria-label="Your sentence" placeholder="For example: My brother have bought a new car yesterday."></textarea>
+    <div class="sc-actions">
+      <button class="action-btn primary" id="scBtn" onclick="checkSentence()">Check my sentence</button>
+      <span class="sc-note">Up to 5 sentences. Your text is sent to Google’s Gemini AI to be checked, so leave out private details.</span>
+    </div>
+    <div class="ipa-group">Or try one of these</div>
+    <div class="chip-row">${tries.map(t => `<button class="sym-chip word" onclick="trySentence(${jsArg(t)})">${escapeHtml(t)}</button>`).join('')}</div>
+    <div id="scResult" aria-live="polite"></div>`;
+}
+
+function trySentence(text) {
+  document.getElementById('scText').value = text;
+  checkSentence();
+}
+
+// Place the labelled parts back on the sentence, in order, so nothing the
+// learner wrote goes missing: anything left unlabelled is kept as plain text.
+function alignParts(sentence, parts) {
+  const norm = t => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').toLowerCase();
+  const hay = norm(sentence);
+  const isWordChar = c => !!c && /[\p{L}\p{N}]/u.test(c);
+  const out = [];
+  let pos = 0;
+  const plain = t => { if (t.trim()) out.push({ text: t.trim() }); };
+  for (const p of parts) {
+    const needle = norm(p.text).trim().replace(/^[\s.,!?;:]+|[\s.,!?;:]+$/g, '');
+    if (!needle) continue;
+    let at = hay.indexOf(needle, pos);
+    // Whole words only: "a" must not match inside "had".
+    while (at >= 0 && ((isWordChar(needle[0]) && isWordChar(hay[at - 1])) || (isWordChar(needle[needle.length - 1]) && isWordChar(hay[at + needle.length])))) at = hay.indexOf(needle, at + 1);
+    if (at < 0) continue;
+    plain(sentence.slice(pos, at));
+    out.push({ text: sentence.slice(at, at + needle.length), role: p.role, note: p.note });
+    pos = at + needle.length;
+  }
+  plain(sentence.slice(pos));
+  // Join loose punctuation to the part before it.
+  return out.reduce((list, p) => {
+    if (!p.role && /^[\s.,!?;:'"’”)]+$/.test(p.text) && list.length) list[list.length - 1].text += p.text;
+    else list.push(p);
+    return list;
+  }, []);
+}
+
+function cleanSentenceResult(r) {
+  const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const list = v => (Array.isArray(v) ? v : []);
+  return list(r && r.sentences).slice(0, 5).map(s => {
+    const original = str(s && s.original, SENTENCE_MAX);
+    const parts = list(s && s.parts).filter(p => p && p.text).slice(0, 40)
+      .map(p => ({ text: str(p.text, 200), role: SENTENCE_ROLES[str(p.role, 30).toLowerCase()] ? str(p.role, 30).toLowerCase() : 'other', note: str(p.note, 140) }));
+    return {
+      original, kind: str(s && s.kind, 80),
+      corrected: str(s && s.corrected, SENTENCE_MAX) || original,
+      natural: str(s && s.natural, SENTENCE_MAX),
+      parts: alignParts(original, parts),
+      mistakes: list(s && s.mistakes).filter(m => m && m.why && (m.wrong || m.right)).slice(0, 8)
+        .map(m => ({ wrong: str(m.wrong, 160), right: str(m.right, 160), why: str(m.why, 220), rule: str(m.rule, 30) }))
+    };
+  }).filter(s => s.original);
+}
+
+let sentenceResults = [];
+function sentenceResultHtml(s, i, many) {
+  const same = (a, b) => a.replace(/[‘’]/g, "'").trim() === b.replace(/[‘’]/g, "'").trim();
+  const changed = !same(s.corrected, s.original);
+  const ok = !s.mistakes.length && !changed;
+  const notes = s.parts.filter(p => p.role && p.note);
+  return `
+    <div class="sc-card">
+      <div class="coach-title" style="color:#012169">${many ? 'Sentence ' + (i + 1) : 'Your sentence'}${s.kind ? ` <span class="sc-kind">${escapeHtml(s.kind)}</span>` : ''}</div>
+      ${sentencePartsHtml(s.parts)}
+      ${notes.length ? `<details class="sc-details"><summary>What each part does</summary>${notes.map(p => `<div class="pace-tip"><b>${escapeHtml(p.text)}</b> (${SENTENCE_ROLES[p.role][0].toLowerCase()}): ${escapeHtml(p.note)}</div>`).join('')}</details>` : ''}
+      ${ok ? '<div class="sc-ok">✓ No mistakes found. This is correct.</div>' : ''}
+      ${s.mistakes.length ? `<div class="rep-sub">Mistakes to fix</div>${s.mistakes.map(m => `
+        <div class="gram-fix"><div>${m.wrong ? `<span class="gram-said">${escapeHtml(m.wrong)}</span>` : '<i>missing</i>'} → ${m.right ? `<span class="gram-better">${escapeHtml(m.right)}</span>` : '<i>leave it out</i>'}</div>
+        <div class="drill-focus">${escapeHtml(m.why)}${GRAMMAR_LESSONS.some(l => l.key === m.rule) ? ` <button class="sc-rule" onclick="openGuideKey(${jsArg(m.rule)})">See the rule ›</button>` : ''}</div></div>`).join('')}` : ''}
+      ${changed ? `<div class="rep-sub">Corrected</div><div class="sc-corrected">${escapeHtml(s.corrected)}</div>` : ''}
+      ${s.natural && !same(s.natural, s.corrected) ? `<div class="rep-sub">More natural in British English</div><div class="sc-corrected">${escapeHtml(s.natural)}</div>` : ''}
+      <div class="sc-actions">
+        <button class="action-btn" onclick="speakBritish(sentenceResults[${i}].corrected.slice(0, 300), this, { toggle: true })">🔊 Hear it</button>
+        <button class="action-btn" onclick="practiseSentence(${i}, this)">🎙 Practise saying it</button>
+      </div>
+    </div>`;
+}
+
+function practiseSentence(i, btn) {
+  const s = sentenceResults[i];
+  const items = [{ text: s.corrected.slice(0, 300), label: 'Corrected' }];
+  if (s.natural && s.natural !== s.corrected) items.push({ text: s.natural.slice(0, 300), label: 'More natural' });
+  if (items.length === 1) items[0].label = 'Your sentence';
+  openDock({ title: 'Say your sentence', how: 'Listen first, then record yourself to get a score.', items }, btn);
+}
+
+async function checkSentence() {
+  const input = document.getElementById('scText');
+  const out = document.getElementById('scResult');
+  const btn = document.getElementById('scBtn');
+  if (btn.disabled) return;
+  const text = input.value.trim().slice(0, SENTENCE_MAX);
+  const say = (msg, retry) => { out.innerHTML = `<div class="sc-card sc-msg"><span>${escapeHtml(msg)}</span>${retry ? '<button class="action-btn" onclick="checkSentence()">Try again</button>' : ''}</div>`; };
+  closeDock(); // the recorder may be inside the old result
+  if (!/[a-z]/i.test(text)) { say('Type an English sentence first.'); input.focus(); return; }
+  if (!scoringIsConfigured()) { say('The sentence checker isn’t switched on yet.'); return; }
+  btn.disabled = true;
+  out.innerHTML = '<div class="sc-card coach-loading">Reading your sentence...</div>';
+  try {
+    const res = await fetch(scoringServerUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'sentence', text })
+    });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (!res.ok) {
+      const why = String((data && data.error) || '');
+      // A server without the 'sentence' request treats it as a recording and asks for audio.
+      if (/audio and phrase/.test(why)) say('The sentence checker isn’t switched on yet: the scoring server needs its latest code.');
+      else say(why || 'The sentence checker didn’t answer. Please try again.', true);
+      return;
+    }
+    const results = cleanSentenceResult(data.result);
+    if (!results.length) { say('That didn’t come back as a sentence. Please try again.', true); return; }
+    sentenceResults = results;
+    closeDock();
+    out.innerHTML = results.map((s, i) => sentenceResultHtml(s, i, results.length > 1)).join('');
+    out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) {
+    console.warn('Sentence checker unavailable', err);
+    say('Couldn’t reach the sentence checker. Check your connection and try again.', true);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function renderDrillNav() {
@@ -5004,7 +5375,7 @@ function renderLevels() {
   const l = LEVELS[selLevel - 1];
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
-    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of EnglishSpear Pro.'}</p>
+    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of Englishspear Pro.'}</p>
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
@@ -5159,7 +5530,7 @@ function closeLvModal() { document.getElementById('lvModal').classList.remove('s
 function showUpgrade(L) {
   const l = L ? LEVELS[L - 1] : null;
   const more = LEVELS.slice(1).reduce((a, x) => a + x.sessions.length, 0);
-  lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'EnglishSpear Pro'}</h3>
+  lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'Englishspear Pro'}</h3>
     <p>Level 1 is free for everyone. Pro opens every level, Read Aloud with classic books, unlimited Free talk and your progress report.</p>
     <ul><li>Levels 2 to 5: ${more} more sessions</li><li>Read Aloud after Level 3</li><li>Ah-counter and Grammarian on every talk</li></ul>
     <p class="lvm-note"><b>Pro is coming soon.</b> Payments aren't switched on yet, so while we get ready you can try every Pro feature free.</p>
@@ -5998,7 +6369,7 @@ function renderPlay() { renderStreak(); renderGameList(); renderDrills(); }
 // All questions are our own. Each answer is recorded with the same recorder
 // and scored with the same scoring server as Free talk, then turned into a
 // rough practice estimate for fluency, pace, fillers and pronunciation.
-// EnglishSpear is not affiliated with IELTS or ETS/TOEFL.
+// Englishspear is not affiliated with IELTS or ETS/TOEFL.
 
 const IELTS_P1 = [
   { topic: 'Home and accommodation', qs: ['Do you live in a house or a flat?', 'What is your favourite room in your home, and why?', 'Is there anything you would like to change about where you live?', 'Do you think you will live in the same place in five years?'] },
@@ -6142,7 +6513,7 @@ function renderExamHome() {
       <p class="ex-small">Use headphones or a quiet room. Each answer is recorded and timed automatically, and you can tap <b>Finish answer</b> to move on early. Your results are kept on this device.</p>
     </div>
     ${examHistoryHtml()}
-    <p class="ex-disclaimer">EnglishSpear is an independent practice tool. It is not affiliated with, endorsed by or approved by IELTS (British Council, IDP: IELTS Australia, Cambridge University Press &amp; Assessment) or ETS (TOEFL). IELTS is a trademark of its owners and TOEFL is a registered trademark of ETS. All practice questions here are our own, and scores are rough practice estimates, not official results.</p>`;
+    <p class="ex-disclaimer">Englishspear is an independent practice tool. It is not affiliated with, endorsed by or approved by IELTS (British Council, IDP: IELTS Australia, Cambridge University Press &amp; Assessment) or ETS (TOEFL). IELTS is a trademark of its owners and TOEFL is a registered trademark of ETS. All practice questions here are our own, and scores are rough practice estimates, not official results.</p>`;
 }
 
 function examHistoryHtml() {
@@ -6588,7 +6959,7 @@ init();
 levelsInit();
 refreshMicList().catch(() => {});
 
-// Make EnglishSpear installable and quick to open (Progressive Web App).
+// Make Englishspear installable and quick to open (Progressive Web App).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {}));
 }

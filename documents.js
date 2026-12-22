@@ -1,4 +1,4 @@
-// EnglishSpear Documents page.
+// Englishspear Documents page.
 //
 // People bring their own material and speak about it:
 //  - Questions: pick easy, moderate or difficult, answer aloud, and get

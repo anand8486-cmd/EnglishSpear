@@ -1,8 +1,8 @@
-// EnglishSpear service worker: lets the app install on phones and open quickly.
+// Englishspear service worker: lets the app install on phones and open quickly.
 // Pages are fetched fresh when online (so updates show up straight away)
 // and fall back to the saved copy when offline.
-const CACHE = 'englishspear-v27';
-const APP_SHELL = ['./', 'index.html', 'config.js', 'documents.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'englishspear-v29';
+const APP_SHELL = ['./', 'index.html', 'config.js', 'documents.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-emblem.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));
