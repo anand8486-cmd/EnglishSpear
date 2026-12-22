@@ -23,3 +23,4 @@ and completeness, a colour for every word, and RP coaching tips.
 | `manifest.webmanifest`, `service-worker.js`, `icons/` | Make the app installable |
 | `logo.png` | The Englishspear logo (full artwork). The header uses `icons/logo-emblem.png` |
 | `books/` | Public-domain books for Read Aloud (from Standard Ebooks), one JSON file per book: chapters split into paragraphs. The genres and book list are in `GENRES` and `BOOKS` in `index.html` |
+| `sounds/` | One short clip for each of the 44 RP sounds in the guide, made with the Kokoro text-to-speech model (Apache-2.0) by `tools/build_sounds.py` |
