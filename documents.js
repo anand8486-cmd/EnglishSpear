@@ -8,7 +8,10 @@
 //
 // The file itself is opened on the user's own device and is never uploaded.
 // Only its text is sent, and only when the user asks for questions or
-// content suggestions (server/token-worker.js passes it to Gemini).
+// content suggestions (server/token-worker.js passes it to Gemini's free
+// plan, so users must agree to the notice before they add a document).
+// Google's terms don't allow that plan in the UK, EEA or Switzerland: the
+// server says so, and only the speaking feedback is offered there.
 // Nothing from the document is saved: it is gone when the page is closed.
 //
 // Uses the recorder, scoring and feedback helpers defined in index.html.
@@ -252,14 +255,25 @@ async function readDocument(file) {
 
 // ========== PAGE STATE ==========
 const DOC_LEVEL_NAMES = { easy: 'Easy', moderate: 'Moderate', difficult: 'Difficult' };
-let docs = { doc: null, busy: '', error: '', target: 0 };
+const noDoc = () => ({ doc: null, busy: '', error: '', target: 0, agreed: false });
+let docs = noDoc();
+let docsAi = true;   // false where questions and suggestions aren't available
 let docRun = null;   // the questions or rehearsal in progress
 let docToken = 0;    // goes up whenever the screen moves on, so late answers are ignored
 
 const docsHost = () => document.getElementById('docsMain');
 function docsTop() { window.scrollTo(0, 0); }
 
-function onDocsPage() { if (!docRun) renderDocsHome(); }
+function onDocsPage() {
+  if (!docRun) renderDocsHome();
+  if (!scoringIsConfigured()) return;
+  getEngine().then(e => {
+    if (docsAi === (e.documents !== false)) return;
+    docsAi = !docsAi;
+    const typing = document.getElementById('docPaste');
+    if (!docRun && !(typing && typing.value)) renderDocsHome();
+  }).catch(() => {});
+}
 function leaveDocsPage() {
   if (!docRun) return;
   stopDocRecording();
@@ -276,8 +290,14 @@ function renderDocsHome() {
   host.innerHTML = `
     <div class="card">
       <h3 class="ex-h3" style="margin-bottom:12px">Add your document, script or slides</h3>
+      <div class="dc-consent">
+        <b>Please use public documents only.</b> Don't share anything secret, confidential or personal.
+        ${docsAi ? "If you ask for questions or content suggestions, your document's text and what you said are sent to Google Gemini's free service. Google may use them to improve its products, and its reviewers may read them." : ''}
+        Your recordings are sent to our speech scoring service.
+        <label><input type="checkbox" id="docAgree" ${docs.agreed ? 'checked' : ''} onchange="docs.agreed = this.checked; docAgreeChanged()"> I agree, and my document has nothing confidential in it.</label>
+      </div>
       <label class="dc-drop" id="docDrop">
-        <input type="file" id="docFile" accept=".pdf,.docx,.pptx,.ppsx,.ppt,.doc,.txt,.md" onchange="openDocFile(this.files[0])" ${docs.busy ? 'disabled' : ''}>
+        <input type="file" id="docFile" accept=".pdf,.docx,.pptx,.ppsx,.ppt,.doc,.txt,.md" onchange="openDocFile(this.files[0])">
         <b>${docs.busy ? escapeHtml(docs.busy) : 'Choose a file'}</b>
         <span>PowerPoint (.pptx), PDF, Word (.docx) or text. You can also drop it here.</span>
       </label>
@@ -285,18 +305,27 @@ function renderDocsHome() {
       <details class="dc-paste">
         <summary>Paste text instead</summary>
         <textarea class="ex-notes" id="docPaste" placeholder="Paste your script, article or notes here" aria-label="Your text"></textarea>
-        <div class="ex-actions" style="justify-content:flex-start"><button class="action-btn primary" onclick="usePastedDoc()">Use this text</button></div>
+        <div class="ex-actions" style="justify-content:flex-start"><button class="action-btn primary" id="docPasteBtn" onclick="usePastedDoc()">Use this text</button></div>
       </details>
-      <p class="ex-small">Your file stays on this device. We tell you before any of its text is sent.</p>
+      <p class="ex-small">The file itself stays on this device, and we don't save it.</p>
     </div>`;
   const drop = document.getElementById('docDrop');
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); openDocFile(e.dataTransfer.files[0]); });
+  docAgreeChanged();
+}
+
+function docAgreeChanged() {
+  const off = !docs.agreed;
+  document.getElementById('docDrop').classList.toggle('off', off);
+  document.getElementById('docFile').disabled = off || !!docs.busy;
+  document.getElementById('docPasteBtn').disabled = off;
 }
 
 async function openDocFile(file) {
   if (!file || docs.busy) return;
+  if (!docs.agreed) { showToast('Please read the note and tick the box first.'); return; }
   docs.error = '';
   docs.busy = 'Reading your file…';
   renderDocsHome();
@@ -318,7 +347,7 @@ function usePastedDoc() {
   renderDocsHome();
 }
 
-function forgetDoc() { leaveDocsPage(); docs = { doc: null, busy: '', error: '', target: 0 }; renderDocsHome(); docsTop(); }
+function forgetDoc() { leaveDocsPage(); docs = noDoc(); renderDocsHome(); docsTop(); }
 
 function renderDocReady() {
   const d = docs.doc, slides = d.type === 'slides';
@@ -345,9 +374,9 @@ function renderDocReady() {
       </div>
       <div class="card ex-col">
         <h3>Answer questions about it</h3>
-        <p class="ex-p">Five questions, answered aloud. You get feedback on what you said as well as your accent.</p>
+        ${docsAi ? `        <p class="ex-p">Five questions, answered aloud. You get feedback on what you said as well as your accent.</p>
         <div class="ex-row dc-levels">${levelBtn('easy', 'Find the facts')}${levelBtn('moderate', 'Explain and compare')}${levelBtn('difficult', 'Judge and argue')}</div>
-        <p class="ex-small">To write the questions, the document's text is sent to Google's Gemini AI. Please don't use confidential documents.${d.cutText ? ' This one is long, so the questions cover the first part (about 6,500 words).' : ''}</p>
+        <p class="ex-small">This sends the document's text to Google Gemini. Google may use it, and its reviewers may read it.${d.cutText ? ' This one is long, so the questions cover the first part (about 6,500 words).' : ''}</p>` : `<p class="ex-p">Questions aren't available in your country yet. You can still rehearse your document and get feedback on how you speak.</p>`}
       </div>
     </div>`;
 }
@@ -810,7 +839,7 @@ function renderRehearsalReport() {
       ${r.coverPct != null ? docTile('Covered', r.coverPct + '%', r.slides ? 'of your slide points' : 'of your script') : ''}
     </div>
     <div class="coach-box"><div class="coach-title">What to work on</div>${r.tips.map(t => `<div class="pace-tip">• ${escapeHtml(t)}</div>`).join('')}${weakWordsHtml(r.weak)}</div>
-    ${r.ok ? `<div id="docAdvice">${docAdviceOffer('')}</div>` : ''}
+    ${r.ok && docsAi ? `<div id="docAdvice">${docAdviceOffer('')}</div>` : ''}
     ${paceHtml(r.pace)}${r.ok ? fillersHtml(r.fillers) : ''}
     <h3 class="ex-h3" style="margin-top:1.25rem">${r.slides ? 'Slide by slide' : 'Part by part'}</h3>
     ${rows}
@@ -821,7 +850,7 @@ function renderRehearsalReport() {
 function docAdviceOffer(error) {
   return `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA">
     <div class="coach-title" style="color:#012169">Make it more effective</div>
-    <div class="pace-tip">${error ? escapeHtml(error) : `Get suggestions on your message, structure and wording, a stronger opening and closing, and questions your audience may ask. This sends your ${docs.doc.type === 'slides' ? 'slide text, notes' : 'script'} and what you said to Google's Gemini AI.`}</div>
+    <div class="pace-tip">${error ? escapeHtml(error) : `Get suggestions on your message, structure and wording, a stronger opening and closing, and questions your audience may ask. This sends your ${docs.doc.type === 'slides' ? 'slide text, notes' : 'script'} and what you said to Google Gemini. Google may use them, and its reviewers may read them.`}</div>
     <button class="action-btn primary" style="margin-top:10px" onclick="loadDocAdvice()">${error ? 'Try again' : 'Get suggestions'}</button></div>`;
 }
 

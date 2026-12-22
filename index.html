@@ -1304,6 +1304,10 @@
   .dc-paste { margin-top:12px; font-size:14px; }
   .dc-paste summary { cursor:pointer; color:var(--british-green); font-weight:600; padding:6px 0; }
   .dc-paste textarea { min-height:140px; }
+  .dc-consent { background:var(--gold-pale); border:1px solid var(--gold-light); border-radius:10px; padding:14px 16px; margin-bottom:14px; font-size:14px; line-height:1.55; color:var(--ink); }
+  .dc-consent label { display:flex; gap:10px; align-items:flex-start; margin-top:10px; font-weight:600; cursor:pointer; }
+  .dc-consent input { width:20px; height:20px; flex:none; accent-color:var(--gold); }
+  .dc-drop.off { opacity:0.5; cursor:not-allowed; }
   .dc-err { margin-top:12px; color:var(--red-accent); font-size:14px; line-height:1.5; }
   .dc-file { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:1.25rem; }
   .dc-file > div { flex:1 1 200px; min-width:0; }
@@ -3606,9 +3610,9 @@ async function getEngine() {
   const data = await res.json();
   if (data.engine === 'azure' && data.token && data.region) {
     // Azure tokens last 10 minutes; refresh after 8 to be safe.
-    cachedEngine = { engine: 'azure', token: data.token, region: data.region, coach: !!data.coach, expires: Date.now() + 8 * 60 * 1000 };
+    cachedEngine = { engine: 'azure', token: data.token, region: data.region, coach: !!data.coach, documents: data.documents, expires: Date.now() + 8 * 60 * 1000 };
   } else if (data.engine === 'gemini') {
-    cachedEngine = { engine: 'gemini', coach: !!data.coach, expires: Date.now() + 10 * 60 * 1000 };
+    cachedEngine = { engine: 'gemini', coach: !!data.coach, documents: data.documents, expires: Date.now() + 10 * 60 * 1000 };
   } else {
     throw new Error('server-bad-reply');
   }

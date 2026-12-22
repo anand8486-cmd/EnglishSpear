@@ -12,6 +12,11 @@
 //     AZURE_SPEECH_KEY     (type: Secret)  your Azure Speech "KEY 1"
 //     AZURE_SPEECH_REGION  (type: Text)    e.g. uksouth
 //
+//   GEMINI_PAID_PLAN       (type: Text, optional) set to yes once billing is on for the
+//                          Gemini key. Google's terms don't allow its free plan for
+//                          people in the UK, EEA or Switzerland, so until then the
+//                          Documents page's questions and suggestions are off there.
+//
 //   ALLOWED_ORIGINS        (type: Text, optional) comma-separated web addresses
 //                          allowed to use this server. Default: englishspear.com, www.englishspear.com and
 //                          anand8486-cmd.github.io
@@ -62,14 +67,14 @@ function json(body, status, origin) {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
-async function azureToken(env, origin, coach) {
+async function azureToken(env, origin, coach, documents) {
   const region = env.AZURE_SPEECH_REGION.trim();
   const res = await fetch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
     method: 'POST',
     headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY.trim(), 'Content-Length': '0' }
   });
   if (!res.ok) return json({ error: `Azure refused the key (status ${res.status}). Check the key and region.` }, 502, origin);
-  return json({ engine: 'azure', token: await res.text(), region, coach: !!coach }, 200, origin);
+  return json({ engine: 'azure', token: await res.text(), region, coach: !!coach, documents }, 200, origin);
 }
 
 const GEMINI_SCHEMA = {
@@ -414,6 +419,14 @@ Reply with JSON only.`;
 // only its text here. Nothing is stored on this server.
 const MAX_DOC_CHARS = 40000; // about 6,500 words
 
+// Google's terms: only its paid plan may serve people in the UK, EEA and Switzerland.
+const PAID_PLAN_COUNTRIES = new Set(('GB CH IS LI NO AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL ' +
+  'PL PT RO SK SI ES SE').split(' '));
+function freePlanBlocked(request, env) {
+  const country = (request.cf && request.cf.country) || ''; // filled in by Cloudflare
+  return PAID_PLAN_COUNTRIES.has(country) && !/^(yes|true|1)$/i.test(String(env.GEMINI_PAID_PLAN || '').trim());
+}
+
 const DOC_LEVELS = {
   easy: 'EASY: recall questions. Each answer is stated directly in one place in the document (who, what, when, where, how many). Short, simple wording.',
   moderate: 'MODERATE: understanding questions. The learner must explain, compare or connect two or more points in their own words (why, how, what is the difference).',
@@ -558,14 +571,18 @@ export default {
     }
 
     if (request.method === 'GET') {
-      if (hasAzure) return azureToken(env, origin, hasGemini);
-      return json({ engine: 'gemini', coach: true }, 200, origin);
+      const documents = hasGemini && !freePlanBlocked(request, env);
+      if (hasAzure) return azureToken(env, origin, hasGemini, documents);
+      return json({ engine: 'gemini', coach: true, documents }, 200, origin);
     }
     if (request.method === 'POST' && hasGemini) {
       let input;
       try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
       if (input && input.kind === 'report') return geminiReport(input, env, origin);
       if (input && input.kind === 'grammar') return geminiGrammar(input, env, origin);
+      if (input && ['docquestions', 'docanswer', 'rehearse'].includes(input.kind) && freePlanBlocked(request, env)) {
+        return json({ error: 'This part is not available in your country yet.' }, 403, origin);
+      }
       if (input && input.kind === 'docquestions') return geminiDocQuestions(input, env, origin);
       if (input && input.kind === 'docanswer') return geminiDocAnswer(input, env, origin);
       if (input && input.kind === 'rehearse') return geminiRehearse(input, env, origin);
