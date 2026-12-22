@@ -6530,10 +6530,10 @@ function openDrill(id) {
 
 // ========== GAMES ==========
 // Stress hunter: syllables split by "·", the stressed one in CAPITALS.
-const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·TEL COMF·ta·ble VEG·ta·ble IN·tres·ting de·VEL·op de·VEL·op·ment ' +
-  'e·co·NOM·ic e·CON·o·my ba·NA·na com·PU·ter im·POR·tant ad·VER·tis·ment CAT·e·go·ry de·TER·mine en·gi·NEER ja·pa·NESE chi·NESE ' +
+const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·TEL COM·fort·a·ble VEG·e·ta·ble IN·ter·est·ing de·VEL·op de·VEL·op·ment ' +
+  'e·co·NOM·ic e·CON·o·my ba·NA·na com·PU·ter im·POR·tant ad·VER·tise·ment CAT·e·go·ry de·TER·mine en·gi·NEER ja·pa·NESE chi·NESE ' +
   'a·NAL·y·sis AN·a·lyse com·MIT·tee per·CEN·tage COL·league e·VENT HOS·pi·tal to·MOR·row NE·ces·sa·ry ex·EC·u·tive po·LICE ' +
-  'CHOC·late ma·ga·ZINE MO·bile op·por·TU·ni·ty tech·NOL·o·gy un·der·STAND a·BIL·i·ty thir·TEEN THIR·ty fif·TEEN FIF·ty ' +
+  'CHOC·o·late ma·ga·ZINE MO·bile op·por·TU·ni·ty tech·NOL·o·gy un·der·STAND a·BIL·i·ty thir·TEEN THIR·ty fif·TEEN FIF·ty ' +
   'vol·un·TEER ed·u·CA·tion in·for·MA·tion com·mu·ni·CA·tion de·CI·sion pro·nun·ci·A·tion mu·SI·cian pol·i·TI·cian ' +
   'e·LEC·tric sci·en·TIF·ic his·TOR·i·cal po·LIT·i·cal bi·OL·o·gy psy·CHOL·o·gy ge·OG·ra·phy u·ni·VER·si·ty e·lec·TRIC·i·ty ' +
   'per·son·AL·i·ty com·MU·ni·ty em·ploy·EE ref·er·EE guar·an·TEE ca·REER cas·SETTE u·NIQUE an·TIQUE kan·ga·ROO bam·BOO ' +
@@ -6542,7 +6542,10 @@ const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·T
   'TEL·e·phone EX·er·cise CAN·a·da ca·NA·di·an a·MER·i·ca i·TAL·ian MAN·ches·ter ho·RI·zon GA·rage BAL·let em·BAR·rassed ' +
   'IN·dus·try EV·i·dence ac·a·DEM·ic a·CAD·e·my OB·vi·ous·ly es·PE·cial·ly par·TIC·u·lar·ly DEF·i·nite·ly PROB·ab·ly').split(/\s+/).map(m => {
   const syl = m.split('·');
-  return { w: syl.join('').toLowerCase(), syl: syl.map(s => s.toLowerCase()), ans: syl.findIndex(s => s === s.toUpperCase()) };
+  const lower = syl.map(s => s.toLowerCase());
+  // Names keep their capital letter.
+  if (['japanese', 'chinese', 'saturday', 'canada', 'canadian', 'america', 'italian', 'manchester'].includes(lower.join(''))) lower[0] = lower[0][0].toUpperCase() + lower[0].slice(1);
+  return { w: lower.join(''), syl: lower, ans: syl.findIndex(s => s === s.toUpperCase()) };
 });
 // Endings that fix where the stress goes: the stress is `back` syllables from the end.
 const STRESS_RULES = [
@@ -6553,19 +6556,39 @@ const STRESS_RULES = [
   [/(ogy|graphy|omy)$/, 3, 'Words ending in -ogy, -graphy or -omy stress the syllable just before: tech·NOL·o·gy, pho·TO·gra·phy.'],
   [/(ee|eer|ese|oo|ique|ette)$/, 1, 'Words ending in -ee, -eer, -ese, -oo, -ique or -ette stress the ending itself: em·ploy·EE, ca·REER.']
 ];
+// Words whose stress needs its own explanation.
+const STRESS_NOTES = {
+  advertisement: 'British English says ad·VER·tise·ment. Americans say ad·ver·TISE·ment, and the verb is AD·ver·tise, so the beat moves when the word grows.',
+  analyse: 'The verb AN·a·lyse stresses the first part, but the noun moves the beat: a·NAL·y·sis. Word families often shift stress like this.',
+  analysis: 'The noun a·NAL·y·sis stresses the second part, but the verb is AN·a·lyse. Word families often shift stress like this.',
+  photograph: 'PHO·to·graph stresses the start, but the family moves the beat: pho·TO·gra·phy, pho·to·GRA·phic.',
+  hotel: 'Hotel came from French, and French words often keep the stress at the end: ho·TEL.',
+  police: 'Police came from French, and French words often keep the stress at the end: po·LICE.',
+  ballet: 'British English keeps the stress at the front: BAL·let. Americans say bal·LET, as in French.',
+  garage: 'British English keeps the stress at the front: GA·rage. Americans say ga·RAGE, as in French.',
+  event: 'E- is a weak first syllable, so the beat falls on the next one: e·VENT, like e·LECT and e·MERGE.',
+  comfortable: 'The beat stays on COM, as in "comfort", because -able never takes the stress. In RP it is squeezed to three beats: "KUMF-tuh-bl".',
+  vegetable: 'The beat is on VEG, and RP squeezes the rest into three beats: "VEJ-tuh-bl". The second e is not said.',
+  chocolate: 'The beat is on CHOC, and RP squeezes the middle away: "CHOK-lit", two beats.',
+  family: 'Many everyday longer words put the beat on the first syllable and squeeze the rest: FAM·i·ly sounds like "FAM-lee".'
+};
 function stressRule(q) {
+  const note = STRESS_NOTES[q.w.toLowerCase()];
+  if (note) return note;
   if (q.w === 'thirteen' || q.w === 'fifteen') return 'Numbers that end in -teen stress the -teen. That is how people tell thir·TEEN from THIR·ty.';
   if (q.w === 'thirty' || q.w === 'fifty') return 'Numbers that end in -ty stress the first part. That is how people tell THIR·ty from thir·TEEN.';
   for (const [re, back, txt] of STRESS_RULES) if (re.test(q.w) && q.syl.length - back === q.ans) return txt;
   const n = q.syl.length, last = q.syl[n - 1];
+  if (/ine$/.test(q.w) && q.ans === n - 1) return 'Words that came into English from French often keep the stress at the end, as in French: ma·ga·ZINE, ma·CHINE, cui·SINE.';
+  if (/^(under|over|with)/.test(q.w) && q.ans === n - 1) return 'Verbs made from a small word like under-, over- or with- plus a verb stress the verb part: un·der·STAND, o·ver·COME, with·DRAW.';
   if (/ian$/.test(q.w) && q.ans === (last === 'ian' ? n - 2 : n - 3)) return 'Words ending in -ian stress the syllable just before -ian: ca·NA·di·an, i·TAL·ian.';
-  if (n > 2 && q.ans < n - 1 && /(ment|ful|ly|ness|able|ible|ing|er|ive|ous)$/.test(q.w)) return 'Endings like -ment, -ful, -able, -ive and -ly never take the stress. The beat stays on the main part of the word: de·VEL·op → de·VEL·op·ment.';
-  if (n > 2 && q.ans === 1 && ['de', 're', 'be', 'ex', 'pre', 'for', 'en', 'com', 'im', 'ad', 'per', 'a', 'e', 'to', 'po', 'ho', 'ba'].includes(q.syl[0])) return 'A short, weak first syllable like de-, com-, im- or a- is usually not stressed. The beat falls on the next one: de·TER·mine, com·PU·ter, ba·NA·na.';
-  if (n > 2 && q.ans === 0) return 'Many everyday longer words put the beat on the first syllable and squeeze the rest: FAM·i·ly, VEG·ta·ble.';
+  if (n > 2 && q.ans < n - 1 && /(ment|ful|ly|ness|able|ing)$/.test(q.w) && q.w !== 'vegetable') return 'Endings like -ment, -ful, -able, -ing and -ly never take the stress. The beat stays on the main part of the word: de·VEL·op → de·VEL·op·ment.';
+  if (n > 2 && q.ans === 1 && ['de', 're', 'be', 'ex', 'pre', 'for', 'en', 'em', 'com', 'im', 'ad', 'per', 'a', 'e', 'to', 'po', 'ho', 'ba'].includes(q.syl[0].toLowerCase())) return 'A short, weak first syllable like de-, com-, im- or a- is usually not stressed. The beat falls on the next one: de·TER·mine, com·PU·ter, ba·NA·na.';
+  if (n > 2 && q.ans === 0) return 'Many everyday longer words put the beat on the first syllable and squeeze the rest: FAM·i·ly, VEG·e·ta·ble.';
   if (n === 2) return q.ans === 0
     ? 'Most two-syllable nouns and adjectives stress the first part: TA·ble, HAP·py.'
     : 'Most two-syllable verbs stress the second part: be·GIN, re·LAX. Some nouns do too, so learn these by ear.';
-  return 'There is no simple rule for this word. Listen to the Tutor voice and copy the beat.';
+  return 'The stressed part is louder, longer and higher than the others. Listen to the Tutor voice and copy that beat.';
 }
 // Silent letters: the silent ones are in [brackets].
 const SILENT_WORDS = ('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]nuckle [k]neel [k]nowledge ' +
