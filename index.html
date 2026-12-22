@@ -2242,7 +2242,7 @@ function ipaChartHtml() {
   return Object.entries(IPA_SOUNDS).map(([group, list]) => `
     <div class="ipa-group">${group}</div>
     <div class="ipa-grid">${list.map(([sym, w]) => `<button class="ipa-key" data-sym="${sym}" onclick="openSound(${jsArg(sym)}, this)"><b>${sym}</b><small>${w}</small></button>`).join('')}</div>`).join('') +
-    `<p style="font-size:12px;color:var(--ink-light);margin-top:10px">ː means a long sound. Modern RP speakers often say /eə/ (hair) as a long /ɛː/. Tap any sound to practise it here.</p>`;
+    `<p style="font-size:12px;color:var(--ink-light);margin-top:10px">ː means a long sound. Modern RP speakers often say /eə/ (hair) as a long /ɛː/. Tap any sound to hear it and practise it here.</p>`;
 }
 
 function symChips(str) {
@@ -2534,6 +2534,7 @@ function mouthPlay(key, syms, label, btn, speakIt) {
   v.el.querySelector('.mc-sym').textContent = syms.length === 1 ? '/' + syms[0] + '/' : label;
   v.el.querySelector('.mc-text').textContent = caption;
   if (speakIt) speakBritish(label, null);
+  else if (key === 'main' && syms.length === 1) playSound(syms[0]);
   cancelAnimationFrame(v.raf);
   const slow = mouthSlow ? 2.4 : 1;
   const move = 240 * slow, hold = (syms.length === 1 ? 700 : 240) * slow;
@@ -2607,6 +2608,7 @@ function openDock(opts, anchorEl) {
     ${dock.sym && artTargets(dock.sym).length ? `<div class="mouth-stage small" id="mouthStage-dock"></div>
       <div class="mouth-controls"><button class="action-btn" onclick="mouthPlay('dock', [${jsArg(dock.sym)}], ${jsArg(dock.sym)})">▶ Watch the mouth</button>
       <label class="slow-toggle"><input type="checkbox" ${mouthSlow ? 'checked' : ''} onchange="mouthSlow = this.checked"> Slow</label></div>` : ''}
+    ${dock.sym ? `<div class="mouth-controls"><button class="action-btn primary" onclick="playSound(${jsArg(dock.sym)})">🔊 Hear /${escapeHtml(dock.sym)}/</button></div>` : ''}
     <div class="ipa-group">Tap to practise</div>
     <div class="chip-row dock-items">${dock.items.map((it, i) => `<button class="sym-chip word" data-i="${i}" onclick="dockPick(${i}, true)">${escapeHtml(it.label || it.text)}</button>`).join('')}</div>
     <div id="dockRecorder"></div>
@@ -2662,6 +2664,7 @@ function openSound(sym, anchorEl) {
     items: words.map(w => ({ text: w, tip: 'Listen for /' + sym + '/ in "' + w + '".' })).concat([{ text: sentence, label: 'Sentence', tip: 'Several /' + sym + '/ sounds in one sentence.' }]),
     list: ALL_SYMS.map(s => (sec, prev) => openSound(s, sec.querySelector('.ipa-key[data-sym="' + s + '"]') || prev)), listPos: pos, listName: 'sound'
   }, anchorEl);
+  playSound(sym, words[0]);
 }
 
 function openPair(a, b, syms, anchorEl) {
@@ -2942,19 +2945,97 @@ function practiseWordOfDay() {
 
 // Speak text in a British voice: Azure's neural RP voice when Azure is set up,
 // otherwise the device's own British voice. opts: { speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
-const ttsCache = {};
-let ttsAudio = null;
+const ttsCache = {}; // text and voice -> promise of an audio address
+const ttsPlayer = new Audio(); // one player, reused: browsers let it play again once a tap has started it
+let ttsAudio = null; // the player, while it has something to say
 let ttsPlayingBtn = null;
+let ttsFinish = null; // ends the wait for the clip that is playing
+let speakToken = 0; // goes up with every new sound, so a slow, older one can't play over it
+let lastSpeechCancel = 0;
+const pause = ms => new Promise(r => setTimeout(r, ms));
 const TUTOR_VOICES = { male: 'en-GB-RyanNeural', female: 'en-GB-SoniaNeural' };
 let tutorVoice = localStorage.getItem('rp_tutor_voice') === 'female' ? 'female' : 'male';
 const TUTOR_SPEEDS = [1, 0.75, 0.5];
 let tutorSpeed = TUTOR_SPEEDS.includes(Number(localStorage.getItem('rp_tutor_speed'))) ? Number(localStorage.getItem('rp_tutor_speed')) : 1;
 
 function stopSpeaking() {
+  speakToken++;
   if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (ttsFinish) ttsFinish(false);
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); lastSpeechCancel = Date.now(); }
   if (ttsPlayingBtn) { ttsPlayingBtn.classList.remove('playing'); ttsPlayingBtn = null; }
 }
+
+// Bluetooth headsets and many speakers go to sleep when nothing is playing, and
+// swallow the first part of the next sound: a short word like "pin" can vanish.
+// So the first tap starts a silent loop, the word follows once the speaker is
+// awake, and the loop runs on for a minute so later words start at once.
+const SPEAKER_WAKE_MS = 350;
+const SPEAKER_AWAKE_MS = 60000;
+let silentLoop = null;
+let speakerAwake = null; // promise: the silent loop has played long enough
+let speakerTimer = null;
+function wakeSpeaker() {
+  if (isRecording) return;
+  if (!silentLoop) {
+    // One second of the faintest possible noise: some headsets ignore pure silence.
+    const quiet = Int16Array.from({ length: 24000 }, () => Math.round(Math.random()));
+    silentLoop = new Audio(URL.createObjectURL(new Blob([pcmToWav(quiet.buffer, 24000)], { type: 'audio/wav' })));
+    silentLoop.loop = true;
+    // Start the main player inside this tap too, so it may play once the voice has loaded.
+    ttsPlayer.src = silentLoop.src;
+    ttsPlayer.play().catch(() => {});
+  }
+  if (silentLoop.paused) speakerAwake = silentLoop.play().then(() => pause(SPEAKER_WAKE_MS)).catch(() => {});
+  clearTimeout(speakerTimer);
+  speakerTimer = setTimeout(sleepSpeaker, SPEAKER_AWAKE_MS);
+}
+function sleepSpeaker() { clearTimeout(speakerTimer); if (silentLoop) silentLoop.pause(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) sleepSpeaker(); });
+
+// Play a clip. Resolves true when it has finished, false if something else took over.
+async function playClip(url, token, onstart) {
+  await speakerAwake;
+  if (token !== speakToken) return false;
+  return new Promise((resolve, reject) => {
+    const a = ttsAudio = ttsPlayer;
+    const end = (fn, v) => { a.onended = a.onerror = null; if (ttsFinish === stopped) ttsFinish = null; if (ttsAudio === a && token === speakToken) ttsAudio = null; fn(v); };
+    const stopped = ttsFinish = () => end(resolve, false);
+    a.onended = () => end(resolve, true);
+    a.onerror = () => end(reject, new Error('clip-failed'));
+    a.src = url;
+    a.play().then(() => onstart && onstart(), e => { if (token === speakToken) end(reject, e); });
+  });
+}
+
+// The Azure voice for some text, or null when the app uses the device's own voice.
+function voiceClip(text, voice, speed) {
+  const key = voice + ':' + speed + ':' + text;
+  if (!ttsCache[key]) {
+    ttsCache[key] = (async () => {
+      const eng = await getEngine();
+      if (eng.engine !== 'azure') return null;
+      let timer;
+      const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('tts-timeout')), 8000 + text.length * 20); });
+      try { return await Promise.race([azureTts(text, eng, { voice, speed }), late]); } finally { clearTimeout(timer); }
+    })();
+    ttsCache[key].then(url => { if (!url) delete ttsCache[key]; }, () => { delete ttsCache[key]; });
+  }
+  return ttsCache[key];
+}
+
+// Fetch single words before they are needed, so they play as soon as they are tapped.
+function prefetchSpeech(words) {
+  if (scoringIsConfigured()) words.forEach(w => voiceClip(w, tutorVoice, tutorSpeed).catch(() => {}));
+}
+
+// Load the voice engine on the first tap anywhere, before a word is asked for.
+let voiceWarmedAt = 0;
+document.addEventListener('pointerdown', () => {
+  if (!scoringIsConfigured() || Date.now() - voiceWarmedAt < 60000) return;
+  voiceWarmedAt = Date.now();
+  getEngine().then(eng => eng.engine === 'azure' && loadAzureSdk()).catch(() => {});
+}, { passive: true });
 
 async function speakBritish(text, btn, opts = {}) {
   const voice = opts.voice || tutorVoice;
@@ -2962,32 +3043,58 @@ async function speakBritish(text, btn, opts = {}) {
   const toggle = !!opts.toggle;
   if (toggle && btn && ttsPlayingBtn === btn) { stopSpeaking(); return; } // second tap stops
   stopSpeaking();
+  wakeSpeaker();
+  const token = speakToken;
   if (btn && !toggle) btn.disabled = true;
   if (btn && toggle) { btn.classList.add('playing'); ttsPlayingBtn = btn; }
-  const done = () => { if (btn && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
+  const enable = () => { if (btn && !toggle) btn.disabled = false; };
+  const done = () => { enable(); if (btn && token === speakToken && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
   try {
-    const key = voice + ':' + speed + ':' + text;
-    let url = ttsCache[key];
-    if (!url && scoringIsConfigured()) {
-      try {
-        const eng = await getEngine();
-        if (eng.engine === 'azure') url = ttsCache[key] = await azureTts(text, eng, { voice, speed });
-      } catch (e) { console.warn('Azure voice unavailable, using device voice', e); }
-    }
-    if (btn && toggle && ttsPlayingBtn !== btn) return; // stopped while loading
-    if (url) {
-      const audio = ttsAudio = new Audio(url);
-      audio.onended = audio.onerror = done;
-      await audio.play();
-      return;
-    }
-    deviceSpeak(text, { voice, speed, onend: done });
+    const url = scoringIsConfigured() ? await voiceClip(text, voice, speed) : null;
+    if (token !== speakToken) { enable(); return; } // stopped, or another word was tapped, while loading
+    if (url) { await playClip(url, token, enable); done(); return; }
   } catch (e) {
-    console.warn('Playback failed', e);
-    deviceSpeak(text, { voice, speed, onend: done });
-  } finally {
-    if (btn && !toggle) setTimeout(() => { btn.disabled = false; }, 600);
+    console.warn('Azure voice unavailable, using device voice', e);
   }
+  if (token !== speakToken) { enable(); return; }
+  deviceSpeak(text, { voice, speed, onstart: enable, onend: done }, token);
+}
+
+// ---- The 44 sounds on their own ----
+// Short clips in sounds/, made by tools/build_sounds.py.
+const SOUND_FILES = {
+  "ɪ": "i-short", "e": "e", "æ": "a", "ʌ": "u-cup", "ɒ": "o", "ʊ": "u-put", "ə": "schwa",
+  "iː": "ee", "ɑː": "ah", "ɔː": "aw", "uː": "oo", "ɜː": "er",
+  "eɪ": "ay", "aɪ": "eye", "ɔɪ": "oy", "əʊ": "oh", "aʊ": "ow", "ɪə": "ear", "eə": "air", "ʊə": "ure",
+  "p": "p", "b": "b", "t": "t", "d": "d", "k": "k", "ɡ": "g", "tʃ": "ch", "dʒ": "j",
+  "f": "f", "v": "v", "θ": "th-thin", "ð": "th-this", "s": "s", "z": "z", "ʃ": "sh", "ʒ": "zh",
+  "h": "h", "m": "m", "n": "n", "ŋ": "ng", "l": "l", "r": "r", "j": "y", "w": "w"
+};
+const soundClips = {};
+function soundClip(sym) {
+  if (!soundClips[sym]) {
+    soundClips[sym] = fetch('sounds/' + SOUND_FILES[sym] + '.mp3')
+      .then(r => { if (!r.ok) throw new Error('sound-' + r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b));
+    soundClips[sym].catch(() => { delete soundClips[sym]; });
+  }
+  return soundClips[sym];
+}
+// Play a sound by itself, then (if given) a word that has it.
+async function playSound(sym, word) {
+  stopSpeaking();
+  wakeSpeaker();
+  const token = speakToken;
+  if (word) prefetchSpeech([word]);
+  try {
+    const url = await soundClip(sym);
+    if (token !== speakToken || !(await playClip(url, token))) return;
+    if (word) await pause(250);
+  } catch (e) {
+    console.warn('Sound clip failed', e);
+    if (!word) showToast('That sound could not be loaded. Check your connection and try again.');
+  }
+  if (word && token === speakToken) speakBritish(word);
 }
 
 function xmlEscape(str) {
@@ -3022,23 +3129,18 @@ async function azureTts(text, eng, opts = {}) {
 
 const DEVICE_MALE = /Daniel|Ryan|Arthur|Oliver|George|Thomas|UK English Male|\bMale\b/i;
 const DEVICE_FEMALE = /Sonia|Libby|Serena|Kate|Stephanie|Martha|Hazel|Susan|UK English Female|Female/i;
-function deviceSpeak(text, opts = {}, waited) {
-  if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); if (opts.onend) opts.onend(); return; }
+async function deviceSpeak(text, opts = {}, token = speakToken, retried) {
+  const finish = () => { if (opts.onend) opts.onend(); };
+  if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); finish(); return; }
   // Some browsers (Chrome on Windows) load their voices a moment after the
-  // page opens: wait for them once, up to a second, before speaking.
-  if (!waited && !speechSynthesis.getVoices().length) {
-    let go = () => { if (go) { const f = go; go = null; speechSynthesis.removeEventListener('voiceschanged', f); deviceSpeak(text, opts, true); } };
-    speechSynthesis.addEventListener('voiceschanged', go);
-    setTimeout(() => go && go(), 1000);
-    return;
+  // page opens: wait for them, up to a second, before speaking.
+  if (!speechSynthesis.getVoices().length) {
+    await Promise.race([new Promise(r => speechSynthesis.addEventListener('voiceschanged', r, { once: true })), pause(1000)]);
   }
   // Chrome can drop speech that starts straight after cancel(), so give it a beat.
-  if (!waited && (speechSynthesis.speaking || speechSynthesis.pending)) {
-    speechSynthesis.cancel();
-    setTimeout(() => deviceSpeak(text, opts, true), 120);
-    return;
-  }
-  speechSynthesis.cancel();
+  await pause(Math.max(0, 150 - (Date.now() - lastSpeechCancel)));
+  await speakerAwake;
+  if (token !== speakToken) { finish(); return; }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
   u.rate = opts.speed === 0.5 ? 0.5 : opts.speed === 0.75 ? 0.72 : 0.95;
@@ -3047,7 +3149,15 @@ function deviceSpeak(text, opts = {}, waited) {
   const pick = voices.find(v => want.test(v.name)) || voices.find(v => /Google UK English/i.test(v.name)) || voices[0];
   if (pick) u.voice = pick;
   else showToast('No British voice on this device, so the accent may differ.');
-  if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
+  // Now and then the browser never starts: try once more.
+  const stuck = setTimeout(() => {
+    if (token !== speakToken) return;
+    u.onend = u.onerror = null;
+    speechSynthesis.cancel(); lastSpeechCancel = Date.now();
+    if (retried) finish(); else deviceSpeak(text, opts, token, true);
+  }, 3000);
+  u.onstart = () => { clearTimeout(stuck); if (opts.onstart) opts.onstart(); };
+  u.onend = u.onerror = () => { clearTimeout(stuck); finish(); };
   deviceSpeak.last = u; // keep a reference so the browser doesn't drop it mid-sentence
   speechSynthesis.speak(u);
   speechSynthesis.resume(); // Chrome sometimes leaves speech paused
@@ -3383,6 +3493,7 @@ function releaseMic() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && !isRecording) releaseMic(); });
 
 async function startRecording() {
+  stopSpeaking(); sleepSpeaker(); // so the tutor isn't recorded
   try {
     const wanted = localStorage.getItem('rp_mic') || '';
     if (!micIsLive() || micStreamId !== wanted) {
@@ -6120,7 +6231,7 @@ const GAMES = [
 const ROUNDS = 10;
 let game = null;
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-function speechOk() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function speechOk() { return scoringIsConfigured() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 function renderGameList() {
   const el = document.getElementById('gameList');
   if (!el) return;
@@ -6128,7 +6239,7 @@ function renderGameList() {
     const best = play.best[g.id];
     const off = g.speech && !speechOk();
     return `<button class="pl-game" onclick="startGame('${g.id}')"><span class="pl-gi">${g.icon}</span><b>${escapeHtml(g.t)}</b><small>${escapeHtml(g.d)}</small>
-      <span class="pl-best">${off ? 'Needs Chrome, Edge or Safari' : typeof best === 'number' ? 'Best: ' + best + ' of ' + ROUNDS : 'Not played yet'}</span></button>`;
+      <span class="pl-best">${off ? 'Needs a microphone' : typeof best === 'number' ? 'Best: ' + best + ' of ' + ROUNDS : 'Not played yet'}</span></button>`;
   }).join('');
 }
 function pairPool(drillId) {
@@ -6140,7 +6251,7 @@ function startGame(id, drillId) {
   if (g.speech && !speechOk()) {
     stage.style.display = '';
     stage.innerHTML = `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
-      <p>This game listens through your browser's speech recognition, which this browser doesn't have. Try it in Chrome, Edge or Safari.</p>`;
+      <p>This game needs a microphone, which this browser can't use. Try it in a recent version of Chrome, Edge or Safari.</p>`;
     stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
@@ -6150,12 +6261,15 @@ function startGame(id, drillId) {
   if (id === 'stress') qs = shuffle(STRESS_WORDS).slice(0, ROUNDS).map(([w, syl, ans]) => ({ w, syl, ans }));
   if (id === 'silent') qs = shuffle(SILENT_WORDS).slice(0, ROUNDS).map(m => { const i = m.indexOf('['); return { w: m.replace(/[\[\]]/g, ''), ans: i }; });
   game = { id, g, drillId, qs, i: 0, res: [], answered: false };
+  wakeSpeaker();
   stage.style.display = '';
   renderRound(true);
   stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function quitGame() {
   stopListening();
+  stopSpeaking();
+  releaseMic();
   game = null;
   const stage = document.getElementById('gameStage');
   stage.style.display = 'none'; stage.innerHTML = '';
@@ -6175,6 +6289,7 @@ function renderRound(speak) {
   if (game.i >= game.qs.length) return endGame();
   const q = game.qs[game.i];
   game.answered = false;
+  prefetchSpeech(game.qs.slice(game.i, game.i + 2).map(x => x.ans && typeof x.ans === 'string' ? x.ans : x.w));
   let body = '';
   if (game.id === 'ear') {
     body = `<div class="pl-q">Listen, then tap the word you heard.</div>
@@ -6182,15 +6297,17 @@ function renderRound(speak) {
       <div class="pl-opts">${q.opts.map((o, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(o)}</button>`).join('')}</div>`;
   } else if (game.id === 'stress') {
     body = `<div class="pl-q">Which part of <b>${escapeHtml(q.w)}</b> is said loudest?</div>
+      <div class="pl-ctrl"><button class="action-btn" onclick="speakBritish(${jsArg(q.w)}, this)">🔊 Hear the word</button></div>
       <div class="pl-opts pl-syl">${q.syl.map((s, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(s)}</button>`).join('')}</div>`;
   } else if (game.id === 'silent') {
     body = `<div class="pl-q">Tap the silent letter.</div>
+      <div class="pl-ctrl"><button class="action-btn" onclick="speakBritish(${jsArg(q.w)}, this)">🔊 Hear the word</button></div>
       <div class="pl-letters">${q.w.split('').map((c, k) => `<button class="pl-opt" onclick="answerRound(${k})">${escapeHtml(c)}</button>`).join('')}</div>`;
   } else if (game.id === 'say') {
     body = `<div class="pl-q">Tap the microphone and say this word:</div>
       <div class="pl-big">${escapeHtml(q.ans)}</div>
       <div class="pl-ctrl" style="align-items:center"><button class="pl-mic" id="plMic" onclick="listenRound()" aria-label="Say the word">🎙</button></div>
-      <div class="pl-ctrl" style="margin-top:10px"><button class="action-btn" onclick="speakBritish(${jsArg(q.ans)}, this)">🔊 Hear it first</button><button class="action-btn" onclick="answerSay(false, '')">Skip</button></div>`;
+      <div class="pl-ctrl" style="margin-top:10px"><button class="action-btn" onclick="stopListening(); speakBritish(${jsArg(q.ans)}, this)">🔊 Hear it first</button><button class="action-btn" onclick="answerSay(null)">Skip</button></div>`;
   }
   stage.innerHTML = gameHead() + body + `<div class="pl-fb" id="plFb"></div><div class="pl-ctrl" id="plNext"></div>`;
   if (speak && game.id === 'ear') setTimeout(() => speakBritish(q.ans, document.getElementById('plHear')), 250);
@@ -6223,65 +6340,135 @@ function answerRound(k) {
     const shown = q.syl.map((s, j) => j === q.ans ? s.toUpperCase() : s).join('·');
     showRoundResult(ok, (ok ? 'Correct! ' : 'Not quite. ') + `It's <b>${escapeHtml(shown)}</b>.`, q.w);
     if (!ok) game.qs[game.i].miss = shown;
-    if (ok) speakBritish(q.w);
+    speakBritish(q.w);
   } else if (game.id === 'silent') {
     const ok = k === q.ans;
     btns.forEach((b, j) => { if (j === q.ans) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
     const shown = q.w.slice(0, q.ans) + '(' + q.w[q.ans] + ')' + q.w.slice(q.ans + 1);
     showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + `The <b>${escapeHtml(q.w[q.ans])}</b> in <b>${escapeHtml(q.w)}</b> is silent.`, q.w);
     if (!ok) game.qs[game.i].miss = shown;
-    if (ok) speakBritish(q.w);
+    speakBritish(q.w);
   }
 }
-// ---- "Say it right": the browser's speech recognition ----
-let recog = null;
-function stopListening() { if (recog) { try { recog.abort(); } catch (e) {} recog = null; } }
-function listenRound() {
-  if (!game || game.answered) return;
-  if (recog) { stopListening(); document.getElementById('plMic').classList.remove('live'); return; }
-  stopSpeaking();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const r = recog = new SR();
-  r.lang = 'en-GB'; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+// ---- "Say it right": the same recorder and checker as the Practice page ----
+// (It used to use the browser's own speech recognition, which ignores the
+// microphone chosen in Practice and hears nothing from some headsets.)
+const SAY_MAX_MS = 6000; // stop by itself after this long
+const SAY_END_MS = 800; // or once the voice has been quiet for this long
+let sayTurn = 0; // goes up when listening is stopped, so a late result is ignored
+let sayBusy = null; // null, 'starting', 'listening' or 'checking'
+function stopListening() {
+  sayTurn++;
+  sayBusy = null;
+  if (isRecording && game && game.id === 'say') takeSayRecording();
   const mic = document.getElementById('plMic');
-  const fb = document.getElementById('plFb');
-  mic.classList.add('live'); fb.className = 'pl-fb'; fb.textContent = 'Listening… say the word now.';
-  let got = false;
-  r.onresult = e => {
-    got = true;
-    const alts = Array.from(e.results[0]).map(a => a.transcript.toLowerCase().replace(/[^a-z' ]/g, '').trim());
-    answerSay(null, alts);
-  };
-  r.onerror = e => {
-    mic.classList.remove('live'); recog = null;
-    fb.className = 'pl-fb no';
-    fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Please allow the microphone for this site, then try again.' : e.error === 'no-speech' ? "We didn't hear anything. Tap the microphone and try again." : 'Listening stopped (' + e.error + '). Tap the microphone to try again.';
-  };
-  r.onend = () => {
-    mic && mic.classList.remove('live');
-    if (recog === r) recog = null;
-    if (!got && game && !game.answered && fb.textContent.startsWith('Listening')) { fb.className = 'pl-fb no'; fb.textContent = "We didn't catch that. Tap the microphone and try again."; }
-  };
-  try { r.start(); } catch (e) { recog = null; mic.classList.remove('live'); }
+  if (mic) mic.classList.remove('live');
+  sayMessage('');
 }
-function answerSay(_, alts) {
+function sayMessage(text, bad) {
+  const fb = document.getElementById('plFb');
+  if (fb && game && !game.answered) { fb.className = 'pl-fb' + (bad ? ' no' : ''); fb.textContent = text; }
+}
+// Stop the shared recorder and take the sound, leaving the Practice page's recording as it was.
+function takeSayRecording() {
+  const kept = currentAudioBlob;
+  quietRecorder = true;
+  stopRecording();
+  quietRecorder = false;
+  const blob = currentAudioBlob;
+  currentAudioBlob = kept;
+  document.getElementById('playBtn').disabled = document.getElementById('analyzeBtn').disabled = !kept;
+  return blob;
+}
+async function listenRound() {
+  if (!game || game.answered || sayBusy === 'starting' || sayBusy === 'checking') return;
+  if (sayBusy === 'listening') { sayBusy = 'done'; return; } // second tap: that's my answer
+  const turn = ++sayTurn;
+  const q = game.qs[game.i];
+  const mic = document.getElementById('plMic');
+  sayBusy = 'starting';
+  sayMessage('Starting the microphone…');
+  await startRecording();
+  if (turn !== sayTurn) { if (isRecording && !sayBusy) takeSayRecording(); return; }
+  if (!isRecording) { sayBusy = null; sayMessage('Please allow the microphone for this site, then try again.', true); return; }
+  sayBusy = 'listening';
+  mic.classList.add('live');
+  sayMessage('Listening… say the word now.');
+  await untilSaid(turn);
+  if (turn !== sayTurn) return;
+  const blob = takeSayRecording();
+  mic.classList.remove('live');
+  sayBusy = 'checking';
+  sayMessage('Checking…');
+  let result, problem = '';
+  try {
+    result = await checkSaid(blob, q);
+    if (result.silent) problem = 'Your microphone is on but we heard only silence. Choose another microphone on the Practice page, then try again.';
+    else if (result.unheard) problem = "We didn't catch that. Tap the microphone and try again.";
+  } catch (e) {
+    console.warn('Say it right check failed', e);
+    problem = e.userMessage || "We couldn't check that just now. Tap the microphone to try again.";
+  }
+  if (turn !== sayTurn) return;
+  sayBusy = null;
+  if (problem) sayMessage(problem, true); else answerSay(result);
+}
+// Wait until the word has been said and followed by a short silence.
+async function untilSaid(turn) {
+  const started = Date.now();
+  let floor = Infinity, spoke = false, lastLoud = 0, seen = 0;
+  while (turn === sayTurn && sayBusy === 'listening' && isRecording && Date.now() - started < SAY_MAX_MS) {
+    await pause(60);
+    for (; seen < pcmChunks.length; seen++) {
+      const c = pcmChunks[seen];
+      const level = Math.sqrt(c.reduce((sum, v) => sum + v * v, 0) / c.length);
+      floor = Math.min(floor, Math.max(level, 0.0005));
+      if (level > Math.max(0.004, floor * 4)) { spoke = true; lastLoud = Date.now(); }
+    }
+    if (spoke && Date.now() - lastLoud > SAY_END_MS) return;
+  }
+}
+// Which of the two words was it? Azure scores the recording against both.
+async function checkSaid(blob, q) {
+  const pcm = await blobToPcm16k(blob);
+  if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) return { silent: true };
+  const eng = await getEngine();
+  if (eng.engine === 'azure') {
+    const score = word => assessWithAzure(blob, word, eng.token, eng.region)
+      .then(json => buildFeedback(json, word).scores.accuracy, e => { if (e.message === 'no-speech') return null; throw e; });
+    const [said, other] = await Promise.all([score(q.ans), score(q.other)]);
+    if (said === null && other === null) return { unheard: true };
+    return { ok: said >= 60 && said >= other, other: other >= 60 && other > said };
+  }
+  const fb = buildFeedbackFromGemini(await assessWithGemini(blob, q.ans));
+  const heard = fb.heard.toLowerCase().replace(/[^a-z' ]/g, ' ').trim();
+  const words = heard.split(/\s+/);
+  if (!heard) return { unheard: true };
+  const other = words.includes(q.other.toLowerCase());
+  return { ok: !other && words.includes(q.ans.toLowerCase()) && fb.score >= 60, other, heard };
+}
+// r is null when the word was skipped.
+function answerSay(r) {
   if (!game || game.answered) return;
   stopListening();
   const q = game.qs[game.i];
-  const has = w => (alts || []).some(a => a.split(' ').includes(w.toLowerCase()));
-  const heard = (alts && alts[0]) || '';
-  let ok = false, msg;
-  if (!alts || !alts.length) msg = `Skipped. The word was <b>${escapeHtml(q.ans)}</b>.`;
-  else if (has(q.ans) && !(alts[0].split(' ').includes(q.other.toLowerCase()))) { ok = true; msg = `Clear! We heard <b>${escapeHtml(q.ans)}</b>.`; }
-  else if (has(q.other)) msg = `We heard <b>${escapeHtml(q.other)}</b>, not ${escapeHtml(q.ans)}.<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`;
-  else msg = `We heard "${escapeHtml(heard)}".<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`;
-  if (!ok) game.qs[game.i].miss = q.ans + (heard ? ' (heard "' + heard + '")' : '');
+  const tip = `<span class="pl-tip">${escapeHtml(q.drill.how)}</span>`;
+  const heard = r && r.other ? q.other : r && r.heard && r.heard !== q.ans.toLowerCase() ? r.heard : '';
+  let msg;
+  if (!r) msg = `Skipped. The word was <b>${escapeHtml(q.ans)}</b>.`;
+  else if (r.ok) msg = `Clear! We heard <b>${escapeHtml(q.ans)}</b>.`;
+  else if (r.other) msg = `We heard <b>${escapeHtml(q.other)}</b>, not ${escapeHtml(q.ans)}.` + tip;
+  else if (heard) msg = `We heard "${escapeHtml(heard)}".` + tip;
+  else msg = `That wasn't clear enough to be <b>${escapeHtml(q.ans)}</b>.` + tip;
+  const ok = !!(r && r.ok);
+  if (!ok) q.miss = q.ans + (heard ? ' (heard "' + heard + '")' : '');
   const mic = document.getElementById('plMic');
   if (mic) mic.disabled = true;
   showRoundResult(ok, msg, q.ans);
 }
-function nextRound() { if (!game) return; game.i++; renderRound(true); }
+function nextRound() { if (!game) return; stopSpeaking(); game.i++; renderRound(true); }
 function endGame() {
+  if (game.id === 'say') releaseMic();
   const score = game.res.filter(Boolean).length, n = game.qs.length;
   const prevBest = play.best[game.id];
   const isBest = typeof prevBest !== 'number' || score > prevBest;
