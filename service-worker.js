@@ -2,7 +2,7 @@
 // Pages are fetched fresh when online (so updates show up straight away)
 // and fall back to the saved copy when offline.
 const CACHE = 'englishspear-v27';
-const APP_SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP_SHELL = ['./', 'index.html', 'config.js', 'documents.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));
