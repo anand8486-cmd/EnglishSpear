@@ -1,6 +1,6 @@
 # Switching on real scoring: a step-by-step guide
 
-EnglishSpear listens to your recording and scores it for real. It can use one of
+Englishspear listens to your recording and scores it for real. It can use one of
 two scoring engines:
 
 | | Google Gemini | Microsoft Azure |
