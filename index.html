@@ -6626,6 +6626,12 @@ const SILENT_WORDS = ('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]n
   }
   return { w, ans };
 });
+function silentExtras(q) {
+  const w = q.w.toLowerCase(), out = [], n = w.length;
+  if (w[n - 1] === 'e' && !/[aeiou]/.test(w[n - 2]) && !q.ans.includes(n - 1)) out.push(n - 1); // knife, castle, scene
+  if (w.startsWith('wh') && !q.ans.includes(0) && !q.ans.includes(1)) out.push(1); // whistle: RP says "wis-l"
+  return out;
+}
 function silentRule(q) {
   const w = q.w.toLowerCase(), i = q.ans[0], c = w[i], next = w[i + 1], prev = w[i - 1];
   if (c === 'k') return 'Silent K: K is never said before N at the start of a word (knife, know).';
@@ -6867,11 +6873,14 @@ function answerRound(k) {
     if (!ok) game.qs[game.i].miss = shown;
     speakBritish(q.w);
   } else if (game.id === 'silent') {
-    const ok = q.ans.includes(k);
-    btns.forEach((b, j) => { if (q.ans.includes(j)) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    // Other letters that are silent too, like the E at the end of "knife" or the H in "whistle", also count as right.
+    const also = silentExtras(q);
+    const ok = q.ans.includes(k) || also.includes(k);
+    btns.forEach((b, j) => { if (q.ans.includes(j) || (j === k && ok)) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
     const shown = q.w.split('').map((c, j) => q.ans.includes(j) ? '(' + c + ')' : c).join('');
     const letters = q.ans.map(j => q.w[j].toUpperCase()).join('');
-    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + `The <b>${escapeHtml(letters)}</b> in <b>${escapeHtml(q.w)}</b> is silent.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(silentRule(q))}</span>`,
+    const extraNote = also.includes(k) ? `Yes, the <b>${escapeHtml(q.w[k].toUpperCase())}</b> is silent too${q.w[k] === 'e' && k === q.w.length - 1 ? ': a final E is not said, it changes the vowel before it' : ''}. ` : '';
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + extraNote + `The <b>${escapeHtml(letters)}</b> in <b>${escapeHtml(q.w)}</b> is silent${extraNote ? ' as well' : ''}.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(silentRule(q))}</span>`,
       q.w, ok ? '' : guideBtn('Silent letters in the RP Guide', "goGuide('Silent letters')"));
     if (!ok) game.qs[game.i].miss = shown;
     speakBritish(q.w);
@@ -7048,7 +7057,7 @@ function answerSay(r) {
   if (mic) mic.disabled = true;
   showRoundResult(ok, msg, q.ans, ok ? '' : drillGuideBtns(q.drill));
 }
-function nextRound() { if (!game) return; stopSpeaking(); game.i++; renderRound(true); }
+function nextRound() { if (!game || !game.answered) return; stopSpeaking(); game.i++; renderRound(true); }
 function endGame() {
   if (game.id === 'spell') { const b = play.best['spell-' + game.level]; const sc = game.res.filter(Boolean).length; if (typeof b !== 'number' || sc > b) play.best['spell-' + game.level] = sc; }
   if (game.id === 'say') releaseMic();
@@ -7066,7 +7075,7 @@ function endGame() {
   const stage = document.getElementById('gameStage');
   stage.innerHTML = `<div class="pl-gh"><div><b>${game.g.icon} ${escapeHtml(game.g.t)}</b><small>Finished</small></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
     <div class="pl-end"><div class="pl-stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <div class="pl-big">${score} / ${n}</div><p style="font-size:17px;font-weight:600;margin:6px 0">${word}${isBest && typeof prevBest === 'number' ? ' New best score!' : ''}</p>
+    <div class="pl-big">${score} / ${n}</div><p style="color:var(--ink-muted);font-size:14px;margin:2px 0">${score} correct out of ${n} answered</p><p style="font-size:17px;font-weight:600;margin:6px 0">${word}${isBest && typeof prevBest === 'number' ? ' New best score!' : ''}</p>
     <p style="color:var(--ink-muted);font-size:14px">${allDrill ? 'Drill passed ✓ · ' : ''}This game counts towards today's goal.</p>
     ${misses.length ? `<div class="pl-miss"><b>To practise:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>${endGuide(game)}` : ''}
     <div class="pl-ctrl" style="margin-top:12px"><button class="action-btn primary" onclick="${game.level ? `startSpell('${game.level}')` : `startGame('${game.id}'${game.drillId ? `, '${game.drillId}'` : ''})`}">Play again</button>${game.level ? `<button class="action-btn" onclick="spellMenu()">Change level</button>` : ''}<button class="action-btn" onclick="quitGame()">Done</button></div></div>`;
