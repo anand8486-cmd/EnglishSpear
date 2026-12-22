@@ -10,6 +10,9 @@ and completeness, a colour for every word, and RP coaching tips.
   pace, filler words, pronunciation and grammar. Not affiliated with IELTS or ETS.
 - RP Guide: sounds, connected speech and basic grammar, plus a sentence checker that labels
   subject, verb, object and explains mistakes (needs `GEMINI_API_KEY` on the scoring server).
+- Documents page: upload a PDF, Word, PowerPoint or text file (read on the user's device), then
+  answer easy, moderate or difficult questions about it, or rehearse it as a talk with feedback on
+  timing, pace, fillers, accent and what was left out.
 - Installable on phones (Progressive Web App).
 - Setup for real scoring: see [SETUP.md](SETUP.md).
 
@@ -17,7 +20,8 @@ and completeness, a colour for every word, and RP coaching tips.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app (pages, styles, logic) |
+| `index.html` | The app (pages, styles, logic) |
+| `documents.js` | The Documents page: reading files, questions about a document, and rehearsals |
 | `config.js` | Where the scoring server lives (no secrets) |
 | `server/token-worker.js` | Tiny Cloudflare Worker that keeps the keys private: sends recordings to Gemini, or hands out short-lived Azure tokens |
 | `manifest.webmanifest`, `service-worker.js`, `icons/` | Make the app installable |

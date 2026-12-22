@@ -62,6 +62,15 @@ and three practice drills after each recording. Only text is sent to Google
 3. In **Settings > Variables and Secrets**, add `GEMINI_API_KEY` (type
    **Secret**) with your key, and deploy.
 
+### Part 2d (later, optional): Google's paid plan
+
+Google's terms don't allow its free Gemini plan for people in the UK, the EEA
+or Switzerland, so the Documents page's questions and content suggestions are
+switched off for visitors from there. If you turn on billing for the Gemini
+key, add `GEMINI_PAID_PLAN` (Text, `yes`) to the worker to switch them on. The
+notice on the Documents page (`documents.js`) describes the free plan, so
+update its wording at the same time.
+
 ## Part 3: Tell the app where the server is
 
 1. In this GitHub project open [`config.js`](config.js) and click the pencil (Edit).
