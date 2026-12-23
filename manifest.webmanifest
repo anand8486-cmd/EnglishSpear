@@ -1,7 +1,7 @@
 {
-  "name": "Englishspear — British Accent Coach",
+  "name": "Englishspear — Accent Coach",
   "short_name": "Englishspear",
-  "description": "Practise a British (RP) accent with real word-by-word pronunciation scores.",
+  "description": "Practise a British (RP) or American accent with real word-by-word pronunciation scores.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
