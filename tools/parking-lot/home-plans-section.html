@@ -1,0 +1,31 @@
+<!--
+Parked: the Free and Pro plans section from the Home page.
+Taken off the site on 23 December 2026 at Anand's request.
+To restore it:
+1. Paste the <section> below into index.html as the last section inside the
+   Home page, straight after the "Seven levels" section (id="homeLevels").
+2. Paste the CSS in this file back next to the other .home- styles.
+3. Change the CACHE version in service-worker.js.
+The buttons call startLevelOne() and showUpgrade(0), which are still in index.html.
+-->
+
+<style>
+  .home-price { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 1.5rem; max-width: 760px; }
+  .home-plan { background: var(--warm-white); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; }
+  .home-plan.hi { border: 2px solid var(--red-accent); }
+  .home-plan h3 { font-family: 'Playfair Display', serif; font-size: 22px; }
+  .home-amt { font: 700 30px 'Playfair Display', serif; margin: 4px 0; }
+  .home-plan ul { padding-left: 20px; color: var(--ink-muted); flex: 1; margin: 8px 0 16px; }
+  .home-plan li { margin: 4px 0; }
+  @media (max-width: 560px) { .home-price { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+  <section class="home-sec">
+    <div class="home-wrap">
+      <h2>Start free. Go Pro when you're ready for Level 2</h2>
+      <div class="home-price">
+        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li><span class="only-uk">RP</span><span class="only-us">US</span> Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
+        <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All seven levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
+      </div>
+    </div>
+  </section>
