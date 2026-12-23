@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Englishspear — Master Received Pronunciation</title>
-<meta name="description" content="Practise a British (RP) accent: record yourself and get real word-by-word pronunciation scores.">
+<title>Englishspear — British and American Accent Coach</title>
+<meta name="description" content="Practise a British (RP) or American accent: record yourself and get real word-by-word pronunciation scores.">
 <meta name="theme-color" content="#C8102E">
 <script>try{var b=localStorage.getItem('rp_bg');if(b&&b!=='navy')document.documentElement.dataset.bg=b;}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1410,8 +1410,6 @@
   .accent-pick button { border: 0; background: var(--warm-white); color: var(--british-green); font: 700 15px 'DM Sans', sans-serif; min-height: 40px; min-width: 44px; padding: 0 10px; cursor: pointer; white-space: nowrap; }
   .accent-pick button[aria-pressed="true"] { background: var(--british-green); color: #fff; }
   .accent-pick button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-  .accent-pick small { font-size: 11px; font-weight: 600; margin-left: 4px; opacity: 0.85; }
-  .beta-tag { display: inline-block; font: 700 12px/1.4 'DM Sans', sans-serif; background: var(--british-green); color: #fff !important; border-radius: 20px; padding: 3px 9px; vertical-align: middle; margin-left: 6px; }
   .accent-dlg { margin: auto; border: 0; background: var(--warm-white); color: var(--ink); border-radius: 18px; padding: 26px; max-width: 620px; width: calc(100% - 32px); }
   .accent-dlg::backdrop { background: rgba(14,22,48,0.6); }
   .accent-dlg h2 { font: 700 30px/1.1 'Playfair Display', serif; margin-bottom: 6px; }
@@ -1436,13 +1434,12 @@
   @media (max-width: 1260px) and (min-width: 961px) {
     html[data-us-on] nav { padding: 0 12px; } html[data-us-on] .nav-tab { padding: 8px 4px; font-size: 12px; } html[data-us-on] .accent-pick { margin-left: 8px; } html[data-us-on] .bg-pick { margin-left: 8px; }
     html[data-us-on] .nav-logo { --brand-font: 700 19px/1 'DM Sans', sans-serif; --brand-mark: 32px; }
-    html[data-us-on] .accent-pick small { display: none; }
   }
   @media (max-width: 960px) { html[data-us-on] .accent-pick { margin-left: auto; } html[data-us-on] .accent-pick button { min-height: 44px; } html[data-us-on] .bg-pick { margin-left: 8px; } }
   @media (max-width: 480px) {
     html[data-us-on] nav { padding-left: 10px; padding-right: 10px; }
     html[data-us-on] .nav-logo { --brand-font: 700 21px/1 'DM Sans', sans-serif; --brand-mark: 34px; gap: 6px; } html[data-us-on] .nav-logo-spear { display: none; }
-    html[data-us-on] .accent-pick small { display: none; } html[data-us-on] .accent-pick button { min-width: 42px; padding: 0 8px; }
+    html[data-us-on] .accent-pick button { min-width: 42px; padding: 0 8px; }
     .accent-dlg { padding: 20px 16px; } .accent-cards { gap: 8px; } .accent-cards > div { padding: 12px; }
   }
   @media (max-width: 380px) { .accent-cards { grid-template-columns: minmax(0, 1fr); } html[data-us-on] .nav-logo { --brand-font: 700 18px/1 'DM Sans', sans-serif; --brand-mark: 30px; } html[data-us-on] .bg-pick-btn { width: 36px; height: 36px; } }
@@ -1472,7 +1469,7 @@
     <button class="nav-tab" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long"><span class="only-uk">RP</span><span class="only-us">US</span> Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
   </div>
   <div class="accent-pick" role="group" aria-label="Accent">
-    <button data-accent="uk" aria-pressed="true" onclick="setAccent('uk')" aria-label="British English">UK</button><button data-accent="us" aria-pressed="false" onclick="setAccent('us')" aria-label="American English, Beta">US<small>Beta</small></button>
+    <button data-accent="uk" aria-pressed="true" onclick="setAccent('uk')" aria-label="British English">UK</button><button data-accent="us" aria-pressed="false" onclick="setAccent('us')" aria-label="American English">US</button>
   </div>
   <div class="bg-pick">
     <button class="bg-pick-btn" id="bgPickBtn" aria-label="Background colour" aria-haspopup="true" aria-expanded="false" title="Background colour">
@@ -1554,8 +1551,7 @@
   <section class="home-sec home-red" id="homeLevels">
     <div class="home-wrap">
       <h2>Seven levels, from single sounds to English at work</h2>
-      <p class="home-lead only-us">Level 1 is ready in American English. Levels 2 to 7 are on the way, and you can practise them in British English now: tap UK at the top of the page.</p>
-      <p class="home-lead only-uk">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
+      <p class="home-lead">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
       <div class="home-ladder" id="homeLadder"></div>
     </div>
   </section>
@@ -1574,7 +1570,7 @@
 <!-- PRACTICE PAGE -->
 <div id="page-practice" class="page">
   <div class="hero compact">
-    <h1>Speak <span class="only-uk">RP</span><span class="only-us">American</span><span class="only-us beta-tag">Beta</span></h1>
+    <h1>Speak <span class="only-uk">RP</span><span class="only-us">American</span></h1>
     <div class="stat-pills">
       <span class="stat-pill streak-pill" onclick="goPage('play')" title="Your daily streak"><b id="stat-streak">0</b>day streak 🔥</span>
       <span class="stat-pill"><b id="stat-sessions">0</b>sessions</span>
@@ -1586,7 +1582,7 @@
   <div class="container">
     <!-- LEVELS -->
     <div class="card levels-card" id="levelsCard">
-      <div class="place-row only-uk"><p><b>Not a beginner?</b> Take a 2-minute check: answer 10 quick questions and we'll suggest where to start.</p><button class="action-btn" onclick="startPlacement()">Find my level</button></div>
+      <div class="place-row"><p><b>Not a beginner?</b> Take a 2-minute check: answer 10 quick questions and we'll suggest where to start.</p><button class="action-btn" onclick="startPlacement()">Find my level</button></div>
       <div class="levels-grid">
         <div id="lvList"></div>
         <div id="lvDetail"></div>
@@ -1694,7 +1690,7 @@
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Play and drill</h2>
     <p style="color:var(--ink-muted);font-size:15px">Keep your streak alive with a few minutes a day: quick games for your ear and voice, and drills for the sounds Indian speakers find hardest.</p>
-    <p class="accent-note only-us">Play stays in British English during the US Beta: British voice, British scoring, and scores saved under UK.</p>
+    <p class="accent-note only-us">Play is in British English for now: British voice, British scoring, and scores saved under UK.</p>
   </div>
   <div class="container">
     <div class="card pl-stage" id="gameStage" style="display:none"></div>
@@ -1798,7 +1794,7 @@
 <!-- RP GUIDE PAGE -->
 <div id="page-guide" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
-    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px"><span class="only-uk">RP Pronunciation Guide</span><span class="only-us">US Guide</span><span class="beta-tag only-us">Beta</span></h2>
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px"><span class="only-uk">RP Pronunciation Guide</span><span class="only-us">US Guide</span></h2>
     <p style="color:var(--ink-muted);font-size:15px"><span class="only-uk">Master the sounds of Received Pronunciation</span><span class="only-us">Learn six key American sounds</span>, brush up your grammar and check your own sentences</p>
   </div>
   <div class="container">
@@ -1829,7 +1825,7 @@
   <p>You can switch at any time from the top of the page. Your scores are kept separately for each accent.</p>
   <div class="accent-cards">
     <div><b>British (UK)</b><span>The "ah" in bath and can't. A silent r in car and water.</span><button class="action-btn" onclick="speakBritish('Can\'t you ask your father after class?', this, { toggle: true, accent: 'uk' })" aria-label="Hear a British voice">🔊 Hear it</button><button class="action-btn primary" onclick="chooseAccent('uk')">Choose UK</button></div>
-    <div><b>American (US)</b><span>The short "a" in bath and can't. A clear r in car and water.</span><button class="action-btn" onclick="speakBritish('Can\'t you ask your father after class?', this, { toggle: true, accent: 'us' })" aria-label="Hear an American voice">🔊 Hear it</button><button class="action-btn primary" onclick="chooseAccent('us')">Choose US Beta</button></div>
+    <div><b>American (US)</b><span>The short "a" in bath and can't. A clear r in car and water.</span><button class="action-btn" onclick="speakBritish('Can\'t you ask your father after class?', this, { toggle: true, accent: 'us' })" aria-label="Hear an American voice">🔊 Hear it</button><button class="action-btn primary" onclick="chooseAccent('us')">Choose US</button></div>
   </div>
   <p>Both samples say: "Can't you ask your father after class?"</p>
 </dialog>
@@ -1837,7 +1833,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v30</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v31</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -5148,7 +5144,7 @@ function maybeShowReportReady() {
   if (el) el.style.display = due ? 'flex' : 'none';
 }
 
-// UK and US side by side, once the learner has used the US Beta.
+// UK and US side by side, once the learner has used American English.
 function renderAccentScores() {
   const box = document.getElementById('accentScores');
   const real = recordings.filter(r => r.real);
@@ -5570,14 +5566,13 @@ const LEVELS_UK = [
   ] }
 ];
 // A level check is one phrase from each session of the level.
-LEVELS_UK.forEach(l => l.sessions.forEach(s => {
+[...LEVELS_UK, ...LEVELS_US].forEach(l => l.sessions.forEach(s => {
   if (s.check && !s.items) {
     s.items = l.sessions.filter(x => !x.check).map(x => x.items[1]);
     if (l.n === 4) s.items = ['Good evening. Heavy rain is expected across the south tonight, but tomorrow will be bright. Could you possibly take an umbrella, just in case? I said tomorrow, not today.'];
-    s.tip = 'Use everything from this level. Score ' + PASS_MARK + ' or more to pass the level.';
   }
+  if (s.check && !l.talk) s.tip = 'Use everything from this level. Score ' + PASS_MARK + ' or more to pass the level.';
 }));
-const LEVELS_US = usLevels(LEVELS_UK, PASS_MARK);
 let LEVELS = accent === 'us' ? LEVELS_US : LEVELS_UK;
 
 const PLACEMENT = [
@@ -5740,10 +5735,9 @@ function saveLevels() { try { localStorage.setItem(accentInfo(accent).levelsKey,
 const sKey = (L, s) => L + '-' + s;
 const iKey = (L, s, i) => L + '-' + s + '-' + i;
 const isDone = (L, s) => lv.done.includes(sKey(L, s));
-const levelReady = L => L <= LEVELS.length && !LEVELS[L - 1].soon; // not every level is in American English yet
-const levelDone = L => levelReady(L) && LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
+const levelDone = L => LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
 function highestDone() { let h = 0; LEVELS.forEach(l => { if (levelDone(l.n)) h = Math.max(h, l.n); }); return h; }
-function frontier() { return Math.min(LEVELS.filter(l => !l.soon).length, Math.max(lv.placement || 1, highestDone() + 1)); }
+function frontier() { return Math.min(LEVELS.length, Math.max(lv.placement || 1, highestDone() + 1)); }
 const proLocked = L => LOCKS_ON && !LEVELS[L - 1].free && !proPreview;
 function sessionState(L, s) {
   if (proLocked(L)) return 'pro';
@@ -5767,8 +5761,6 @@ function renderLevels() {
   if (!selLevel) selLevel = frontier();
   const f = frontier();
   host.querySelector('#lvList').innerHTML = LEVELS.map(l => {
-    if (l.soon) return `<button class="lv-btn locked ${selLevel === l.n ? 'sel' : ''}" onclick="pickLevel(${l.n})">
-      <span class="lv-num">${l.n}</span><span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>US version later</small></span><span class="lv-tag">Soon</span></button>`;
     const d = l.sessions.filter((x, s) => isDone(l.n, s)).length;
     const shut = LOCKS_ON && (l.n > f || proLocked(l.n));
     const lock = proLocked(l.n) ? 'Pro' : shut ? 'Locked' : (l.free ? 'Free' : 'Pro');
@@ -5779,21 +5771,13 @@ function renderLevels() {
       <span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span></button>`;
   }).join('');
   const l = LEVELS[selLevel - 1];
-  if (l.soon) {
-    host.querySelector('#lvDetail').innerHTML = `
-      <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
-      <p class="lv-blurb">This level isn't ready in American English yet. You can practise it in British English now.</p>
-      <button class="action-btn primary" onclick="if (setAccent('uk')) pickLevel(${l.n})">Switch to UK</button>
-      <button class="action-btn" onclick="pickLevel(1)">Back to US Level 1</button>`;
-    return;
-  }
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
     <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of Englishspear Pro.'}</p>
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
-      const ex = s.items[usOn ? nextItem(l.n, i) : 0]; // the one that opens when you tap (in the private preview for now)
+      const ex = s.items[usOn ? nextItem(l.n, i) : 0]; // the one that opens when you tap
       return `<button class="sess ${st}" onclick="openSession(${l.n}, ${i})">
         <small>${s.check ? 'Level check' : 'Session ' + (i + 1)}</small><b>${escapeHtml(s.t)}</b>
         <small>${escapeHtml(s.words)}</small>
@@ -5894,7 +5878,7 @@ function renderSessionBar() {
       <button class="action-btn" onclick="goSessionItem(${i - 1})" ${i === 0 ? 'disabled' : ''}>‹ Previous</button>
       ${i + 1 < ses.items.length ? `<button class="action-btn" onclick="goSessionItem(${i + 1})">Next ${lev.talk ? 'topic' : 'phrase'} ›</button>`
         : passed && nextS !== null ? `<button class="action-btn primary" onclick="openSession(${L}, ${nextS})">Next session ›</button>`
-        : passed && L < LEVELS.length && levelReady(L + 1) ? `<button class="action-btn primary" onclick="pickLevel(${L + 1}); leaveSession(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${L + 1} ›</button>` : ''}
+        : passed && L < LEVELS.length ? `<button class="action-btn primary" onclick="pickLevel(${L + 1}); leaveSession(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${L + 1} ›</button>` : ''}
     </div>`;
 }
 
@@ -5965,12 +5949,13 @@ function enableProPreview(L) {
 }
 
 // ---------- Find my level ----------
+const placement = () => accent === 'us' ? PLACEMENT_US : PLACEMENT;
 let pq = 0, pa = [];
 function startPlacement() { pq = 0; pa = []; placementQuestion(); }
 function placementQuestion() {
-  const [L, t, opts, , hear] = PLACEMENT[pq];
-  lvModal(`<p class="lvm-small">Question ${pq + 1} of ${PLACEMENT.length} · checks Level ${L}</p>
-    <div class="lvm-prog"><i style="width:${pq / PLACEMENT.length * 100}%"></i></div>
+  const [L, t, opts, , hear] = placement()[pq];
+  lvModal(`<p class="lvm-small">Question ${pq + 1} of ${placement().length} · checks Level ${L}</p>
+    <div class="lvm-prog"><i style="width:${pq / placement().length * 100}%"></i></div>
     <h3>${escapeHtml(t)}</h3>
     ${hear ? `<button class="action-btn" onclick="speakBritish(${escapeHtml(JSON.stringify(hear))}, this, { toggle: true })">🔊 Hear it</button>` : ''}
     <div class="lvm-opts">${opts.map((o, i) => `<button onclick="placementAnswer(${i})">${escapeHtml(o)}</button>`).join('')}</div>
@@ -5978,9 +5963,9 @@ function placementQuestion() {
 }
 function placementAnswer(i) {
   pa[pq] = i; pq++;
-  if (pq < PLACEMENT.length) return placementQuestion();
-  const per = LEVELS.map(l => PLACEMENT.filter((q, k) => q[0] === l.n && pa[k] === q[3]).length);
-  const placed = Math.max(...PLACEMENT.map(q => q[0]));
+  if (pq < placement().length) return placementQuestion();
+  const per = LEVELS.map(l => placement().filter((q, k) => q[0] === l.n && pa[k] === q[3]).length);
+  const placed = Math.max(...placement().map(q => q[0]));
   let start = placed;
   for (let k = 0; k < placed; k++) if (per[k] < 2) { start = k + 1; break; }
   lv.placement = start; saveLevels();
@@ -5989,7 +5974,7 @@ function placementAnswer(i) {
   const l = LEVELS[start - 1];
   const known = LEVELS.slice(0, start - 1).map(x => x.name.toLowerCase());
   lvModal(`<p class="lvm-small">Your result</p><h3>Start at Level ${start}: ${escapeHtml(l.name)}</h3>
-    <p>${start === 1 ? 'Begin with the core RP sounds. They make the biggest difference to how you are understood.'
+    <p>${start === 1 ? 'Begin with the core ' + (accent === 'us' ? 'American' : 'RP') + ' sounds. They make the biggest difference to how you are understood.'
       : 'You already know the ' + known.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' skills, so those levels are open to you. Level ' + start + ' is where you have the most to gain.'}</p>
     <div class="lvm-bars">${LEVELS.map((x, k) => `<div><span>L${x.n} ${escapeHtml(x.name)}</span><i><b style="width:${per[k] * 50}%;background:${per[k] === 2 ? '#1F8A4C' : per[k] ? '#C98A00' : 'var(--gold)'}"></b></i><span>${per[k]}/2</span></div>`).join('')}</div>
     <div class="lvm-row"><button class="action-btn primary" onclick="closeLvModal(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${start}</button><button class="action-btn" onclick="startPlacement()">Take it again</button></div>`);
@@ -6456,14 +6441,13 @@ const HOME_FEATURES = [
 
 function renderHome() {
   const f = document.getElementById('homeFeatures');
-  // What differs in the US Beta.
+  // What differs in American English.
   const us = accent !== 'us' ? {} : {
-    'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.',
-    'Seven levels': 'Level 1 is ready in American English. Levels 2 to 7 are on the way, and are ready now in British English.'
+    'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.'
   };
   if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practise, grammar lessons and a sentence checker.', p] : [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
-  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.soon ? 'US version later' : `${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}`}</small></button>`).join('');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
 }
 
 function goPage(name) {

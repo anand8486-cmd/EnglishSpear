@@ -1,8 +1,8 @@
 // UK or US accent.
 //
 // The learner picks an accent (top of the page). The Tutor voice, the scoring,
-// the tips, Level 1 and the coach all follow it, and scores are kept apart.
-// British (UK) is the default. American (US) is a Beta: Level 1 is ready, and
+// the tips, the levels and the coach all follow it, and scores are kept apart.
+// British (UK) is the default.
 // Play is still British, whichever accent is chosen. The guide is the RP Guide for UK
 // and the shorter US Guide for US.
 //
@@ -29,19 +29,9 @@ const ACCENTS = {
   }
 };
 
-// Private preview: visitors see only the British site. Opening the site once with
-// ?us=preview turns the UK / US switch on for that browser, and ?us=off hides it again.
-// To launch the US Beta for everyone, set US_FOR_EVERYONE to true.
-const US_FOR_EVERYONE = false;
-let usJustOpened = false;
-const usOn = US_FOR_EVERYONE || (() => {
-  try {
-    const q = new URLSearchParams(location.search).get('us');
-    if (q === 'preview') { usJustOpened = !localStorage.getItem('rp_us_preview'); localStorage.setItem('rp_us_preview', '1'); }
-    if (q === 'off') localStorage.removeItem('rp_us_preview');
-    return localStorage.getItem('rp_us_preview') === '1';
-  } catch (e) { return false; }
-})();
+// The UK / US choice is shown to everyone. Set this to false to hide it and go back to
+// British only: scores saved in American English stay on the learner's device.
+const usOn = true;
 if (usOn) document.documentElement.dataset.usOn = '';
 
 // Someone who has never used the site: nothing of ours is saved on this device yet.
@@ -73,11 +63,10 @@ const PHRASES_US = [
   { text: "The schedule is on the calendar", ipa: "/ðə ˈskedʒuːl ɪz ɑːn ðə ˈkæləndər/", tip: "Americans start 'schedule' with 'sk', and say the r at the end of 'calendar'.", category: "American words" }
 ];
 
-// ---------- American Level 1 ----------
-// Levels 2 to 7 are not written for American English yet.
-const LEVEL_1_US = {
-  blurb: 'The American vowels and consonants that non-native speakers find hardest.',
-  sessions: [
+// ---------- American levels ----------
+// The same seven levels as LEVELS_UK in index.html, in the same shape.
+const LEVELS_US = [
+  { n: 1, name: 'Sounds', blurb: 'The American vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
     { t: 'The short "a" /æ/', words: 'cat · hand · black', tip: 'Open your mouth wide and keep the sound short: /æ/, not "e" and not "ah".', items: [
       'The black cat sat on my hat.', 'Pack your bag and catch the train.', 'Sally has a happy family.', 'Can I have a glass of apple juice?', 'That man planned a fantastic match.'] },
     { t: 'The American "a" in can\'t', words: 'bath · ask · can\'t', tip: 'Americans say bath, ask, after and can\'t with the short /æ/ of "cat". "Father" keeps its "ah".', items: [
@@ -89,14 +78,97 @@ const LEVEL_1_US = {
     { t: '"v" and "w"', words: 'very · wet · vine', tip: '"v": top teeth touch your lower lip. "w": round your lips, teeth do not touch.', items: [
       'We were very wet on the way to Wales.', 'Victor waved from the van window.', 'Vera wore a white woolen vest.', 'We value every vote we win.', 'Will you visit the village in winter?'] },
     { t: 'Level 1 check', words: 'All five sounds', check: true }
-  ]
-};
-function usLevels(ukLevels, passMark) {
-  const first = { ...ukLevels[0], blurb: LEVEL_1_US.blurb, sessions: LEVEL_1_US.sessions.map(s => s.check
-    ? { ...s, items: LEVEL_1_US.sessions.filter(x => !x.check).map(x => x.items[1]), tip: 'Use everything from this level. Score ' + passMark + ' or more to pass the level.' }
-    : s) };
-  return [first, ...ukLevels.slice(1).map(l => ({ n: l.n, name: l.name, blurb: l.blurb, sessions: [], soon: true }))];
-}
+  ] },
+  { n: 2, name: 'Words', blurb: 'Word stress, the schwa and silent letters.', sessions: [
+    { t: 'Word stress basics', words: 'PHOtograph · phoTOgraphy', tip: 'One syllable in each word is louder and longer. Americans stress the end of "ballet" and "cafe": bal-LAY, ca-FAY.', items: [
+      'The photographer loves photography.', 'I need a hotel near the station.', 'An important economic decision.', 'Comfortable vegetables in the market.', 'There is a cafe next to the ballet school.'] },
+    { t: 'The schwa /ə/', words: 'about · banana · sofa', tip: 'Unstressed syllables relax to a short, soft "uh" sound: /ə/. It is the most common sound in English.', items: [
+      'The banana is on the sofa.', 'We arrived at about seven.', 'The camera is from Canada.', 'Today\'s pasta is from Italy.', 'There is a problem with the second lesson.'] },
+    { t: 'Silent letters', words: 'knife · listen · Wednesday', tip: 'Some letters are written but never said: the k in knife, the t in listen, the d in Wednesday.', items: [
+      'Listen, I need a knife on Wednesday.', 'The knight knew the island well.', 'Doubt the climber on the castle wall.', 'Write an honest answer, please.', 'The salmon was half the price.'] },
+    { t: 'Tricky place names', words: 'Illinois · Arkansas · Tucson', tip: 'Some American place names are not said as they look: Illinois ends in "noy", Arkansas is "AR-kan-saw", Tucson is "TOO-sahn".', items: [
+      'I took the train from Chicago, Illinois.', 'We drove through Arkansas to Houston.', 'Tucson is a city in Arizona.', 'Des Moines is the capital of Iowa.', 'My cousin lives in Connecticut.'] },
+    { t: 'Clusters', words: 'strengths · sixths · scripts', tip: 'Say every consonant in a group, smoothly, without adding an extra vowel between them.', items: [
+      'Know your strengths and your weaknesses.', 'He asked for six scripts and some texts.', 'The script describes the sculptor.', 'Five sixths of the guests spoke first.', 'Splendid street lights in spring.'] },
+    { t: 'Level 2 check', words: 'All word skills', check: true }
+  ] },
+  { n: 3, name: 'Phrases', blurb: 'Linking words together the way native speakers do.', sessions: [
+    { t: 'Linking consonant to vowel', words: 'turn it off', tip: 'When a word ends in a consonant and the next starts with a vowel, join them: "tur-ni-doff". The t between two vowels softens too.', items: [
+      'Turn it off and on again.', 'Pick it up and put it away.', 'An apple and an orange.', 'Look at all of us.', 'Hold on a minute.'] },
+    { t: 'Weak forms', words: 'mac and cheese', tip: 'Small words like and, of, to and for are usually short and soft: "mac \'n\' cheese", "a cup \'v\' coffee".', items: [
+      'A cup of coffee and a slice of cake.', 'I have to go to the store for some bread.', 'Mac and cheese for two, please.', 'What are you looking for?', 'She was at the bank from nine to five.'] },
+    { t: 'The soft t between words', words: 'get it · what about', tip: 'When a t comes between two vowel sounds, even across two words, tap it quickly like a soft d: "geddit", "whaddabout".', items: [
+      'Get it out of the car.', 'What about a bit of water?', 'I thought about it a lot.', 'Put it on the table, please.', 'Wait a minute, let it cool.'] },
+    { t: 'Dropped sounds', words: 'next please · last time', tip: 'In natural speech a t or d between consonants often disappears: "nex\' please", "las\' time".', items: [
+      'Next please, I\'ll be with you in a moment.', 'Last time we went to the old bridge.', 'I just wanted to ask a question.', 'He kept the soft blanket.', 'The best man left first.'] },
+    { t: 'Level 3 check', words: 'All linking skills', check: true }
+  ] },
+  { n: 4, name: 'Sentences', blurb: 'Intonation, stress in sentences and natural pace.', sessions: [
+    { t: 'Rising and falling tones', words: 'questions and statements', tip: 'Statements and wh-questions usually fall at the end. Yes or no questions usually rise.', items: [
+      'Are you coming tonight? Yes, I am.', 'Where do you live? I live in Chicago.', 'Is this your bag? No, it isn\'t.', 'What time is it? It\'s four thirty.', 'Did you enjoy it? Yes, I loved it.'] },
+    { t: 'Stressing the key word', words: 'stress changes the meaning', tip: 'Make the most important word louder, longer and higher. It is often the new information.', items: [
+      'I said Tuesday, not Thursday.', 'She didn\'t take the red car, she took the blue one.', 'I asked for coffee, not tea.', 'It\'s my book, not yours.', 'We\'re meeting at the station, not the airport.'] },
+    { t: 'Polite requests', words: 'could · would · wondering', tip: 'Sound friendly: keep your voice warm, lift it on the key word and do not rush the "please".', items: [
+      'Could you open the window, please?', 'Would you mind passing the salt?', 'I was wondering if you could help me.', 'Is it okay if I sit here?', 'Sorry to bother you, but could I ask a favor?'] },
+    { t: 'Pace and pauses', words: 'reading the news', tip: 'Pause at commas and periods, and do not rush. Clear speech is calm speech.', items: [
+      'Good evening. Here is the news at six.', 'Heavy rain is expected across the South tonight.', 'The president will speak later this evening.', 'Trains are running, but there are some delays.', 'And finally, a cat has been elected mayor.'] },
+    { t: 'Level 4 check', words: 'Read a short paragraph', check: true, items: [
+      'Good evening. Heavy rain is expected across the South tonight, but tomorrow will be bright. Could you take an umbrella, just in case? I said tomorrow, not today.'] }
+  ] },
+  { n: 5, name: 'Real conversation', blurb: 'Free talk on real situations, scored with the Ah-counter and Grammarian.', talk: true, sessions: [
+    { t: 'Introduce yourself', words: '1-minute free talk', tip: 'Speak for about a minute. Keep "um" and "you know" to a minimum.', items: [
+      ['Introduce yourself', 'Your name, where you are from and what you do'], ['Describe your hometown', 'What it looks like and what you love about it'], ['Your typical day', 'From waking up to going to bed']] },
+    { t: 'Job interview answers', words: 'Tell me about yourself', tip: 'Answer clearly in two or three parts. Pause instead of saying "um".', items: [
+      ['Tell me about yourself', 'Your experience and what you are good at'], ['Why do you want this job?', 'What attracts you and what you can offer'], ['Describe a challenge you solved', 'The problem, what you did and the result']] },
+    { t: 'Phone call', words: 'Making a reservation', tip: 'Be polite and clear: greet, ask, confirm the details and thank them.', items: [
+      ['Make a restaurant reservation', 'Day, time, number of people and any requests'], ['Make a doctor\'s appointment', 'Explain the problem and find a time'], ['Complain about a late delivery', 'Stay polite and say what you would like']] },
+    { t: 'Short presentation', words: '2-minute free talk', tip: 'Give an opening, two or three points and a short conclusion.', items: [
+      ['Present your favorite book or movie', 'What it is about and why you recommend it'], ['Present an idea to improve your city', 'The problem, your idea and its benefits'], ['Teach us something you know well', 'Explain it step by step']] },
+    { t: 'Final check', words: 'A 2-minute talk on everything', check: true, items: [
+      ['Talk about a person who inspired you', 'Who they are, what they did and how they changed you']] }
+  ] },
+  { n: 6, name: 'Indian-English sounds', blurb: 'The sounds that Indian speakers most often mix up: v and w, the two th sounds, z, and the puff of air on p, t and k.', sessions: [
+    { t: '"v" and "w" side by side', words: 'vest · west · wine', tip: 'V: top teeth on your lower lip and buzz. W: round your lips like blowing out a candle, teeth away from the lip.', items: [
+      'We were very worried about the weather in Venice.', 'Will you visit Vermont in winter?', 'The waiter served white wine with veal.', 'Vivian waved at the van from the window.', 'Every week we walk to the village well.'] },
+    { t: '"th" not "t" or "d"', words: 'thin · tin · they · day', tip: 'Tongue tip lightly between your teeth. Think: breath only. This: add your voice.', items: [
+      'I thought the third theater was thrilling.', 'They say there is nothing better than this.', 'Thank you for those thirty thick threads.', 'Their brother breathed through his mouth.', 'Is it Thursday the thirteenth or the third?'] },
+    { t: '"z", not "j"', words: 'zero · zoo · lazy', tip: 'Z is a buzzing S. Keep your tongue close behind your top teeth and let it hum, with no little "d" before it.', items: [
+      'Zara saw zero zebras at the zoo.', 'The lazy prize-winner was amazed.', 'Please organize the business visas.', 'Is the size of the zipper easy to use?', 'His cousin was dozing at the music show.'] },
+    { t: 'A puff on "p", "t" and "k"', words: 'pin · ten · cold', tip: 'At the start of a word, let a small puff of air out after p, t and k. Hold a tissue in front of your mouth: it should move.', items: [
+      'Please put the pen in the top pocket.', 'Two cups of tea cost ten dollars.', 'Keep the car keys in the kitchen.', 'Peter took a taxi to the park.', 'Can Kate come to the concert at ten?'] },
+    { t: 'Gliding vowels: "ay" and "oh"', words: 'gate · late · go · home', tip: 'The vowels in gate and go move: "ge-eet", "goh-oo". Do not hold one flat sound.', items: [
+      'The train is late again today.', 'Go home slowly and close the gate.', 'May I pay for the cake and the tray?', 'Don\'t phone me, just show me the road.', 'They play a great game on the coast.'] },
+    { t: 'Level 6 check', words: 'All Indian-English sounds', check: true }
+  ] },
+  { n: 7, name: 'English at work', blurb: 'Clear, friendly American English for meetings, calls, interviews and presentations.', sessions: [
+    { t: 'Meetings', words: 'agree · disagree · suggest', tip: 'Speak calmly, stress the key word and use friendly openers like "Let\'s" and "How about".', items: [
+      'Let\'s get started. Thank you all for coming.', 'I see your point, but I\'m not entirely sure.', 'Could we come back to that at the end?', 'How about we move the deadline to Friday?', 'Let\'s summarize what we\'ve agreed on so far.'] },
+    { t: 'Phone and video calls', words: 'Can you hear me?', tip: 'Slow down a little on calls and finish each sentence clearly. Do not drop the ends of words.', items: [
+      'Hi, this is Priya from the finance team.', 'Sorry, you\'re breaking up. Could you say that again?', 'I\'ll share my screen in a moment.', 'Could you spell that for me, please?', 'Thanks for your time. Talk to you next week.'] },
+    { t: 'Interview answers', words: 'experience · strengths', tip: 'Sound confident: falling tone at the end of each point, and a short pause instead of "um".', items: [
+      'I have five years of experience in software testing.', 'My greatest strength is solving problems under pressure.', 'I led a team of eight on a project worth two million dollars.', 'I\'m looking for a role where I can keep learning.', 'Thank you. Do you have any questions for me?'] },
+    { t: 'Presenting numbers', words: 'thirteen · thirty · percent', tip: 'Stress the end of "thirTEEN" and keep its t crisp. Stress the start of "THIRty" and soften its t, so people never mix them up.', items: [
+      'Sales rose by thirteen percent in the third quarter.', 'We now have thirty thousand customers.', 'The project costs one point five million dollars.', 'Our target for next year is fifty percent growth.', 'That\'s a drop of fifteen percent since April.'] },
+    { t: 'Small talk', words: 'the weather · the weekend', tip: 'American small talk is friendly and upbeat. Let your voice rise and fall, and smile as you speak.', items: [
+      'Beautiful weather today, isn\'t it?', 'Did you have a good weekend?', 'How was the traffic on the way in?', 'Do you have any plans for the holidays?', 'It was really nice meeting you.'] },
+    { t: 'Level 7 check', words: 'All workplace skills', check: true }
+  ] }
+];
+
+// "Find my level" questions, like PLACEMENT in index.html:
+// [level, question, answers, right answer, what the Tutor voice says].
+const PLACEMENT_US = [
+  [1, 'In American English, which word has the same vowel sound as "cat"?', ['bath', 'father', 'car'], 0, 'cat. bath. father. car.'],
+  [1, 'In American English, is the r at the end of "water" pronounced?', ['Yes, clearly', 'No, it is silent'], 0, 'water'],
+  [2, 'Where is the stress in "photography"?', ['PHO-to-gra-phy', 'pho-TO-gra-phy', 'pho-to-GRA-phy'], 1, 'photography'],
+  [2, 'How is "Wednesday" said?', ['WED-NES-day, three syllables', 'WENZ-day, two syllables'], 1, 'Wednesday'],
+  [3, 'How is "and" usually said in "mac and cheese"?', ['A full "and"', 'A short "n": mac \'n\' cheese'], 1, 'mac and cheese'],
+  [3, 'In "get it", how do most Americans say the first t?', ['A crisp, clear t', 'A quick tap, like a soft d', 'They leave it out'], 1, 'get it'],
+  [4, 'In "I said Tuesday, not Thursday", which word gets the strongest stress?', ['I', 'said', 'Tuesday'], 2, 'I said Tuesday, not Thursday.'],
+  [4, 'A yes or no question like "Are you coming?" usually ends with the voice…', ['going up', 'going down', 'staying flat'], 0, 'Are you coming?'],
+  [5, 'Which answer sounds better in an American job interview?', ['"Um, so, like, I basically did sales and stuff."', '"I spent five years in sales, mostly with retail clients."'], 1, ''],
+  [5, 'Can you speak for two minutes on a topic without notes, with few "ums"?', ['Yes, easily', 'Sometimes', 'Not yet'], 0, '']
+];
 
 // ---------- American tips for a weak word ----------
 // Chosen from how the word is spelt, like RP_WORD_HINTS in index.html. The two lists match line by line.
@@ -248,7 +320,7 @@ function setAccent(a) {
   renderAccentSwitch();
   if (active('read') && readBook && readUnlocked()) showPassage();
   if (active('exam')) renderExamHome();
-  showToast(a === 'us' ? 'American English (Beta) is on.' : 'British English is on.');
+  showToast(a === 'us' ? 'American English is on.' : 'British English is on.');
   return true;
 }
 
@@ -265,7 +337,7 @@ function accentInit() {
   const dlg = document.getElementById('accentDlg');
   // Closed in any way: the accent showing in the switch is kept, and we don't ask again.
   dlg.addEventListener('close', () => { stopSpeaking(); saveAccent(); });
-  if (usOn && (accentFirstVisit || usJustOpened) && dlg.showModal) dlg.showModal();
+  if (accentFirstVisit && dlg.showModal) dlg.showModal();
 }
 
 // ---------- Key American sound checks (private test) ----------
