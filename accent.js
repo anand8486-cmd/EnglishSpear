@@ -3,12 +3,10 @@
 // The learner picks an accent (top of the page). The Tutor voice, the scoring,
 // the tips, the levels and the coach all follow it, and scores are kept apart.
 // British (UK) is the default.
-// Play is still British, whichever accent is chosen. The guide is the RP Guide for UK
-// and the shorter US Guide for US.
+// The guide is the RP Guide for UK and the shorter US Guide for US.
 //
 // This file loads before the main script in index.html, which uses:
-//   accent       the accent the learner chose: 'uk' or 'us'
-//   accentNow()  the accent in use on this page: always 'uk' on Play
+//   accent  the accent the learner chose: 'uk' or 'us'
 
 const ACCENTS = {
   uk: {
@@ -39,9 +37,7 @@ const accentFirstVisit = (() => { try { return !Object.keys(localStorage).some(k
 let accent = (() => { try { return usOn && localStorage.getItem('rp_accent') === 'us' ? 'us' : 'uk'; } catch (e) { return 'uk'; } })();
 document.documentElement.dataset.accent = accent;
 
-const onBritishPage = () => !!document.querySelector('#page-play.active');
-const accentNow = () => onBritishPage() ? 'uk' : accent;
-const accentInfo = a => ACCENTS[a || accentNow()];
+const accentInfo = a => ACCENTS[a || accent];
 // Recordings made before there was a choice are British.
 const recordAccent = r => r && r.accent === 'us' ? 'us' : 'uk';
 // Coach, grammar and reports in American English need the newer scoring server.
@@ -254,7 +250,7 @@ function usGuide() {
     },
     ...RP_GUIDE.filter(s => s.group === 'Grammar').map(s => {
       const lesson = GRAMMAR_LESSONS.find(l => l.key === s.key);
-      if (!lesson) return s; // the sentence checker
+      if (!lesson) return { ...s, body: usSpelling(s.body) }; // the sentence checker
       const l = usLesson(lesson);
       return { group: s.group, key: l.key, jump: l.jump, title: l.title, body: l.body, html: () => grammarLessonHtml(l) };
     })
@@ -262,10 +258,128 @@ function usGuide() {
 }
 
 // ---------- Word of the Day ----------
-const US_SPELLING = { scrutinise: 'scrutinize', emphasise: 'emphasize', recognise: 'recognize' };
-const usSpelling = t => String(t).replace(/scrutinise|emphasise|recognise/gi, m => { const u = US_SPELLING[m.toLowerCase()]; return m[0] === m[0].toUpperCase() ? u[0].toUpperCase() + u.slice(1) : u; });
-// The list's sound spellings are British, so they are left out in American mode.
-const usWord = e => ({ ...e, w: usSpelling(e.w), m: usSpelling(e.m), ex: usSpelling(e.ex), ipa: '' });
+// American sound spellings for the words in WORDS (index.html).
+const US_WORD_IPA = {
+  articulate: 'ɑːrˈtɪkjələt', eloquent: 'ˈeləkwənt', resilient: 'rɪˈzɪliənt', meticulous: 'məˈtɪkjələs', pragmatic: 'præɡˈmæt̬ɪk',
+  candid: 'ˈkændɪd', diligent: 'ˈdɪlɪdʒənt', tenacious: 'təˈneɪʃəs', succinct: 'səkˈsɪŋkt', compelling: 'kəmˈpelɪŋ',
+  nuance: 'ˈnuːɑːns', ambiguous: 'æmˈbɪɡjuəs', plausible: 'ˈplɔːzəbl', profound: 'prəˈfaʊnd', scrutinise: 'ˈskruːtənaɪz',
+  endeavour: 'ɪnˈdevər', serendipity: 'ˌserənˈdɪpət̬i', ubiquitous: 'juːˈbɪkwɪt̬əs', perseverance: 'ˌpɜːrsəˈvɪrəns', gratitude: 'ˈɡræt̬ɪtuːd',
+  vivid: 'ˈvɪvɪd', commendable: 'kəˈmendəbl', inevitable: 'ɪnˈevɪt̬əbl', advocate: 'ˈædvəkeɪt', consensus: 'kənˈsensəs',
+  bolster: 'ˈboʊlstər', mitigate: 'ˈmɪt̬ɪɡeɪt', prudent: 'ˈpruːdnt', rapport: 'ræˈpɔːr', tangible: 'ˈtændʒəbl',
+  versatile: 'ˈvɜːrsət̬l', whimsical: 'ˈwɪmzɪkl', jovial: 'ˈdʒoʊviəl', lucid: 'ˈluːsɪd', poignant: 'ˈpɔɪnjənt',
+  quintessential: 'ˌkwɪntɪˈsenʃl', eclectic: 'ɪˈklektɪk', meander: 'miˈændər', cherish: 'ˈtʃerɪʃ', bustling: 'ˈbʌslɪŋ',
+  sweltering: 'ˈsweltərɪŋ', tranquil: 'ˈtræŋkwɪl', picturesque: 'ˌpɪktʃəˈresk', delightful: 'dɪˈlaɪtfl', splendid: 'ˈsplendɪd',
+  frankly: 'ˈfræŋkli', rather: 'ˈræðər', indeed: 'ɪnˈdiːd', nevertheless: 'ˌnevərðəˈles', furthermore: 'ˈfɜːrðərmɔːr',
+  consequently: 'ˈkɑːnsəkwentli', elaborate: 'ɪˈlæbəreɪt', emphasise: 'ˈemfəsaɪz', illustrate: 'ˈɪləstreɪt', anticipate: 'ænˈtɪsɪpeɪt',
+  acknowledge: 'əkˈnɑːlɪdʒ', contemplate: 'ˈkɑːntəmpleɪt', flourish: 'ˈflɜːrɪʃ', humble: 'ˈhʌmbl', insightful: 'ˈɪnsaɪtfʊl',
+  genuine: 'ˈdʒenjuɪn', enthusiastic: 'ɪnˌθuːziˈæstɪk'
+};
+// Examples and meanings that need more than a different spelling.
+const US_WORD_TEXT = {
+  endeavour: { ex: 'We will endeavor to finish on time.' },
+  ubiquitous: { ex: 'Cell phones are ubiquitous these days.' },
+  picturesque: { ex: 'Vermont is full of picturesque villages.' },
+  quintessential: { ex: 'Apple pie is the quintessential American dessert.' },
+  rather: { m: 'To some degree; quite.', ex: 'I rather enjoyed the movie, actually.' }
+};
+const US_SPELLING = { scrutinise: 'scrutinize', emphasise: 'emphasize', recognise: 'recognize', endeavour: 'endeavor',
+  practise: 'practice', practising: 'practicing', colour: 'color', 'favourite film': 'favorite movie', analysing: 'analyzing' };
+const usSpelling = t => String(t).replace(new RegExp(Object.keys(US_SPELLING).join('|'), 'gi'), m => { const u = US_SPELLING[m.toLowerCase()]; return m[0] === m[0].toUpperCase() ? u[0].toUpperCase() + u.slice(1) : u; });
+// Our own wording on the page, in the learner's spelling. Never for books, documents or what someone said.
+const localSpelling = t => accent === 'us' ? usSpelling(t) : t;
+const usWord = e => { const x = { ...e, ...US_WORD_TEXT[e.w] }; return { ...x, w: usSpelling(x.w), m: usSpelling(x.m), ex: usSpelling(x.ex), ipa: US_WORD_IPA[e.w] || '' }; };
+
+// ---------- Play ----------
+// The American games are built from the British lists in index.html, with these changes.
+
+// Sound drills: only what differs, by drill id.
+const US_DRILLS = {
+  vw: { phrases: ['We were very worried about the weather in Venice.', 'Will you visit Vermont in winter?', 'The waiter served white wine with veal.'] },
+  th1: { phrases: ['I think the third theater is worth it.', 'Thank you for those three things.', 'Both of them thought it was Thursday.'] },
+  z: { pairs: [['zest', 'jest'], ['zone', 'Joan'], ['Zen', 'Jen'], ['buzz', 'budge'], ['raise', 'rage'], ['ways', 'wage']],
+    phrases: ['Zara saw zero zebras at the zoo.', 'The lazy prize-winner was amazed.', 'Please organize the business visas.'] },
+  pb: { why: 'At the start of a word, American P, T and K come with a small puff of air. Without it, "pin" can sound like "bin" to an American ear.',
+    phrases: ['Please put the pen in the top pocket.', 'Two cups of tea cost ten dollars.', 'Keep the car keys in the kitchen.'] },
+  ei: { why: 'In Indian English "gate" is often one flat sound, close to "get". Americans glide from "e" up to "ee".' },
+  ou: { why: '"Go" is often a flat "oh", close to the vowel in "saw". Americans start with rounded lips and glide to a light "oo".',
+    how: 'Start with rounded lips at "oh", then close them to a small circle: "goh-oo". Do not open your mouth wide.' }
+};
+
+// Stress hunter: words left out, and words stressed or spelled the American way.
+const US_STRESS_SKIP = ['advertisement', 'analyse', 'ballet', 'garage', 'magazine'];
+const US_STRESS_ADD = 'ad·ver·TISE·ment AN·a·lyze bal·LET ga·RAGE bro·CHURE mas·SAGE vac·CINE LAB·o·ra·to·ry FRUS·trate WEEK·end';
+const US_STRESS_NOTES = {
+  advertisement: 'Most Americans say ad·ver·TISE·ment. British English says ad·VER·tise·ment. The verb is AD·ver·tise in both.',
+  analyze: 'The verb AN·a·lyze stresses the first part, but the noun moves the beat: a·NAL·y·sis. Word families often shift stress like this.',
+  analysis: 'The noun a·NAL·y·sis stresses the second part, but the verb is AN·a·lyze. Word families often shift stress like this.',
+  ballet: 'Americans stress the end, as in French: bal·LET. British English says BAL·let.',
+  garage: 'Americans stress the end, as in French: ga·RAGE. British English says GA·rage.',
+  brochure: 'Americans stress the end, as in French: bro·CHURE. British English says BRO·chure.',
+  massage: 'Americans stress the end, as in French: mas·SAGE. British English says MAS·sage.',
+  vaccine: 'Americans usually stress the end: vac·CINE. British English says VAC·cine.',
+  laboratory: 'Americans put the beat on the first part: LAB·o·ra·to·ry. British English says la·BOR·a·to·ry.',
+  frustrate: 'Americans put the beat on the first part: FRUS·trate. British English says frus·TRATE.',
+  weekend: 'Americans put the beat on the first part: WEEK·end. British English usually says week·END.',
+  comfortable: 'The beat stays on COM, as in "comfort", because -able never takes the stress. Americans squeeze it to three beats: "KUMF-ter-bl".',
+  vegetable: 'The beat is on VEG, and the rest is squeezed into three beats: "VEJ-tuh-bl". The second e is not said.',
+  chocolate: 'The beat is on CHOC, and the middle is squeezed away: "CHAWK-lit", two beats.'
+};
+
+// Silent letters: many Americans do say the L in calm, palm and psalm.
+const US_SILENT_SKIP = ['calm', 'palm', 'psalm', 'honour'];
+const US_SILENT_ADD = '[h]onor [h]erb';
+const usSilentRule = s => s.replace('-alk, -alm, -alf and -ould words (walk, calm, half, could)', '-alk, -alf and -ould words (walk, half, could)')
+  .replace('hour, honest, honour, heir', 'hour, honest, honor, heir, and herb in American English')
+  .replace('(psychology, psalm)', '(psychology)');
+
+// Spelling bee: entries that need more than the American spelling, by British word: [word, meaning, sentence].
+const US_SPELL = {
+  centre: ['center', 'the middle', 'The store is in the center of town.'],
+  travelled: ['traveled', 'went on a trip', 'We traveled to Boston by train.'],
+  knee: ['knee', 'the middle joint of your leg', 'I hurt my knee playing soccer.'],
+  island: ['island', 'land with water all around it', 'Sri Lanka is an island.'],
+  necessary: ['necessary', 'needed', 'Is it necessary to make a reservation?'],
+  calendar: ['calendar', 'a chart of days and months', 'Put the date on your calendar.'],
+  across: ['across', 'from one side to the other', 'Walk across the street carefully.'],
+  accommodation: ['accommodation', 'a place to stay', 'The price includes food and accommodation.'],
+  questionnaire: ['questionnaire', 'a list of questions', 'Please fill out the questionnaire.'],
+  privilege: ['privilege', 'a special right or honor', 'It is a privilege to be here.'],
+  parliament: ['legislature', 'the group that makes a state\'s laws', 'The legislature will vote today.'],
+  queue: ['queue', 'people or tasks waiting for their turn', 'Your call is in the queue.'],
+  aesthetic: ['Connecticut', 'a state in New England', 'They live in Connecticut.'],
+  licence: ['license', 'an official paper that lets you do something', 'Show me your driver\'s license.'],
+  Worcestershire: ['Worcestershire', 'a spicy brown sauce', 'Add a dash of Worcestershire sauce.'],
+  Leicester: ['Massachusetts', 'the state where Boston is', 'Boston is in Massachusetts.']
+};
+// From an entry of SPELL_WORDS to the American one. `other` is the British spelling, when it differs.
+function usSpellWord([w, m, ex, us]) {
+  if (US_SPELL[w]) { const [w2, m2, ex2] = US_SPELL[w]; return { w: w2, m: m2, ex: ex2, other: us ? w : '' }; }
+  return us ? { w: us, m, ex: ex.replace(w, us), other: w } : { w, m, ex, other: '' };
+}
+
+// ---------- IELTS and TOEFL questions ----------
+// The same questions in American words and spellings, longest phrases first.
+const US_EXAM_WORDS = [
+  ['live in the city centre or on the edge of a city', 'live downtown or on the edge of a city'],
+  ['ask a librarian to check the catalogue', 'ask a librarian to check the catalog'],
+  ['Please collect your order from the end', 'Please pick up your order at the end'],
+  ['can be booked online, but please cancel your booking', 'can be reserved online, but please cancel your reservation'],
+  ['are ready to collect', 'are ready to pick up'],
+  ['the advice desk', 'the help desk'],
+  ['with your student card', 'with your student ID'], ['Your student cards', 'Your student ID cards'],
+  ['switch your phone off', 'turn your phone off'],
+  ['public transport ', 'public transportation '],
+  ['a house or a flat', 'a house or an apartment'],
+  ['Home and accommodation', 'Home and housing'],
+  ['Mobile phones', 'Cell phones'],
+  ['a book, film or series', 'a book, movie or series'], ['films and video', 'movies and video'], ['films and series', 'movies and series'], ['film-makers', 'filmmakers'],
+  ['a journey', 'a trip'], ['this journey', 'this trip'], ['you travelled', 'you traveled'],
+  ['straight away', 'right away'], ['timetable', 'schedule'], ['afterwards', 'afterward'],
+  ['favourite', 'favorite'], ['centre', 'center']
+];
+const usExamText = t => US_EXAM_WORDS.reduce((s, [uk, us]) => s.split(uk).join(us), t);
+const usExam = x => typeof x === 'string' ? usExamText(x) : Array.isArray(x) ? x.map(usExam)
+  : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, usExam(v)]));
 
 // ---------- Hear the difference ----------
 // The same words in both voices, one after the other.
@@ -293,14 +407,12 @@ function setAccent(a) {
   lv = loadLevels();
   selLevel = null;
   const active = id => document.getElementById('page-' + id).classList.contains('active');
-  // A practice phrase, recording or result from the other accent no longer fits.
-  // Play stays as it is: it is British either way.
-  if (!onBritishPage()) {
-    const fb = document.getElementById('feedbackResult');
-    if (fb) fb.remove();
-    if (currentAudioBlob) clearRecording();
-  }
-  if (!onBritishPage() && (activeSess || practiceMode === 'phrase')) leaveSession();
+  // A game, practice phrase, recording or result from the other accent no longer fits.
+  quitGame();
+  const fb = document.getElementById('feedbackResult');
+  if (fb) fb.remove();
+  if (currentAudioBlob) clearRecording();
+  if (activeSess || practiceMode === 'phrase') leaveSession();
   else {
     const stale = !!activeSess || typeof selectedPhrase === 'number';
     activeSess = null;
@@ -310,7 +422,9 @@ function setAccent(a) {
   }
   renderGuide();
   afterGuideRender();
+  renderTopics();
   renderHome();
+  renderPlay();
   renderLevels();
   updateReadLock();
   updateStats();

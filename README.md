@@ -5,8 +5,8 @@ Gemini to start, Microsoft Azure optional): an overall score, accuracy, fluency
 and completeness, a colour for every word, and coaching tips.
 
 - Live: https://englishspear.com/
-- UK or US accent: the learner picks one at the top of the page. The voices, scoring, tips, all
-  seven levels, the guide and the coach follow it, and scores are kept apart. Play is British only.
+- UK or US accent: the learner picks one at the top of the page. Everything follows
+  it: voices, scoring, tips, levels, games, exam questions, the guide and the coach. Scores are kept apart.
 - IELTS & TOEFL page: timed speaking practice tests (IELTS-style Parts 1-3 with a cue card;
   TOEFL-style Listen and Repeat and 45-second interview answers) with feedback on fluency,
   pace, filler words, pronunciation and grammar. Not affiliated with IELTS or ETS.
@@ -23,7 +23,7 @@ and completeness, a colour for every word, and coaching tips.
 | File | What it is |
 | --- | --- |
 | `index.html` | The app (pages, styles, logic) |
-| `accent.js` | The UK / US choice, and everything American: phrases, levels, tips and the US Guide |
+| `accent.js` | The UK / US choice, and everything American: phrases, levels, tips, games, exam wording and the US Guide |
 | `documents.js` | The Documents page: reading files, questions about a document, and rehearsals |
 | `config.js` | Where the scoring server lives (no secrets) |
 | `server/token-worker.js` | Tiny Cloudflare Worker that keeps the keys private: sends recordings to Gemini, or hands out short-lived Azure tokens |

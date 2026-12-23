@@ -1419,7 +1419,6 @@
   .accent-cards b { font: 700 21px 'Playfair Display', serif; }
   .accent-cards span { font-size: 14px; color: var(--ink-muted); line-height: 1.45; flex: 1; }
   .accent-cards .action-btn { justify-content: center; min-height: 44px; }
-  .accent-note { background: var(--gold-pale); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 14px; color: var(--ink); max-width: 44em; }
   .hear-both { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-muted); }
   .rec-accent { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; margin-right: 6px; color: var(--ink-muted); }
   .accent-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -1522,7 +1521,7 @@
       <div class="home-steps">
         <div><b>Listen</b><span>Hear the Tutor voice say each phrase, at normal or slow speed.</span></div>
         <div><b>Record</b><span>Say it yourself. Five phrases per session, about 10 minutes.</span></div>
-        <div><b>See your score</b><span>Every word is coloured green, amber or red, with an overall score.</span></div>
+        <div><b>See your score</b><span>Every word is <span class="only-uk">coloured</span><span class="only-us">colored</span> green, amber or red, with an overall score.</span></div>
         <div><b>Fix and move on</b><span>Follow the coach's tip. Score 75 or more to unlock the next session.</span></div>
       </div>
     </div>
@@ -1592,7 +1591,7 @@
     <div class="card" id="practiceCard">
       <div id="sessionBar" style="display:none"></div>
       <div class="mode-switch">
-        <button class="mode-btn active" id="modePhrase" onclick="setPracticeMode('phrase')">Practise a phrase</button>
+        <button class="mode-btn active" id="modePhrase" onclick="setPracticeMode('phrase')"><span class="only-uk">Practise</span><span class="only-us">Practice</span> a phrase</button>
         <button class="mode-btn" id="modeFree" onclick="setPracticeMode('free')">🗣 Free talk</button>
       </div>
 
@@ -1606,7 +1605,7 @@
           <div class="phrase-grid" id="phraseGrid"></div>
         </div>
         <div id="customInputArea" style="display:none;margin-bottom:0.75rem;">
-          <input type="text" id="customPhraseInput" placeholder="Type any sentence to practise..."
+          <input type="text" id="customPhraseInput" placeholder="Type any sentence to say..."
             style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--cream);outline:none;color:var(--ink)">
           <button class="action-btn primary" style="margin-top:8px" onclick="useCustomPhrase()">Use This Phrase</button>
         </div>
@@ -1676,7 +1675,7 @@
     </div>
 
     <div id="reportReady" class="card" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid var(--gold)">
-      <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to practise next.</span></div>
+      <div><b>📈 Your progress report is ready.</b> <span style="color:var(--ink-muted);font-size:14px">See how you've improved and what to <span class="only-uk">practise</span><span class="only-us">practice</span> next.</span></div>
       <button class="action-btn primary" onclick="document.getElementById('tab-progress').click()">See my report</button>
     </div>
 
@@ -1690,7 +1689,6 @@
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Play and drill</h2>
     <p style="color:var(--ink-muted);font-size:15px">Keep your streak alive with a few minutes a day: quick games for your ear and voice, and drills for the sounds Indian speakers find hardest.</p>
-    <p class="accent-note only-us">Play is in British English for now: British voice, British scoring, and scores saved under UK.</p>
   </div>
   <div class="container">
     <div class="card pl-stage" id="gameStage" style="display:none"></div>
@@ -1833,12 +1831,12 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v31</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v32</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
   <div class="spinner"></div>
-  <div class="loading-text" id="loadingText">Analysing your pronunciation...</div>
+  <div class="loading-text" id="loadingText"><span class="only-uk">Analysing</span><span class="only-us">Analyzing</span> your pronunciation...</div>
 </div>
 
 <script src="accent.js"></script>
@@ -2531,7 +2529,7 @@ function itemsFromExample(ex) {
 }
 
 function listHtml(rows) {
-  return `<div class="mouth-list">${rows.map(([a, d, ex]) => `<div class="mouth-row tappable" onclick="openListRow(this)" data-title="${escapeHtml(a)}" data-how="${escapeHtml(d)}" data-ex="${escapeHtml(ex)}"><div><b>${a}</b><div class="row-go">Practise ›</div></div><div>${d}<br><i style="color:var(--gold)">${ex}</i></div></div>`).join('')}</div>`;
+  return `<div class="mouth-list">${rows.map(([a, d, ex]) => `<div class="mouth-row tappable" onclick="openListRow(this)" data-title="${escapeHtml(a)}" data-how="${escapeHtml(d)}" data-ex="${escapeHtml(ex)}"><div><b>${a}</b><div class="row-go">${localSpelling('Practise')} ›</div></div><div>${d}<br><i style="color:var(--gold)">${ex}</i></div></div>`).join('')}</div>`;
 }
 
 function mouthMotionHtml() {
@@ -2805,7 +2803,7 @@ function openDock(opts, anchorEl) {
       <div class="mouth-controls"><button class="action-btn" onclick="mouthPlay('dock', [${jsArg(dock.sym)}], ${jsArg(dock.sym)})">▶ Watch the mouth</button>
       <label class="slow-toggle"><input type="checkbox" ${mouthSlow ? 'checked' : ''} onchange="mouthSlow = this.checked"> Slow</label></div>` : ''}
     ${dock.sym ? `<div class="mouth-controls"><button class="action-btn primary" onclick="playSound(${jsArg(dock.sym)})">🔊 Hear /${escapeHtml(dock.sym)}/</button></div>` : ''}
-    <div class="ipa-group">Tap to practise</div>
+    <div class="ipa-group">Tap to ${localSpelling('practise')}</div>
     <div class="chip-row dock-items">${dock.items.map((it, i) => `<button class="sym-chip word" data-i="${i}" onclick="dockPick(${i}, true)">${escapeHtml(it.label || it.text)}</button>`).join('')}</div>
     <div id="dockRecorder"></div>
     ${dock.list ? `<div class="drill-nav"><button class="action-btn" onclick="dockStep(-1)">‹ Previous ${dock.listName}</button><button class="action-btn" onclick="dockStep(1)">Next ${dock.listName} ›</button></div>` : ''}`;
@@ -2834,7 +2832,7 @@ function dockPick(i, speak) {
     <div class="phrase-main">"${escapeHtml(it.text)}"</div>
     ${it.ipa ? `<div class="phrase-ipa">${escapeHtml(it.ipa)}</div>` : ''}
     <div class="phrase-tip">${escapeHtml(it.tip || 'Listen to the tutor, then record yourself.')}</div>
-    ${accentNow() === 'us' ? compareRowHtml(it.text) : ''}`;
+    ${accent === 'us' ? compareRowHtml(it.text) : ''}`;
   if (speak) speakBritish(it.text.slice(0, 300), document.getElementById('tutorBtn'), { toggle: true });
 }
 
@@ -2849,7 +2847,7 @@ function dockStep(delta) {
 
 const ALL_SYMS = Object.values(IPA_SOUNDS).flat().map(([s]) => s);
 // The same symbol can be a different sound in each accent, so each has its own list.
-const soundInfoNow = () => accentNow() === 'us' ? US_SOUND_INFO : SOUND_INFO;
+const soundInfoNow = () => accent === 'us' ? US_SOUND_INFO : SOUND_INFO;
 
 function openSound(sym, anchorEl) {
   const info = soundInfoNow()[sym];
@@ -2857,7 +2855,7 @@ function openSound(sym, anchorEl) {
   document.querySelectorAll('.ipa-key.selected, .sym-chip.selected, .sound-card.selected').forEach(b => b.classList.remove('selected'));
   if (anchorEl && anchorEl.matches && anchorEl.matches('.ipa-key, .sym-chip, .sound-card')) anchorEl.classList.add('selected');
   const [name, how, words, sentence] = info;
-  const syms = accentNow() === 'us' ? Object.keys(US_SOUND_INFO) : ALL_SYMS;
+  const syms = accent === 'us' ? Object.keys(US_SOUND_INFO) : ALL_SYMS;
   const pos = syms.indexOf(sym);
   openDock({
     sym, title: name, how,
@@ -2992,7 +2990,7 @@ function updatePickerLabels() {
     ? 'Phrase ' + (selectedPhrase + 1) + '/' + PHRASES.length + ' · ' + PHRASES[selectedPhrase].category
     : 'Choose a phrase (' + PHRASES.length + ')';
   const tl = document.getElementById('topicToggleLabel');
-  if (tl) tl.textContent = freeTalkTopic ? 'Topic: ' + freeTalkTopic : 'Choose a topic (' + TOPICS.length + ')';
+  if (tl) tl.textContent = freeTalkTopic ? 'Topic: ' + freeTalkTopic : 'Choose a topic (' + freeTopics().length + ')';
 }
 
 function placeUnderPractice(div) {
@@ -3018,7 +3016,7 @@ function coachHtml(coach) {
   const drills = (coach.drills || []).map((d, i) => `
     <div class="drill">
       <div><div class="drill-text">"${escapeHtml(d.text)}"</div><div class="drill-focus">${escapeHtml(d.focus || '')}</div></div>
-      <button class="action-btn" data-drill="${escapeHtml(d.text)}" onclick="practiseDrill(this.dataset.drill)">Practise</button>
+      <button class="action-btn" data-drill="${escapeHtml(d.text)}" onclick="practiseDrill(this.dataset.drill)">${localSpelling('Practise')}</button>
     </div>`).join('');
   return `
     <div class="coach-box">
@@ -3137,7 +3135,7 @@ function renderWordOfDay() {
     <div style="margin-top:0.5rem;font-size:15px;color:var(--ink)">${escapeHtml(e.m)}</div>
     <div style="margin-top:0.25rem;font-size:14px;color:var(--ink-muted);font-style:italic">"${escapeHtml(e.ex)}"</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:0.75rem">
-      <button class="action-btn primary" onclick="practiseWordOfDay()">Practise saying it</button>
+      <button class="action-btn primary" onclick="practiseWordOfDay()">${localSpelling('Practise')} saying it</button>
       <span class="wotd-status ${used ? 'done' : ''}">${used ? '✓ You used it in free talk today. Splendid!' : 'Challenge: use it in a free talk today.'}</span>
     </div>`;
 }
@@ -3215,7 +3213,7 @@ async function playClip(url, token, onstart) {
 }
 
 // The Azure voice for some text, or null when the app uses the device's own voice.
-function voiceClip(text, voice, speed, acc = accentNow()) {
+function voiceClip(text, voice, speed, acc = accent) {
   const key = acc + ':' + voice + ':' + speed + ':' + text;
   if (!ttsCache[key]) {
     ttsCache[key] = (async () => {
@@ -3249,7 +3247,7 @@ document.addEventListener('pointerdown', warmVoice, { passive: true });
 async function speakBritish(text, btn, opts = {}) {
   const voice = opts.voice || tutorVoice;
   const speed = TUTOR_SPEEDS.includes(opts.speed) ? opts.speed : tutorSpeed;
-  const acc = opts.accent || accentNow();
+  const acc = opts.accent || accent;
   const toggle = !!opts.toggle;
   if (toggle && btn && ttsPlayingBtn === btn) { stopSpeaking(); return; } // second tap stops
   stopSpeaking();
@@ -3282,7 +3280,7 @@ const SOUND_FILES = {
 };
 const soundClips = {};
 function soundClip(sym) {
-  const file = (accentNow() === 'us' ? US_SOUND_FILES : SOUND_FILES)[sym];
+  const file = (accent === 'us' ? US_SOUND_FILES : SOUND_FILES)[sym];
   if (!soundClips[file]) {
     soundClips[file] = fetch('sounds/' + file + '.mp3')
       .then(r => { if (!r.ok) throw new Error('sound-' + r.status); return r.blob(); })
@@ -3410,7 +3408,7 @@ function refreshTutorVoice() {
   document.getElementById('tutorBtn').textContent = '🔊 ' + (usOn ? accentInfo().short + ' ' : '') + 'Tutor voice';
   const fixed = practiceMode === 'free' && lastFreeTalkRecord && lastFreeTalkRecord.grammar && (lastFreeTalkRecord.grammar.corrections || []).length;
   document.getElementById('tutorNote').textContent = practiceMode === 'free'
-    ? 'Hear your free talk spoken in ' + (accentNow() === 'us' ? 'American English' : 'RP') + (fixed ? ', with the grammar fixed.' : '.')
+    ? 'Hear your free talk spoken in ' + (accent === 'us' ? 'American English' : 'RP') + (fixed ? ', with the grammar fixed.' : '.')
     : 'Listen first, then copy the tutor’s rhythm, stress and melody.';
 }
 
@@ -3947,7 +3945,7 @@ function arrayBufferToBase64(buf) {
 }
 
 async function assessWithGemini(blob, phrase, mode) {
-  if (!serverKnowsAccent(cachedEngine, accentNow())) throw Object.assign(new Error('us-not-ready'), { userMessage: "American scoring isn't switched on yet. Please use UK for now." });
+  if (!serverKnowsAccent(cachedEngine, accent)) throw Object.assign(new Error('us-not-ready'), { userMessage: "American scoring isn't switched on yet. Please use UK for now." });
   let pcm = await blobToPcm16k(blob);
   const maxBytes = GEMINI_MAX_SCORED_SECONDS * 16000 * 2;
   if (pcm.byteLength > maxBytes) {
@@ -3958,7 +3956,7 @@ async function assessWithGemini(blob, phrase, mode) {
   const res = await fetch(scoringServerUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase, mode: mode || 'phrase', accent: accentNow() })
+    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase, mode: mode || 'phrase', accent: accent })
   });
   if (!res.ok) throw await serverError(res);
   const data = await res.json();
@@ -3984,7 +3982,7 @@ async function assessWithAzure(blob, referenceText, token, region) {
     sdk.PronunciationAssessmentGranularity.Phoneme,
     true // enableMiscue: spot skipped or extra words
   );
-  if (soundChecksOn && accentNow() === 'us') { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
+  if (soundChecksOn && accent === 'us') { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
   paConfig.applyTo(recognizer);
 
@@ -4026,7 +4024,7 @@ function mergePassageSegments(segments, referenceText) {
 
   const words = [], matched = new Set();
   let right = 0, accSum = 0, accN = 0;
-  alignWords(want.map(x => x.t), said.map(x => x.t)).forEach(([op, i, j]) => {
+  alignWords(want.map(x => sameSpelling(x.t)), said.map(x => sameSpelling(x.t))).forEach(([op, i, j]) => {
     if (op === '-') { words.push({ Word: want[i].t, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Omission' } }); accN++; return; }
     const { w, first } = said[j];
     if (op === '=') {
@@ -4407,7 +4405,7 @@ function freeTalkResult(score, scores, words, heard, engine) {
     .filter(w => { const k = w.word.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
   let summary = grade === 'excellent' ? `Excellent. You spoke clearly and very close to standard ${accentInfo().word} pronunciation.`
     : grade === 'good' ? 'Good work. You were easy to understand; a few words need polishing.'
-    : 'A good start. Several words weren\'t clear yet; the ones below are worth practising.';
+    : 'A good start. Several words weren\'t clear yet; the ones below are worth ' + localSpelling('practising.');
   summary += ` You said ${words.length} word${words.length === 1 ? '' : 's'}.`;
   const tips = weak.slice(0, 3).map(w => hintForWord(w.word));
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Think of your next idea before you start the sentence, and link your words smoothly.');
@@ -4441,7 +4439,7 @@ const RP_WORD_HINTS = [
 
 function hintForWord(word) {
   const w = word.toLowerCase().replace(/[^a-z']/g, '');
-  return (accentNow() === 'us' ? US_WORD_HINTS : RP_WORD_HINTS).find(h => h.test(w)).tip(word);
+  return (accent === 'us' ? US_WORD_HINTS : RP_WORD_HINTS).find(h => h.test(w)).tip(word);
 }
 
 // Build the feedback card's content from Gemini's scores.
@@ -4563,7 +4561,7 @@ async function analyzeRecording() {
     try { feedback.prosody = analyzeProsody(pcm16k, feedback.timed || []); } catch (e) { console.warn('Intonation check failed', e); }
     try { feedback.fillers = analyzeFillers(pcm16k, feedback.timed || [], feedback.heard, seconds, practiceMode !== 'free'); } catch (e) { console.warn('Ah-counter failed', e); }
     delete feedback.timed;
-    if (soundChecksOn && accentNow() === 'us' && feedback.azureWords) {
+    if (soundChecksOn && accent === 'us' && feedback.azureWords) {
       try { await loadSoundChecks(); feedback.keySounds = keySoundChecks(pcm16k, feedback.azureWords); } catch (e) { console.warn('Key sound checks failed', e); }
     }
     const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
@@ -4606,7 +4604,7 @@ function showMicHelp(heardSomething, level) {
       ${heardSomething ? "We couldn't make out any words" : 'Your microphone recorded silence'}
     </div>
     <div style="font-size:14px;color:var(--ink-muted);line-height:1.6;margin-bottom:0.75rem">
-      ${heardSomething ? 'The recording reached the scorer, but no words from the phrase were recognised.' : 'Nothing was sent for scoring, and no score was saved.'}
+      ${heardSomething ? 'The recording reached the scorer, but no words from the phrase were ' + localSpelling('recognised.') : 'Nothing was sent for scoring, and no score was saved.'}
       Try these, then record again and press <b>Play Back</b> to check you can hear yourself:
     </div>
     <ul class="tip-list">
@@ -4714,6 +4712,7 @@ const TOPICS = [
   { t: 'Explain your job to a child', hint: 'Keep it simple and clear' },
   { t: 'The best meal you have had', hint: 'Where, when, and what made it special' },
 ];
+const freeTopics = () => TOPICS.map(x => ({ ...x, t: localSpelling(x.t) }));
 let practiceMode = 'phrase';
 let freeTalkTopic = '';
 
@@ -4748,20 +4747,20 @@ function resetPhraseDisplay(text) {
 }
 
 function renderTopics() {
-  document.getElementById('topicGrid').innerHTML = TOPICS.map((t, i) => `
+  document.getElementById('topicGrid').innerHTML = freeTopics().map((t, i) => `
     <button class="topic-btn ${freeTalkTopic === t.t ? 'selected' : ''}" onclick="chooseTopic(${i})">${escapeHtml(t.t)}<small>${escapeHtml(t.hint)}</small></button>`).join('');
 }
 
 function chooseTopic(i) {
-  freeTalkTopic = TOPICS[i].t;
+  freeTalkTopic = freeTopics()[i].t;
   renderTopics();
   closePickers();
   updatePickerLabels();
-  showFreeTalkTopic(TOPICS[i].hint);
+  showFreeTalkTopic(freeTopics()[i].hint);
 }
 
 function pickRandomTopic() {
-  chooseTopic(Math.floor(Math.random() * TOPICS.length));
+  chooseTopic(Math.floor(Math.random() * freeTopics().length));
 }
 
 function useCustomTopic() {
@@ -4775,7 +4774,7 @@ function useCustomTopic() {
 }
 
 function showFreeTalkTopic(hint) {
-  const t = TOPICS.find(x => x.t === freeTalkTopic);
+  const t = freeTopics().find(x => x.t === freeTalkTopic);
   hint = hint || (t && t.hint) || 'Say whatever comes to mind';
   document.getElementById('currentPhraseDisplay').innerHTML = `
     <div class="phrase-main">${escapeHtml(freeTalkTopic)}</div>
@@ -4795,7 +4794,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
   const record = {
     id: Date.now(),
     phrase: phraseText,
-    accent: accentNow(),
+    accent: accent,
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
     duration: seconds,
@@ -4828,7 +4827,7 @@ function saveFeedbackAndShow(phraseText, feedback) {
 
 function showFeedbackModal(record) {
   const gradeClass = record.grade === 'excellent' ? 'excellent' : record.grade === 'good' ? 'good' : 'needs-work';
-  const gradeLabel = record.grade === 'excellent' ? '⭐ Excellent' : record.grade === 'good' ? '👍 Good' : '📚 Keep Practising';
+  const gradeLabel = record.grade === 'excellent' ? '⭐ Excellent' : record.grade === 'good' ? '👍 Good' : '📚 Keep ' + localSpelling('Practising');
 
   const existing = document.getElementById('feedbackResult');
   if (existing) existing.remove();
@@ -5066,7 +5065,7 @@ function coachReportHtml(rep) {
       ${list('Your plan for the next 5 days', rep.plan)}
       ${rep.drills && rep.drills.length ? `<div class="rep-sub">Drills</div>${rep.drills.map(d => `
         <div class="drill"><div><div class="drill-text">"${escapeHtml(d.text)}"</div><div class="drill-focus">${escapeHtml(d.focus || '')}</div></div>
-        <button class="action-btn" data-drill="${escapeHtml(d.text)}" onclick="practiseDrill(this.dataset.drill)">Practise</button></div>`).join('')}` : ''}
+        <button class="action-btn" data-drill="${escapeHtml(d.text)}" onclick="practiseDrill(this.dataset.drill)">${localSpelling('Practise')}</button></div>`).join('')}` : ''}
       <div style="font-size:11px;color:var(--ink-light);margin-top:0.75rem">Written ${escapeHtml(rep.date || '')} from ${rep.days} practice day${rep.days === 1 ? '' : 's'}.</div>
     </div>`;
 }
@@ -5082,7 +5081,7 @@ function renderReport() {
   const unlocked = st.practiceDays >= REPORT_DAYS_TO_UNLOCK;
   const saved = JSON.parse(localStorage.getItem(accentInfo(accent).reportKey) || 'null');
   box.innerHTML = `
-    ${unlocked ? '' : `<div class="rep-unlock">Practise on <b>${REPORT_DAYS_TO_UNLOCK - st.practiceDays} more day${REPORT_DAYS_TO_UNLOCK - st.practiceDays === 1 ? '' : 's'}</b> for your full 5-day report (${st.practiceDays} of ${REPORT_DAYS_TO_UNLOCK} so far).</div>`}
+    ${unlocked ? '' : `<div class="rep-unlock">${localSpelling('Practise')} on <b>${REPORT_DAYS_TO_UNLOCK - st.practiceDays} more day${REPORT_DAYS_TO_UNLOCK - st.practiceDays === 1 ? '' : 's'}</b> for your full 5-day report (${st.practiceDays} of ${REPORT_DAYS_TO_UNLOCK} so far).</div>`}
     ${reportStatsHtml(st)}
     <div style="margin-top:1.25rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <button class="action-btn primary" id="reportBtn" onclick="getCoachReport()">${unlocked ? "Get my coach's report" : "Get an early coach's report"}</button>
@@ -5201,8 +5200,8 @@ function renderProgress() {
     { icon: "💯", name: "Perfectionist", desc: "Score 95+", earned: scored.some(r => r.score >= 95) },
     { icon: "🔥", name: "On Fire", desc: "3-day streak", earned: streakInfo().best >= 3 },
     { icon: "📅", name: "Week Warrior", desc: "7-day streak", earned: streakInfo().best >= 7 },
-    { icon: "🎮", name: "Game Player", desc: "Finish every game", earned: GAMES.every(g => typeof play.best[g.id] === 'number') },
-    { icon: "🇮🇳", name: "Sound Fixer", desc: "Pass 3 sound drills", earned: Object.keys(play.drills).length >= 3 },
+    { icon: "🎮", name: "Game Player", desc: "Finish every game", earned: GAMES.every(g => typeof playRecord().best[g.id] === 'number') },
+    { icon: "🇮🇳", name: "Sound Fixer", desc: "Pass 3 sound drills", earned: Object.keys(playRecord().drills).length >= 3 },
   ];
 
   document.getElementById('badgeGrid').innerHTML = badges.map(b => `
@@ -5239,13 +5238,13 @@ function renderGuide() {
               <div class="sound-name">${s.name}</div>
               <div class="sound-example">${s.ex}</div>
               <div class="sound-tip">${s.tip}</div>
-              <div class="row-go">Practise ›</div>
+              <div class="row-go">${localSpelling('Practise')} ›</div>
             </div>
           `).join('')}
         </div>` : ''}
         ${section.html ? section.html() : ''}
         ${section.drills ? `<button class="action-btn primary" style="margin-top:14px" onclick="practiceThisSection(${i}, this)">
-          Practise These Sounds ↗ <span style="opacity:0.8;font-weight:400">(${section.drills.length} drills)</span>
+          ${localSpelling('Practise')} These Sounds ↗ <span style="opacity:0.8;font-weight:400">(${section.drills.length} drills)</span>
         </button>` : ''}
       </div>
     </div>`;
@@ -5404,7 +5403,7 @@ function sentenceResultHtml(s, i, many) {
       ${s.natural && !same(s.natural, s.corrected) ? `<div class="rep-sub">More natural in ${accentInfo().english}</div><div class="sc-corrected">${escapeHtml(s.natural)}</div>` : ''}
       <div class="sc-actions">
         <button class="action-btn" onclick="speakBritish(sentenceResults[${i}].corrected.slice(0, 300), this, { toggle: true })">🔊 Hear it</button>
-        <button class="action-btn" onclick="practiseSentence(${i}, this)">🎙 Practise saying it</button>
+        <button class="action-btn" onclick="practiseSentence(${i}, this)">🎙 ${localSpelling('Practise')} saying it</button>
       </div>
     </div>`;
 }
@@ -5430,11 +5429,11 @@ async function checkSentence() {
   btn.disabled = true;
   out.innerHTML = '<div class="sc-card coach-loading">Reading your sentence...</div>';
   try {
-    if (accentNow() === 'us' && !serverKnowsAccent(await getEngine(), 'us')) { say('The sentence checker isn’t switched on for American English yet.'); return; }
+    if (accent === 'us' && !serverKnowsAccent(await getEngine(), 'us')) { say('The sentence checker isn’t switched on for American English yet.'); return; }
     const res = await fetch(scoringServerUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'sentence', text, accent: accentNow() })
+      body: JSON.stringify({ kind: 'sentence', text, accent: accent })
     });
     let data = {};
     try { data = await res.json(); } catch {}
@@ -6291,8 +6290,10 @@ async function fetchFreeDictionary(w) {
     if (d.definition) senses.push({ pos: m.partOfSpeech || '', def: d.definition, ex: d.example || '' });
   })));
   if (!senses.length) return null;
+  // The dictionary's own sound spelling is often British, so in American mode use only one marked as American.
+  const usPh = data.flatMap(e => e.phonetics || []).find(x => x.text && /-us\./.test(x.audio || ''));
   const ph = data.map(e => e.phonetic || ((e.phonetics || []).find(x => x.text) || {}).text).find(Boolean) || '';
-  return { word: data[0].word || w, phonetic: ph, senses, source: 'Free Dictionary' };
+  return { word: data[0].word || w, phonetic: ph, usPhonetic: usPh ? usPh.text : '', senses, source: 'Free Dictionary' };
 }
 
 async function fetchWiktionary(w) {
@@ -6374,7 +6375,8 @@ async function showWordTip(w, passageIdx) {
     // Show up to 3 meanings, at most 2 for one part of speech, so it stays short.
     const picked = [], per = {};
     r.senses.forEach(x => { if (picked.length < 3 && (per[x.pos] || 0) < 2) { picked.push(x); per[x.pos] = (per[x.pos] || 0) + 1; } });
-    body = `${r.phonetic ? `<span class="wt-ph">${escapeHtml(r.phonetic)}</span>` : ''}
+    const ph = accent === 'us' ? r.usPhonetic : r.phonetic;
+    body = `${ph ? `<span class="wt-ph">${escapeHtml(ph)}</span>` : ''}
       ${r.word.toLowerCase() !== word.toLowerCase() ? `<span class="wt-base">from "${escapeHtml(r.word)}"</span>` : ''}
       <ol>${picked.map(x => `<li>${x.pos ? `<i>${escapeHtml(x.pos)}</i> ` : ''}${escapeHtml(x.def)}${x.ex ? `<span class="wt-ex">“${escapeHtml(x.ex)}”</span>` : ''}</li>`).join('')}</ol>
       <small class="wt-src">From ${r.source}</small>`;
@@ -6445,7 +6447,7 @@ function renderHome() {
   const us = accent !== 'us' ? {} : {
     'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.'
   };
-  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practise, grammar lessons and a sentence checker.', p] : [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practice, grammar lessons and a sentence checker.', p] : [t, us[t] || localSpelling(d), p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
   if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
 }
@@ -6494,10 +6496,22 @@ function alignWords(a, b) {
   }
   return ops;
 }
+// One form for British and American spellings, so that "colour" heard as "color" counts as the same word.
+const SPELLING_PAIRS = { grey: 'gray', cheque: 'check', cheques: 'checks', programme: 'program', programmes: 'programs', licence: 'license', defence: 'defense', offence: 'offense',
+  pretence: 'pretense', practise: 'practice', practised: 'practiced', practising: 'practicing', jewellery: 'jewelry', plough: 'plow', tyre: 'tire', tyres: 'tires', moustache: 'mustache',
+  pyjamas: 'pajamas', cosy: 'cozy', mould: 'mold', skilful: 'skillful', fulfil: 'fulfill', enrol: 'enroll', judgement: 'judgment', ageing: 'aging', manoeuvre: 'maneuver', sceptical: 'skeptical' };
+function sameSpelling(w) {
+  return (SPELLING_PAIRS[w] || w)
+    .replace(/^(col|dishon|fav|hon|neighb|behavi|lab|harb|hum|rum|parl|vap|flav|endeav|arm|od|sav|splend|vig|val|cland|clam)our/, '$1or')
+    .replace(/^(cent|theat|met|lit|kilomet|centimet|fib|somb|lust|spect|calib|sab)re(s|d)?$/, '$1er$2')
+    .replace(/(i|y)z(e|ed|es|ing|er|ers|ation|ations)$/, '$1s$2')
+    .replace(/([aeo])ll(ed|ing|er|ers)$/, '$1l$2')
+    .replace(/logue(s)?$/, 'log$1');
+}
 function readingCheck(phrase, heard) {
   const a = normWords(phrase), b = normWords(heard);
   if (!a.length || !b.length || a.length > 250 || b.length > 320) return null;
-  const ops = alignWords(a, b).map(([o, i, j]) => [o, o === '+' ? b[j] : a[i]]);
+  const ops = alignWords(a.map(sameSpelling), b.map(sameSpelling)).map(([o, i, j]) => [o, o === '+' ? b[j] : a[i]]);
   // Pair up a skipped word with an added word next to it: that is a changed word.
   const out = { changed: [], added: [], skipped: [] };
   for (let k = 0; k < ops.length; k++) {
@@ -6543,6 +6557,11 @@ let play = (() => {
   try { return Object.assign({ days: {}, best: {}, drills: {}, seen: {}, seeded: false }, JSON.parse(localStorage.getItem('rp_play') || '{}')); }
   catch (e) { return { days: {}, best: {}, drills: {}, seen: {}, seeded: false }; }
 })();
+// Best scores, passed drills and words already seen are kept apart for each accent. The streak is shared.
+function playRecord() {
+  if (accent !== 'us') return play;
+  return play.us || (play.us = { best: {}, drills: {}, seen: {} });
+}
 function savePlay() { try { localStorage.setItem('rp_play', JSON.stringify(play)); } catch (e) {} }
 // Count practice days from recordings made before the streak existed.
 if (!play.seeded) {
@@ -6585,7 +6604,7 @@ function streakCardHtml() {
   }
   const g = Math.min(st.todayN, DAILY_GOAL);
   const head = st.cur === 0 ? 'Start a streak today'
-    : st.todayN ? `${st.cur}-day streak` : `${st.cur}-day streak: practise today to keep it`;
+    : st.todayN ? `${st.cur}-day streak` : `${st.cur}-day streak: ${localSpelling('practise')} today to keep it`;
   const sub = st.cur === 0 ? 'Play one game, finish a drill or score one recording, and come back tomorrow.'
     : `Best streak: ${st.best} day${st.best === 1 ? '' : 's'} · ${st.total} practice day${st.total === 1 ? '' : 's'} in all`;
   return `<div class="pl-flame ${st.todayN ? '' : 'cold'}"><span>🔥</span><b>${st.cur}</b><small>day${st.cur === 1 ? '' : 's'}</small></div>
@@ -6640,13 +6659,15 @@ const IE_DRILLS = [
     words: ['school', 'station', 'sport', 'speak', 'smile', 'street', 'spring', 'stop', 'small', 'snow'],
     phrases: ['Stop at the station on Spring Street.', 'Speak slowly and smile at the small school.', 'Sports stars stay strong.'] }
 ];
+const IE_DRILLS_US = IE_DRILLS.map(d => ({ ...d, ...US_DRILLS[d.id] }));
+const soundDrills = () => accent === 'us' ? IE_DRILLS_US : IE_DRILLS;
 let openDrillId = null;
 function renderDrills() {
   const list = document.getElementById('drillList');
   if (!list) return;
-  list.innerHTML = IE_DRILLS.map(d => `<button class="pl-drill ${openDrillId === d.id ? 'sel' : ''}" onclick="openDrill('${d.id}')"><b>${escapeHtml(d.t)} ${play.drills[d.id] ? '<span class="pl-tick">✓</span>' : ''}</b><small>${escapeHtml(d.sym)}</small></button>`).join('');
+  list.innerHTML = soundDrills().map(d => `<button class="pl-drill ${openDrillId === d.id ? 'sel' : ''}" onclick="openDrill('${d.id}')"><b>${escapeHtml(d.t)} ${playRecord().drills[d.id] ? '<span class="pl-tick">✓</span>' : ''}</b><small>${escapeHtml(d.sym)}</small></button>`).join('');
   const box = document.getElementById('drillDetail');
-  const d = IE_DRILLS.find(x => x.id === openDrillId);
+  const d = soundDrills().find(x => x.id === openDrillId);
   if (!d) { box.innerHTML = ''; return; }
   const hear = (w) => `<button onclick="speakBritish(${jsArg(w)}, this, { toggle: true })">🔊 ${escapeHtml(w)}</button>`;
   box.innerHTML = `<div class="pl-dd">
@@ -6657,7 +6678,7 @@ function renderDrills() {
     <div class="pl-pairs">${d.pairs ? d.pairs.map(([a, b]) => `<span class="pl-pair">${hear(a)}${hear(b)}</span>`).join('') : d.words.map(w => `<span class="pl-pair">${hear(w)}</span>`).join('')}</div>
     ${d.pairs ? `<div class="pl-row"><button class="action-btn primary" onclick="startGame('ear', '${d.id}')">🎧 Test your ear on these pairs</button>${speechOk() ? `<button class="action-btn" onclick="startGame('say', '${d.id}')">🎙 Say them back</button>` : ''}</div>` : ''}
     <div class="pl-lab">Record these sentences for a score</div>
-    ${d.phrases.map(p => `<div class="pl-sent"><span>${escapeHtml(p)}</span><div><button class="action-btn" onclick="speakBritish(${jsArg(p)}, this, { toggle: true })">🔊 Hear</button><button class="action-btn primary" onclick="practiseDrill(${jsArg(p)})">🎙 Practise</button></div></div>`).join('')}
+    ${d.phrases.map(p => `<div class="pl-sent"><span>${escapeHtml(p)}</span><div><button class="action-btn" onclick="speakBritish(${jsArg(p)}, this, { toggle: true })">🔊 Hear</button><button class="action-btn primary" onclick="practiseDrill(${jsArg(p)})">🎙 ${localSpelling('Practise')}</button></div></div>`).join('')}
   </div>`;
 }
 function openDrill(id) {
@@ -6669,7 +6690,14 @@ function openDrill(id) {
 
 // ========== GAMES ==========
 // Stress hunter: syllables split by "·", the stressed one in CAPITALS.
-const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·TEL COM·fort·a·ble VEG·e·ta·ble IN·ter·est·ing de·VEL·op de·VEL·op·ment ' +
+const stressList = text => text.split(/\s+/).map(m => {
+  const syl = m.split('·');
+  const lower = syl.map(s => s.toLowerCase());
+  // Names keep their capital letter.
+  if (['japanese', 'chinese', 'saturday', 'canada', 'canadian', 'america', 'italian', 'manchester'].includes(lower.join(''))) lower[0] = lower[0][0].toUpperCase() + lower[0].slice(1);
+  return { w: lower.join(''), syl: lower, ans: syl.findIndex(s => s === s.toUpperCase()) };
+});
+const STRESS_WORDS = stressList('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·TEL COM·fort·a·ble VEG·e·ta·ble IN·ter·est·ing de·VEL·op de·VEL·op·ment ' +
   'e·co·NOM·ic e·CON·o·my ba·NA·na com·PU·ter im·POR·tant ad·VER·tise·ment CAT·e·go·ry de·TER·mine en·gi·NEER ja·pa·NESE chi·NESE ' +
   'a·NAL·y·sis AN·a·lyse com·MIT·tee per·CEN·tage COL·league e·VENT HOS·pi·tal to·MOR·row NE·ces·sa·ry ex·EC·u·tive po·LICE ' +
   'CHOC·o·late ma·ga·ZINE MO·bile op·por·TU·ni·ty tech·NOL·o·gy un·der·STAND a·BIL·i·ty thir·TEEN THIR·ty fif·TEEN FIF·ty ' +
@@ -6679,13 +6707,8 @@ const STRESS_WORDS = ('PHO·to·graph pho·TO·gra·phy pho·to·GRA·phic ho·T
   'TA·ble WA·ter HAP·py MON·ey TEACH·er be·GIN re·LAX de·CIDE ex·PLAIN for·GET a·GREE en·JOY pre·FER COF·fee WIN·dow ' +
   'MOUN·tain BEAU·ti·ful DIF·fi·cult FAM·i·ly CHAR·ac·ter IN·ter·est GOV·ern·ment EN·ve·lope CAL·en·dar SAT·ur·day ' +
   'TEL·e·phone EX·er·cise CAN·a·da ca·NA·di·an a·MER·i·ca i·TAL·ian MAN·ches·ter ho·RI·zon GA·rage BAL·let em·BAR·rassed ' +
-  'IN·dus·try EV·i·dence ac·a·DEM·ic a·CAD·e·my OB·vi·ous·ly es·PE·cial·ly par·TIC·u·lar·ly DEF·i·nite·ly PROB·ab·ly').split(/\s+/).map(m => {
-  const syl = m.split('·');
-  const lower = syl.map(s => s.toLowerCase());
-  // Names keep their capital letter.
-  if (['japanese', 'chinese', 'saturday', 'canada', 'canadian', 'america', 'italian', 'manchester'].includes(lower.join(''))) lower[0] = lower[0][0].toUpperCase() + lower[0].slice(1);
-  return { w: lower.join(''), syl: lower, ans: syl.findIndex(s => s === s.toUpperCase()) };
-});
+  'IN·dus·try EV·i·dence ac·a·DEM·ic a·CAD·e·my OB·vi·ous·ly es·PE·cial·ly par·TIC·u·lar·ly DEF·i·nite·ly PROB·ab·ly');
+const STRESS_WORDS_US = STRESS_WORDS.filter(x => !US_STRESS_SKIP.includes(x.w)).concat(stressList(US_STRESS_ADD));
 // Endings that fix where the stress goes: the stress is `back` syllables from the end.
 const STRESS_RULES = [
   [/(tion|sion|cian)$/, 2, 'Words ending in -tion, -sion or -cian stress the syllable just before the ending: in·for·MA·tion.'],
@@ -6712,7 +6735,7 @@ const STRESS_NOTES = {
   family: 'Many everyday longer words put the beat on the first syllable and squeeze the rest: FAM·i·ly sounds like "FAM-lee".'
 };
 function stressRule(q) {
-  const note = STRESS_NOTES[q.w.toLowerCase()];
+  const w = q.w.toLowerCase(), note = (accent === 'us' && US_STRESS_NOTES[w]) || STRESS_NOTES[w];
   if (note) return note;
   if (q.w === 'thirteen' || q.w === 'fifteen') return 'Numbers that end in -teen stress the -teen. That is how people tell thir·TEEN from THIR·ty.';
   if (q.w === 'thirty' || q.w === 'fifty') return 'Numbers that end in -ty stress the first part. That is how people tell THIR·ty from thir·TEEN.';
@@ -6730,7 +6753,14 @@ function stressRule(q) {
   return 'The stressed part is louder, longer and higher than the others. Listen to the Tutor voice and copy that beat.';
 }
 // Silent letters: the silent ones are in [brackets].
-const SILENT_WORDS = ('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]nuckle [k]neel [k]nowledge ' +
+const silentList = text => text.split(' ').map(m => {
+  const ans = []; let w = '';
+  for (let i = 0; i < m.length; i++) {
+    if (m[i] === '[') { ans.push(w.length); w += m[i + 1]; i += 2; } else w += m[i];
+  }
+  return { w, ans };
+});
+const SILENT_WORDS = silentList('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]nuckle [k]neel [k]nowledge ' +
   '[w]rite [w]rist [w]rong [w]rap [w]reck [w]rinkle s[w]ord ans[w]er t[w]o [w]hole ' +
   'lam[b] clim[b] thum[b] com[b] bom[b] tom[b] plum[b]er de[b]t dou[b]t su[b]tle ' +
   'ha[l]f ca[l]f ca[l]m pa[l]m wa[l]k ta[l]k cha[l]k cou[l]d shou[l]d wou[l]d sa[l]mon yo[l]k fo[l]k ' +
@@ -6742,17 +6772,12 @@ const SILENT_WORDS = ('[k]nife [k]nee [k]nock [k]now [k]night [k]nit [k]not [k]n
   'mus[c]le s[c]issors s[c]ience s[c]ene s[c]ent fas[c]inate ' +
   'We[d]nesday han[d]some san[d]wich ' +
   'g[u]itar b[u]ild bisc[u]it g[u]ess g[u]ard g[u]ide ' +
-  'i[s]land ai[s]le').split(' ').map(m => {
-  const ans = []; let w = '';
-  for (let i = 0; i < m.length; i++) {
-    if (m[i] === '[') { ans.push(w.length); w += m[i + 1]; i += 2; } else w += m[i];
-  }
-  return { w, ans };
-});
+  'i[s]land ai[s]le');
+const SILENT_WORDS_US = SILENT_WORDS.filter(x => !US_SILENT_SKIP.includes(x.w)).concat(silentList(US_SILENT_ADD));
 function silentExtras(q) {
   const w = q.w.toLowerCase(), out = [], n = w.length;
   if (w[n - 1] === 'e' && !/[aeiou]/.test(w[n - 2]) && !q.ans.includes(n - 1)) out.push(n - 1); // knife, castle, scene
-  if (w.startsWith('wh') && !q.ans.includes(0) && !q.ans.includes(1)) out.push(1); // whistle: RP says "wis-l"
+  if (w.startsWith('wh') && !q.ans.includes(0) && !q.ans.includes(1)) out.push(1); // whistle: said "wis-l"
   return out;
 }
 function silentRule(q) {
@@ -6825,10 +6850,10 @@ const SPELL_WORDS = {
 };
 const GAMES = [
   { id: 'ear', icon: '🎧', t: 'Which word?', d: 'Hear a word, then tap the one you heard: vest or west, thin or tin.' },
-  { id: 'stress', icon: '🥁', t: 'Stress hunter', d: 'Tap the loud part of the word, as a British speaker says it.' },
+  { id: 'stress', icon: '🥁', t: 'Stress hunter', d: () => `Tap the loud part of the word, as ${accent === 'us' ? 'an American' : 'a British'} speaker says it.` },
   { id: 'silent', icon: '🤫', t: 'Silent letters', d: 'Find the letter that is written but never said: the k in knife.' },
   { id: 'say', icon: '🎙', t: 'Say it right', d: 'Say the word on screen. We check you didn\'t say its sound-alike.', speech: true },
-  { id: 'spell', icon: '🐝', t: 'Spelling bee', d: 'Hear a word, then type how it is spelt. Easy, medium or hard words.' }
+  { id: 'spell', icon: '🐝', t: 'Spelling bee', d: () => `Hear a word, then type how it is ${accent === 'us' ? 'spelled' : 'spelt'}. Easy, medium or hard words.` }
 ];
 // Where each drill's sounds are explained in the RP Guide.
 const DRILL_GUIDE = { vw: ['v', 'w'], th1: ['θ', 't'], th2: ['ð', 'd'], z: ['z', 'dʒ'], ssh: ['s', 'ʃ'], pb: ['p', 'b'], ei: ['eɪ', 'e'], ou: ['əʊ', 'ɔː'] };
@@ -6857,11 +6882,11 @@ function drillGuideBtns(drill) {
 }
 // Pick n items, skipping the ones you saw in your last games until the list runs out.
 function pickFresh(gid, pool, key, n) {
-  const seen = new Set(play.seen[gid] || []);
+  const seen = new Set(playRecord().seen[gid] || []);
   let fresh = shuffle(pool.filter(x => !seen.has(key(x))));
-  if (fresh.length < n) { fresh = fresh.concat(shuffle(pool.filter(x => seen.has(key(x))))); play.seen[gid] = []; }
+  if (fresh.length < n) { fresh = fresh.concat(shuffle(pool.filter(x => seen.has(key(x))))); playRecord().seen[gid] = []; }
   const out = fresh.slice(0, n);
-  play.seen[gid] = (play.seen[gid] || []).concat(out.map(key)).slice(-Math.max(0, pool.length - n));
+  playRecord().seen[gid] = (playRecord().seen[gid] || []).concat(out.map(key)).slice(-Math.max(0, pool.length - n));
   savePlay();
   return out;
 }
@@ -6873,14 +6898,14 @@ function renderGameList() {
   const el = document.getElementById('gameList');
   if (!el) return;
   el.innerHTML = GAMES.map(g => {
-    const best = play.best[g.id];
+    const best = playRecord().best[g.id];
     const off = g.speech && !speechOk();
-    return `<button class="pl-game" onclick="startGame('${g.id}')"><span class="pl-gi">${g.icon}</span><b>${escapeHtml(g.t)}</b><small>${escapeHtml(g.d)}</small>
+    return `<button class="pl-game" onclick="startGame('${g.id}')"><span class="pl-gi">${g.icon}</span><b>${escapeHtml(g.t)}</b><small>${escapeHtml(typeof g.d === 'function' ? g.d() : g.d)}</small>
       <span class="pl-best">${off ? 'Needs a microphone' : typeof best === 'number' ? 'Best: ' + best + ' of ' + ROUNDS : 'Not played yet'}</span></button>`;
   }).join('');
 }
 function pairPool(drillId) {
-  return IE_DRILLS.filter(d => d.pairs && (!drillId || d.id === drillId)).flatMap(d => d.pairs.map(p => ({ pair: p, drill: d })));
+  return soundDrills().filter(d => d.pairs && (!drillId || d.id === drillId)).flatMap(d => d.pairs.map(p => ({ pair: p, drill: d })));
 }
 function startGame(id, drillId) {
   const g = GAMES.find(x => x.id === id);
@@ -6897,8 +6922,8 @@ function startGame(id, drillId) {
   const pk = x => x.pair.join('/');
   if (id === 'ear') qs = (drillId ? shuffle(pairPool(drillId)).slice(0, ROUNDS) : pickFresh('ear', pairPool(), pk, ROUNDS)).map(({ pair, drill }) => ({ opts: Math.random() < 0.5 ? pair : [pair[1], pair[0]], ans: pair[Math.random() < 0.5 ? 0 : 1], drill }));
   if (id === 'say') qs = (drillId ? shuffle(pairPool(drillId)).slice(0, ROUNDS) : pickFresh('say', pairPool(), pk, ROUNDS)).map(({ pair, drill }) => { const k = Math.random() < 0.5 ? 0 : 1; return { ans: pair[k], other: pair[1 - k], drill }; });
-  if (id === 'stress') qs = pickFresh('stress', STRESS_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
-  if (id === 'silent') qs = pickFresh('silent', SILENT_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
+  if (id === 'stress') qs = pickFresh('stress', accent === 'us' ? STRESS_WORDS_US : STRESS_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
+  if (id === 'silent') qs = pickFresh('silent', accent === 'us' ? SILENT_WORDS_US : SILENT_WORDS, x => x.w, ROUNDS).map(x => Object.assign({}, x));
   game = { id, g, drillId, qs, i: 0, res: [], answered: false };
   wakeSpeaker();
   stage.style.display = '';
@@ -6915,7 +6940,7 @@ function quitGame() {
 }
 function gameHead() {
   const { g, i, res, drillId } = game;
-  const d = drillId && IE_DRILLS.find(x => x.id === drillId);
+  const d = drillId && soundDrills().find(x => x.id === drillId);
   return `<div class="pl-gh"><div><b>${g.icon} ${escapeHtml(g.t)}</b><small>${d ? escapeHtml(d.t) + ' · ' : ''}${game.level ? escapeHtml(SPELL_LEVELS.find(l => l[0] === game.level)[1]) + ' · ' : ''}Round ${Math.min(i + 1, game.qs.length)} of ${game.qs.length}</small></div><button class="sb-x" onclick="quitGame()" aria-label="Stop the game">✕</button></div>` + dotsHtml();
 }
 function dotsHtml() {
@@ -7006,7 +7031,7 @@ function answerRound(k) {
     const shown = q.w.split('').map((c, j) => q.ans.includes(j) ? '(' + c + ')' : c).join('');
     const letters = q.ans.map(j => q.w[j].toUpperCase()).join('');
     const extraNote = also.includes(k) ? `Yes, the <b>${escapeHtml(q.w[k].toUpperCase())}</b> is silent too${q.w[k] === 'e' && k === q.w.length - 1 ? ': a final E is not said, it changes the vowel before it' : ''}. ` : '';
-    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + extraNote + `The <b>${escapeHtml(letters)}</b> in <b>${escapeHtml(q.w)}</b> is silent${extraNote ? ' as well' : ''}.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(silentRule(q))}</span>`,
+    showRoundResult(ok, (ok ? 'Correct! ' : 'Not that one. ') + extraNote + `The <b>${escapeHtml(letters)}</b> in <b>${escapeHtml(q.w)}</b> is silent${extraNote ? ' as well' : ''}.<span class="pl-tip"><b>The rule:</b> ${escapeHtml(accent === 'us' ? usSilentRule(silentRule(q)) : silentRule(q))}</span>`,
       q.w, ok ? '' : guideBtn('Silent letters in the RP Guide', "goGuide('Silent letters')"));
     if (!ok) game.qs[game.i].miss = shown;
     speakBritish(q.w);
@@ -7025,12 +7050,12 @@ function spellMenu() {
   const stage = document.getElementById('gameStage');
   stage.style.display = '';
   stage.innerHTML = `<div class="pl-gh"><div><b>🐝 Spelling bee</b><small>Choose your level</small></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
-    <p class="pl-q">Listen to each word, then type how it is spelt. We use British spellings, such as colour and centre.</p>
+    <p class="pl-q">Listen to each word, then type how it is ${accent === 'us' ? 'spelled. We use American spellings, such as color and center.' : 'spelt. We use British spellings, such as colour and centre.'}</p>
     <div class="pl-opts">${SPELL_LEVELS.map(([id, t, d]) => `<button class="pl-opt pl-lvl" onclick="startSpell('${id}')">${t}<small>${d}</small></button>`).join('')}</div>`;
   stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function startSpell(level) {
-  const pool = SPELL_WORDS[level].map(([w, m, ex, us]) => ({ w, m, ex, us }));
+  const pool = SPELL_WORDS[level].map(accent === 'us' ? usSpellWord : ([w, m, ex, us]) => ({ w, m, ex, other: us }));
   const qs = pickFresh('spell-' + level, pool, x => x.w, ROUNDS).map(x => Object.assign({}, x));
   const g = GAMES.find(x => x.id === 'spell');
   game = { id: 'spell', g, level, qs, i: 0, res: [], answered: false };
@@ -7054,8 +7079,8 @@ function answerSpell() {
   const ok = typed.toLowerCase() === q.w.toLowerCase();
   let msg;
   if (ok) msg = `Correct! <b>${escapeHtml(q.w)}</b>.`;
-  else if (q.us && typed.toLowerCase() === q.us.toLowerCase()) msg = `Nearly! <b>${escapeHtml(q.us)}</b> is the American spelling. In British English it is <b>${escapeHtml(q.w)}</b>.`;
-  else msg = `It's spelt <b class="pl-spelt">${spellDiff(typed, q.w)}</b>. You typed "${escapeHtml(typed)}".`;
+  else if (q.other && typed.toLowerCase() === q.other.toLowerCase()) msg = `Nearly! <b>${escapeHtml(q.other)}</b> is the ${accent === 'us' ? 'British' : 'American'} spelling. In ${accentInfo().english} it is <b>${escapeHtml(q.w)}</b>.`;
+  else msg = `It's ${accent === 'us' ? 'spelled' : 'spelt'} <b class="pl-spelt">${spellDiff(typed, q.w)}</b>. You typed "${escapeHtml(typed)}".`;
   msg += `<span class="pl-tip"><b>Meaning:</b> ${escapeHtml(q.m)}. <i>"${escapeHtml(q.ex)}"</i></span>`;
   if (!ok) game.qs[game.i].miss = q.w;
   showRoundResult(ok, msg, q.w);
@@ -7185,25 +7210,25 @@ function answerSay(r) {
 }
 function nextRound() { if (!game || !game.answered) return; stopSpeaking(); game.i++; renderRound(true); }
 function endGame() {
-  if (game.id === 'spell') { const b = play.best['spell-' + game.level]; const sc = game.res.filter(Boolean).length; if (typeof b !== 'number' || sc > b) play.best['spell-' + game.level] = sc; }
+  if (game.id === 'spell') { const b = playRecord().best['spell-' + game.level]; const sc = game.res.filter(Boolean).length; if (typeof b !== 'number' || sc > b) playRecord().best['spell-' + game.level] = sc; }
   if (game.id === 'say') releaseMic();
   const score = game.res.filter(Boolean).length, n = game.qs.length;
-  const prevBest = play.best[game.id];
+  const prevBest = playRecord().best[game.id];
   const isBest = typeof prevBest !== 'number' || score > prevBest;
-  if (isBest) play.best[game.id] = score;
+  if (isBest) playRecord().best[game.id] = score;
   const allDrill = game.drillId && score >= Math.ceil(n * 0.8);
-  if (allDrill) play.drills[game.drillId] = true;
+  if (allDrill) playRecord().drills[game.drillId] = true;
   savePlay();
   logActivity('game');
   const stars = score >= 9 ? 3 : score >= 7 ? 2 : score >= 5 ? 1 : 0;
   const misses = game.qs.filter(q => q.miss).map(q => q.miss);
-  const word = score >= 9 ? 'Brilliant!' : score >= 7 ? 'Well done!' : score >= 5 ? 'Good effort!' : 'Keep practising!';
+  const word = score >= 9 ? 'Brilliant!' : score >= 7 ? 'Well done!' : score >= 5 ? 'Good effort!' : 'Keep ' + localSpelling('practising!');
   const stage = document.getElementById('gameStage');
   stage.innerHTML = `<div class="pl-gh"><div><b>${game.g.icon} ${escapeHtml(game.g.t)}</b><small>Finished</small></div><button class="sb-x" onclick="quitGame()" aria-label="Close">✕</button></div>
     <div class="pl-end"><div class="pl-stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <div class="pl-big">${score} / ${n}</div><p style="color:var(--ink-muted);font-size:14px;margin:2px 0">${score} correct out of ${n} answered</p><p style="font-size:17px;font-weight:600;margin:6px 0">${word}${isBest && typeof prevBest === 'number' ? ' New best score!' : ''}</p>
     <p style="color:var(--ink-muted);font-size:14px">${allDrill ? 'Drill passed ✓ · ' : ''}This game counts towards today's goal.</p>
-    ${misses.length ? `<div class="pl-miss"><b>To practise:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>${endGuide(game)}` : ''}
+    ${misses.length ? `<div class="pl-miss"><b>To ${localSpelling('practise')}:</b><ul>${misses.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ul></div>${endGuide(game)}` : ''}
     <div class="pl-ctrl" style="margin-top:12px"><button class="action-btn primary" onclick="${game.level ? `startSpell('${game.level}')` : `startGame('${game.id}'${game.drillId ? `, '${game.drillId}'` : ''})`}">Play again</button>${game.level ? `<button class="action-btn" onclick="spellMenu()">Change level</button>` : ''}<button class="action-btn" onclick="quitGame()">Done</button></div></div>`;
   game = null;
   renderGameList();
@@ -7309,15 +7334,15 @@ function fmtSecs(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) 
 
 // Build the list of steps for a test. Each step is a section intro or a question.
 function buildExamSteps(id) {
+  const inAccent = x => accent === 'us' ? usExam(x) : x;
   const steps = [];
   const think = examOpts.thinkTime ? 15 : 0;
   const ieltsP1 = () => {
-    const a = pickOne(IELTS_P1);
-    let b = pickOne(IELTS_P1); while (b === a) b = pickOne(IELTS_P1);
+    const [a, b] = shuffle(IELTS_P1).map(inAccent);
     steps.push({ intro: true, part: 'Part 1', title: 'Part 1: Introduction and interview', text: 'The examiner asks short questions about you and everyday topics. Answer each one in two to four sentences: give a reason or an example, not just "yes" or "no". You have up to 30 seconds for each answer.' });
     [a.qs[0], a.qs[1], a.qs[2], b.qs[0], b.qs[1]].forEach((q, i) => steps.push({ kind: 'free', part: 'Part 1', label: (i < 3 ? a.topic : b.topic), q, prep: 0, speak: 30, minGood: 12 }));
   };
-  const card = pickOne(IELTS_P2);
+  const card = inAccent(pickOne(IELTS_P2));
   const ieltsP2 = () => {
     steps.push({ intro: true, part: 'Part 2', title: 'Part 2: Long turn', text: 'You will get a topic card. You have 1 minute to prepare (you can make notes), then talk for 1 to 2 minutes. Keep going until the timer ends: the examiner stops you at 2 minutes.' });
     steps.push({ kind: 'free', part: 'Part 2', label: 'Cue card', q: card.card, card, prep: 60, speak: 120, minGood: 90 });
@@ -7327,12 +7352,12 @@ function buildExamSteps(id) {
     card.p3.forEach(q => steps.push({ kind: 'free', part: 'Part 3', label: 'Discussion', q, prep: 0, speak: 60, minGood: 25 }));
   };
   const toeflRepeat = () => {
-    const set = pickOne(TOEFL_REPEAT);
+    const set = inAccent(pickOne(TOEFL_REPEAT));
     steps.push({ intro: true, part: 'Listen and Repeat', title: 'Task 1: Listen and Repeat', text: `You will hear 7 sentences, from short to long, set in ${set.place.toLowerCase()}. After each one, repeat it exactly as you heard it. The sentence is not shown until you have answered. Make sure your sound is on.` });
     set.lines.forEach((line, i) => steps.push({ kind: 'repeat', part: 'Listen and Repeat', label: set.place, q: line, prep: 0, speak: Math.round(5 + line.split(/\s+/).length * 0.6), minGood: 1, n: i + 1 }));
   };
   const toeflInterview = () => {
-    const set = pickOne(TOEFL_INTERVIEW);
+    const set = inAccent(pickOne(TOEFL_INTERVIEW));
     steps.push({ intro: true, part: 'Interview', title: 'Task 2: Take an Interview', text: `An interviewer asks you 4 questions about ${set.theme.toLowerCase()}. In the test, you start speaking as soon as each question ends and have 45 seconds to answer.` + (think ? ' You turned on 15 seconds of thinking time, which the real test does not give.' : '') });
     set.qs.forEach(q => steps.push({ kind: 'free', part: 'Interview', label: set.theme, q, prep: think, speak: 45, minGood: 30 }));
   };
@@ -7751,7 +7776,7 @@ function buildExamResult(ex) {
   if (longPauses >= 3) tips.push(`There were ${longPauses} pauses of over a second. Useful linking phrases buy thinking time: "That's an interesting question…", "Let me think about that for a moment…", "On the other hand…".`);
   const weak = [];
   ok.forEach(a => a.weak.forEach(w => { if (!weak.includes(w.toLowerCase())) weak.push(w.toLowerCase()); }));
-  if (weak.length) tips.push(`Words to practise on the Practice page: ${weak.slice(0, 6).map(w => '"' + w + '"').join(', ')}.`);
+  if (weak.length) tips.push(`Words to ${localSpelling('practise')} on the Practice page: ${weak.slice(0, 6).map(w => '"' + w + '"').join(', ')}.`);
   if (repeatPct != null && repeatPct < 85) tips.push(`In Listen and Repeat you matched ${repeatPct}% of the words. Listen for the whole meaning, then repeat it in chunks, keeping the small words ("the", "to", "at").`);
   if (!tips.length) tips.push('A strong performance. Try another set, and push for richer vocabulary and longer, linked answers.');
 
@@ -7787,7 +7812,7 @@ function examReportHtml(r) {
         <div><b>${a.kind === 'repeat' ? 'You said' : 'What we heard'}:</b> ${escapeHtml(a.heard || '(nothing)')}</div>
         ${a.match ? `<div><b>Words matched:</b> ${a.match.pct}%${(a.match.missed || []).length ? ' · missed: ' + a.match.missed.slice(0, 6).map(w => escapeHtml(w)).join(', ') : ''}</div>` : ''}
         ${a.scores && a.scores.fluency != null ? `<div><b>Pronunciation</b> ${a.score} · <b>Accuracy</b> ${a.scores.accuracy ?? '–'} · <b>Fluency</b> ${a.scores.fluency}</div>` : ''}
-        ${a.weak && a.weak.length ? `<div><b>Words to practise:</b> ${a.weak.map(w => `<span class="stress-word bad">${escapeHtml(w)}</span>`).join(' ')}</div>` : ''}
+        ${a.weak && a.weak.length ? `<div><b>Words to ${localSpelling('practise')}:</b> ${a.weak.map(w => `<span class="stress-word bad">${escapeHtml(w)}</span>`).join(' ')}</div>` : ''}
         ${a.kind === 'free' && a.dur < a.minGood ? `<div class="ex-warn">This answer was short. Aim for at least ${fmtSecs(a.minGood)}.</div>` : ''}
       </div>` : ''}
     </details>`).join('');

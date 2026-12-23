@@ -291,7 +291,7 @@ function renderDocChoice() {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><b>${title}</b><span>${text}</span><em>${action}</em></button>`;
   docsHost().innerHTML = `<h3 class="ex-h3" style="margin-bottom:12px">What would you like to do?</h3>
     <div class="ex-cols">
-      ${card('rehearse', 'M3 4h18M4.5 4v11h15V4M12 15v3M8 21l4-3 4 3', 'Rehearse a speech', 'Add your script or slides, hear the Tutor voice, then practise out loud. You get your timing, pace, filler words and accent, and what you left out.', 'Start rehearsing')}
+      ${card('rehearse', 'M3 4h18M4.5 4v11h15V4M12 15v3M8 21l4-3 4 3', 'Rehearse a speech', 'Add your script or slides, hear the Tutor voice, then ' + localSpelling('practise') + ' out loud. You get your timing, pace, filler words and accent, and what you left out.', 'Start rehearsing')}
       ${card('questions', 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', 'Understand a document', docsAi ? 'Add a document, then take a spoken interview about it. Listen to each question and answer aloud. You get feedback on your answer and your accent.' : "This isn't available in your country yet. You can still rehearse a speech.", docsAi ? 'Start an interview' : '')}
     </div>`;
 }
@@ -404,7 +404,7 @@ async function askDocServer(body) {
   if (!scoringIsConfigured()) throw docError("This part isn't switched on yet.");
   let res, data = {};
   try {
-    res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, accent: accentNow() }) });
+    res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, accent: accent }) });
   } catch (e) { throw docError("Couldn't reach the server. Check your internet connection and try again."); }
   try { data = await res.json(); } catch (e) {}
   if (res.ok && data.result) return data.result;
@@ -522,7 +522,7 @@ async function scoreTake(take, blob, topic, attempt = 1) {
 // Word endings are trimmed so that "growing" matches "grow", "sales" matches "sale".
 function meaningWords(t) {
   return normWords(t).filter(w => !FUNCTION_WORDS.has(w) && (w.length > 2 || /\d/.test(w)))
-    .map(w => w.replace(/'s$/, '')).map(w => w.length > 4 ? w.replace(/(ing|ed|es|s|ly)$/, '') : w).map(w => w.length > 4 ? w.replace(/e$/, '') : w);
+    .map(sameSpelling).map(w => w.replace(/'s$/, '')).map(w => w.length > 4 ? w.replace(/(ing|ed|es|s|ly)$/, '') : w).map(w => w.length > 4 ? w.replace(/e$/, '') : w);
 }
 // Which lines were spoken about: at least half of a line's meaning words were heard.
 function coverage(lines, heard) {
@@ -662,7 +662,7 @@ async function retryDocContent(btn) {
 
 const docTile = (label, value, sub) => `<div class="ex-tile"><div class="ex-tile-l">${label}</div><div class="ex-tile-v">${value == null ? '–' : value}</div><div class="ex-tile-s">${sub}</div></div>`;
 const docList = (title, items) => items && items.length ? `<div class="dc-sub">${title}</div><ul class="dc-list">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '';
-const weakWordsHtml = weak => weak && weak.length ? `<div class="pace-tip"><b>Words to practise:</b> ${weak.map(w => `<span class="stress-word bad">${escapeHtml(w)}</span>`).join(' ')}</div>` : '';
+const weakWordsHtml = weak => weak && weak.length ? `<div class="pace-tip"><b>Words to ${localSpelling('practise')}:</b> ${weak.map(w => `<span class="stress-word bad">${escapeHtml(w)}</span>`).join(' ')}</div>` : '';
 
 function docContentHtml(q) {
   const c = q.content;
@@ -670,7 +670,7 @@ function docContentHtml(q) {
     <div class="coach-title">What you said</div>
     <div class="pace-tip">${escapeHtml(c.summary)}</div>
     ${docList('Points you made', c.covered)}${docList('Points to add', c.missed)}${docList('Check this', c.wrong)}
-    ${c.better ? `<div class="dc-sub">A stronger answer</div><div class="pace-tip">${escapeHtml(c.better)}</div><button class="action-btn" style="margin-top:8px" onclick="speakBritish(docRun.items[docRun.i].content.better, this, { toggle: true })">🔊 Hear it in ${accentNow() === 'us' ? 'American English' : 'RP'}</button>` : ''}
+    ${c.better ? `<div class="dc-sub">A stronger answer</div><div class="pace-tip">${escapeHtml(c.better)}</div><button class="action-btn" style="margin-top:8px" onclick="speakBritish(docRun.items[docRun.i].content.better, this, { toggle: true })">🔊 Hear it in ${accent === 'us' ? 'American English' : 'RP'}</button>` : ''}
     ${c.tip ? `<div class="pace-tip"><b>Tip:</b> ${escapeHtml(c.tip)}</div>` : ''}
   </div>`;
 }
@@ -904,7 +904,7 @@ function buildRehearsalReport(d, run) {
   else if (run.target && finished && total < run.target * 0.75) tips.push(`You finished ${fmtSecs(run.target - total)} early. Use the time for an example, or pause longer after your main points.`);
   const fast = done.filter(t => t.pace && t.pace.wpm > 180), slow = done.filter(t => t.pace && t.pace.wpm < 100);
   if (fast.length) tips.push(`You rushed ${[...new Set(fast.map(t => name(t.section)))].slice(0, 3).join(', ')}. Slow to about 140 words a minute so the audience can follow.`);
-  if (slow.length) tips.push(`You were hesitant on ${[...new Set(slow.map(t => name(t.section)))].slice(0, 3).join(', ')}. Practise those until you know the next sentence without looking.`);
+  if (slow.length) tips.push(`You were hesitant on ${[...new Set(slow.map(t => name(t.section)))].slice(0, 3).join(', ')}. ${localSpelling('Practise')} those until you know the next sentence without looking.`);
   if (range != null && range < 5) tips.push('Your voice stayed quite flat. Lift it on the most important word in each sentence, and let it fall at the end.');
   if (perMin > 3) tips.push(`You used about ${perMin} filler words a minute. When you change ${slides ? 'slides' : 'topic'}, pause in silence instead.`);
   if (slides) {
