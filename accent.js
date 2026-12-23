@@ -28,9 +28,24 @@ const ACCENTS = {
   }
 };
 
+// Private preview: visitors see only the British site. Opening the site once with
+// ?us=preview turns the UK / US switch on for that browser, and ?us=off hides it again.
+// To launch the US Beta for everyone, set US_FOR_EVERYONE to true.
+const US_FOR_EVERYONE = false;
+let usJustOpened = false;
+const usOn = US_FOR_EVERYONE || (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('us');
+    if (q === 'preview') { usJustOpened = !localStorage.getItem('rp_us_preview'); localStorage.setItem('rp_us_preview', '1'); }
+    if (q === 'off') localStorage.removeItem('rp_us_preview');
+    return localStorage.getItem('rp_us_preview') === '1';
+  } catch (e) { return false; }
+})();
+if (usOn) document.documentElement.dataset.usOn = '';
+
 // Someone who has never used the site: nothing of ours is saved on this device yet.
-const accentFirstVisit = (() => { try { return !Object.keys(localStorage).some(k => k.startsWith('rp_')); } catch (e) { return false; } })();
-let accent = (() => { try { return localStorage.getItem('rp_accent') === 'us' ? 'us' : 'uk'; } catch (e) { return 'uk'; } })();
+const accentFirstVisit = (() => { try { return !Object.keys(localStorage).some(k => k.startsWith('rp_') && k !== 'rp_us_preview'); } catch (e) { return false; } })();
+let accent = (() => { try { return usOn && localStorage.getItem('rp_accent') === 'us' ? 'us' : 'uk'; } catch (e) { return 'uk'; } })();
 document.documentElement.dataset.accent = accent;
 
 const onBritishPage = () => !!document.querySelector('#page-play.active, #page-guide.active');
@@ -110,7 +125,7 @@ function sharedText(text) {
   return inUs && inUk;
 }
 function compareRowHtml(text) {
-  if (!sharedText(text)) return '';
+  if (!usOn || !sharedText(text)) return '';
   const btn = a => `<button class="action-btn" onclick="speakBritish(${jsArg(text)}, this, { toggle: true, accent: '${a}' })">🔊 ${ACCENTS[a].short}</button>`;
   return `<div class="hear-both"><span>Hear the difference:</span>${btn('uk')}${btn('us')}</div>`;
 }
@@ -119,7 +134,7 @@ function compareRowHtml(text) {
 function saveAccent() { try { localStorage.setItem('rp_accent', accent); } catch (e) {} }
 
 function setAccent(a) {
-  a = a === 'us' ? 'us' : 'uk';
+  a = a === 'us' && usOn ? 'us' : 'uk';
   if (a === accent) { saveAccent(); return true; }
   if (isRecording || document.getElementById('loadingOverlay').classList.contains('show')) { showToast('Finish this recording first, then switch accent.'); return false; }
   if (exam || docRun) { showToast('Finish or leave this practice first, then switch accent.'); return false; }
@@ -168,11 +183,12 @@ function renderAccentSwitch() {
 function chooseAccent(a) { if (setAccent(a)) document.getElementById('accentDlg').close(); }
 
 function accentInit() {
+  if (!usOn) return;
   renderAccentSwitch();
   const dlg = document.getElementById('accentDlg');
   // Closed in any way: the accent showing in the switch is kept, and we don't ask again.
   dlg.addEventListener('close', () => { stopSpeaking(); saveAccent(); });
-  if (accentFirstVisit && dlg.showModal) dlg.showModal();
+  if (usOn && (accentFirstVisit || usJustOpened) && dlg.showModal) dlg.showModal();
 }
 
 // ---------- Key American sound checks (private test) ----------
