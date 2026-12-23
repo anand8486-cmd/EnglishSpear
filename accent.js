@@ -3,7 +3,7 @@
 // The learner picks an accent (top of the page). The Tutor voice, the scoring,
 // the tips, Level 1 and the coach all follow it, and scores are kept apart.
 // British (UK) is the default. American (US) is a Beta: Level 1 is ready, and
-// Play and the RP Guide are still British, whichever accent is chosen.
+// Play is still British, whichever accent is chosen, and the RP Guide shows only for UK.
 //
 // This file loads before the main script in index.html, which uses:
 //   accent       the accent the learner chose: 'uk' or 'us'
@@ -118,14 +118,9 @@ const usSpelling = t => String(t).replace(/scrutinise|emphasise|recognise/gi, m 
 const usWord = e => ({ ...e, w: usSpelling(e.w), m: usSpelling(e.m), ex: usSpelling(e.ex), ipa: '' });
 
 // ---------- Hear the difference ----------
-// When both accents practise the same words, hear one after the other.
-function sharedText(text) {
-  const inUs = PHRASES_US.some(p => p.text === text) || LEVELS_US[0].sessions.some(s => s.items.includes(text));
-  const inUk = PHRASES_UK.some(p => p.text === text) || LEVELS_UK[0].sessions.some(s => s.items.includes(text));
-  return inUs && inUk;
-}
+// The same words in both voices, one after the other.
 function compareRowHtml(text) {
-  if (!usOn || !sharedText(text)) return '';
+  if (!usOn) return '';
   const btn = a => `<button class="action-btn" onclick="speakBritish(${jsArg(text)}, this, { toggle: true, accent: '${a}' })">🔊 ${ACCENTS[a].short}</button>`;
   return `<div class="hear-both"><span>Hear the difference:</span>${btn('uk')}${btn('us')}</div>`;
 }
@@ -139,6 +134,7 @@ function setAccent(a) {
   if (isRecording || document.getElementById('loadingOverlay').classList.contains('show')) { showToast('Finish this recording first, then switch accent.'); return false; }
   if (exam || docRun) { showToast('Finish or leave this practice first, then switch accent.'); return false; }
   stopSpeaking();
+  if (a === 'us' && document.querySelector('#page-guide.active')) goPage('home'); // the RP Guide is only for UK
   accent = a;
   document.documentElement.dataset.accent = a;
   saveAccent();
@@ -148,7 +144,7 @@ function setAccent(a) {
   selLevel = null;
   const active = id => document.getElementById('page-' + id).classList.contains('active');
   // A practice phrase, recording or result from the other accent no longer fits.
-  // Play and the RP Guide stay as they are: they are British either way.
+  // Play stays as it is: it is British either way.
   if (!onBritishPage()) {
     const fb = document.getElementById('feedbackResult');
     if (fb) fb.remove();
