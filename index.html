@@ -5457,7 +5457,8 @@ function renderDrillNav() {
 // (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
 const PASS_MARK = 75;
 // While the app is being built, every level, session and Read Aloud is open.
-// Set this to true at public launch to switch the locks and the Pro screen back on.
+// Set this to true at public launch to switch the locks, the Free and Pro labels
+// and the Pro screen back on.
 const LOCKS_ON = false;
 const LEVELS_UK = [
   { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
@@ -5750,12 +5751,12 @@ function renderLevels() {
       <span class="lv-num">${l.n}</span>
       <span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>${d} of ${l.sessions.length} sessions done</small>
       <span class="lv-bar"><i style="width:${Math.round(d / l.sessions.length * 100)}%"></i></span></span>
-      <span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span></button>`;
+      ${LOCKS_ON ? `<span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span>` : ''}</button>`;
   }).join('');
   const l = LEVELS[selLevel - 1];
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
-    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of Englishspear Pro.'}</p>
+    <p class="lv-blurb">${escapeHtml(l.blurb)}${!LOCKS_ON ? '' : l.free ? ' Free for everyone.' : ' Part of Englishspear Pro.'}</p>
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
@@ -6432,7 +6433,7 @@ function renderHome() {
   };
   if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practice, grammar lessons and a sentence checker.', p] : [t, us[t] || localSpelling(d), p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
-  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions${!LOCKS_ON ? '' : l.free ? ' · Free' : ' · Pro'}</small></button>`).join('');
 }
 
 function goPage(name) {
