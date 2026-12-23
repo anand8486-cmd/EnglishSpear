@@ -6,7 +6,7 @@
 //    was left out.
 //  - Understand a document: a spoken interview at easy, moderate or difficult
 //    level. Questions are heard, not shown, until they have been answered.
-//    Feedback covers both the content of the answer and the RP accent.
+//    Feedback covers both the content of the answer and the accent (British or American).
 //
 // The file itself is opened on the user's own device and is never uploaded.
 // Only its text is sent, and only when the user asks for questions or
@@ -404,7 +404,7 @@ async function askDocServer(body) {
   if (!scoringIsConfigured()) throw docError("This part isn't switched on yet.");
   let res, data = {};
   try {
-    res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, accent: accentNow() }) });
   } catch (e) { throw docError("Couldn't reach the server. Check your internet connection and try again."); }
   try { data = await res.json(); } catch (e) {}
   if (res.ok && data.result) return data.result;
@@ -670,7 +670,7 @@ function docContentHtml(q) {
     <div class="coach-title">What you said</div>
     <div class="pace-tip">${escapeHtml(c.summary)}</div>
     ${docList('Points you made', c.covered)}${docList('Points to add', c.missed)}${docList('Check this', c.wrong)}
-    ${c.better ? `<div class="dc-sub">A stronger answer</div><div class="pace-tip">${escapeHtml(c.better)}</div><button class="action-btn" style="margin-top:8px" onclick="speakBritish(docRun.items[docRun.i].content.better, this, { toggle: true })">🔊 Hear it in RP</button>` : ''}
+    ${c.better ? `<div class="dc-sub">A stronger answer</div><div class="pace-tip">${escapeHtml(c.better)}</div><button class="action-btn" style="margin-top:8px" onclick="speakBritish(docRun.items[docRun.i].content.better, this, { toggle: true })">🔊 Hear it in ${accentNow() === 'us' ? 'American English' : 'RP'}</button>` : ''}
     ${c.tip ? `<div class="pace-tip"><b>Tip:</b> ${escapeHtml(c.tip)}</div>` : ''}
   </div>`;
 }
@@ -687,7 +687,7 @@ function showDocAnswer() {
     return;
   }
   box.innerHTML = `<div class="card ex-report">
-    <div class="ex-tiles" style="margin-top:0">${docTile('Content', q.content && q.content.score, 'out of 100')}${docTile('RP accent', t.score, 'out of 100')}</div>
+    <div class="ex-tiles" style="margin-top:0">${docTile('Content', q.content && q.content.score, 'out of 100')}${docTile(accentInfo().scoreName, t.score, 'out of 100')}</div>
     ${q.content ? docContentHtml(q) : `<div class="coach-box"><div class="pace-tip">The feedback on what you said didn't load. ${escapeHtml(q.contentError)}</div><button class="action-btn" style="margin-top:8px" onclick="retryDocContent(this)">Try again</button></div>`}
     <div class="pace-box"><div class="pace-head"><span>How you sounded</span></div><div style="margin-top:12px">${subScoresHtml(t.scores)}</div>${weakWordsHtml(t.weak)}
       <div class="pace-tip"><b>What we heard:</b> ${escapeHtml(t.heard)}</div></div>
@@ -711,7 +711,7 @@ function renderDocResults() {
   const next = { easy: 'moderate', moderate: 'difficult' }[run.level];
   docsHost().innerHTML = `<div class="card ex-report">
     <div class="ex-run-head"><span class="ex-tag toefl">${DOC_LEVEL_NAMES[run.level]}</span><b>${escapeHtml(docs.doc.name)}</b></div>
-    <div class="ex-tiles">${docTile('Content', mean(done.filter(q => q.content).map(q => q.content.score)), 'average out of 100')}${docTile('RP accent', mean(done.map(q => q.take.score)), 'average out of 100')}${docTile('Answered', done.length + '/' + run.items.length, 'questions')}</div>
+    <div class="ex-tiles">${docTile('Content', mean(done.filter(q => q.content).map(q => q.content.score)), 'average out of 100')}${docTile(accentInfo().scoreName, mean(done.map(q => q.take.score)), 'average out of 100')}${docTile('Answered', done.length + '/' + run.items.length, 'questions')}</div>
     ${weakWordsHtml(weak)}
     ${run.items.map((q, i) => `<div class="ex-ans"><div class="ex-ans-q"><small>Question ${i + 1}</small>${escapeHtml(q.question)}</div>
       <div class="ex-ans-m">${q.take && q.take.status === 'done' ? `Content <b>${q.content ? q.content.score : '–'}</b> · Accent <b>${q.take.score}</b>` : 'Not answered'}</div></div>`).join('')}
@@ -946,7 +946,7 @@ function renderRehearsalReport() {
     <div class="ex-run-head"><span class="ex-tag toefl">Rehearsal</span><b>${escapeHtml(docs.doc.name)}</b></div>
     <div class="ex-tiles">
       ${docTile('Time', fmtSecs(r.total), target ? 'of ' + fmtSecs(target) + ' allowed' : 'in total')}
-      ${docTile('RP accent', r.score, 'out of 100')}
+      ${docTile(accentInfo().scoreName, r.score, 'out of 100')}
       ${docTile('Fluency', r.fluency, 'out of 100')}
       ${r.coverPct != null ? docTile('Covered', r.coverPct + '%', r.slides ? 'of your slide points' : 'of your script') : ''}
     </div>
