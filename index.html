@@ -953,13 +953,6 @@
   .home-step:hover { background: rgba(255,255,255,0.25); }
   .home-step b { font: 700 22px 'Playfair Display', serif; }
   .home-step small { opacity: 0.9; font-size: 13px; }
-  .home-price { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 1.5rem; max-width: 760px; }
-  .home-plan { background: var(--warm-white); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; }
-  .home-plan.hi { border: 2px solid var(--red-accent); }
-  .home-plan h3 { font-family: 'Playfair Display', serif; font-size: 22px; }
-  .home-amt { font: 700 30px 'Playfair Display', serif; margin: 4px 0; }
-  .home-plan ul { padding-left: 20px; color: var(--ink-muted); flex: 1; margin: 8px 0 16px; }
-  .home-plan li { margin: 4px 0; }
 
   /* ===== LEVELS ===== */
   .place-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
@@ -1143,7 +1136,7 @@
     #lvList .lv-btn { flex: 0 0 210px; margin-bottom: 0; }
   }
   @media (max-width: 560px) {
-    .home-steps, .home-price { grid-template-columns: minmax(0,1fr); }
+    .home-steps { grid-template-columns: minmax(0,1fr); }
     .home-sec { padding: 2.5rem 0; }
     .home-wrap { padding: 0 1rem; }
   }
@@ -1552,16 +1545,6 @@
       <h2>Seven levels, from single sounds to English at work</h2>
       <p class="home-lead">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
       <div class="home-ladder" id="homeLadder"></div>
-    </div>
-  </section>
-
-  <section class="home-sec">
-    <div class="home-wrap">
-      <h2>Start free. Go Pro when you're ready for Level 2</h2>
-      <div class="home-price">
-        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li><span class="only-uk">RP</span><span class="only-us">US</span> Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
-        <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All seven levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
-      </div>
     </div>
   </section>
 </div>
@@ -5474,7 +5457,8 @@ function renderDrillNav() {
 // (or, in Level 5, free-talk prompts). Score 75 or more on average to pass.
 const PASS_MARK = 75;
 // While the app is being built, every level, session and Read Aloud is open.
-// Set this to true at public launch to switch the locks and the Pro screen back on.
+// Set this to true at public launch to switch the locks, the Free and Pro labels
+// and the Pro screen back on.
 const LOCKS_ON = false;
 const LEVELS_UK = [
   { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
@@ -5767,12 +5751,12 @@ function renderLevels() {
       <span class="lv-num">${l.n}</span>
       <span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>${d} of ${l.sessions.length} sessions done</small>
       <span class="lv-bar"><i style="width:${Math.round(d / l.sessions.length * 100)}%"></i></span></span>
-      <span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span></button>`;
+      ${LOCKS_ON ? `<span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span>` : ''}</button>`;
   }).join('');
   const l = LEVELS[selLevel - 1];
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
-    <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of Englishspear Pro.'}</p>
+    <p class="lv-blurb">${escapeHtml(l.blurb)}${!LOCKS_ON ? '' : l.free ? ' Free for everyone.' : ' Part of Englishspear Pro.'}</p>
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
@@ -6449,7 +6433,7 @@ function renderHome() {
   };
   if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practice, grammar lessons and a sentence checker.', p] : [t, us[t] || localSpelling(d), p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
-  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions${!LOCKS_ON ? '' : l.free ? ' · Free' : ' · Pro'}</small></button>`).join('');
 }
 
 function goPage(name) {
