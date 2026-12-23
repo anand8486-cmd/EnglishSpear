@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Make sounds/*.mp3: one short clip for each of the 44 RP sounds in the guide.
+"""Make sounds/*.mp3: one short clip for each of the 44 RP sounds in the RP Guide,
+and sounds/us/*.mp3: the key American sounds in the US Guide.
 
 The clips are cut from speech made with Kokoro-82M (Apache-2.0), a free
-text-to-speech model that takes phonetic symbols as input and has British voices.
+text-to-speech model that takes phonetic symbols as input and has British and
+American voices.
 Each sound is spoken inside a carrier phrase, cut out using the model's own
 timing, and lengthened a little so it is easy to hear.
 
@@ -11,6 +13,7 @@ Model and voice (both on npm):
   npm pack kokoro-q8-shards kokoro-js   (join the six .bin parts into model.onnx)
 
 Usage: python3 tools/build_sounds.py model.onnx path/to/voices/bf_emma.bin
+       python3 tools/build_sounds.py model.onnx path/to/voices/af_heart.bin us
 """
 import os
 import subprocess
@@ -27,15 +30,16 @@ SPEED = 0.65  # slow, clear speech
 TIMING = '/encoder/Clip_output_0'  # where the model keeps each symbol's length
 LEAD = 3  # the model speaks about this many steps ahead of its own timing
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sounds')
-IDS = {',': 3, '.': 4, ' ': 16, 'A': 24, 'I': 25, 'Q': 33, 'W': 39, 'Y': 41, 'b': 44, 'd': 46, 'f': 48, 'h': 50,
+IDS = {',': 3, '.': 4, ' ': 16, 'A': 24, 'I': 25, 'O': 31, 'Q': 33, 'W': 39, 'Y': 41, 'b': 44, 'd': 46, 'f': 48, 'h': 50,
        'i': 51, 'j': 52, 'k': 53, 'l': 54, 'm': 55, 'n': 56, 'p': 58, 's': 61, 't': 62, 'u': 63, 'v': 64, 'w': 65,
        'z': 68, 'ɑ': 69, 'ɒ': 71, 'æ': 72, 'ɔ': 76, 'ð': 81, 'ʤ': 82, 'ə': 83, 'ɛ': 86, 'ɜ': 87, 'ɡ': 92, 'ɪ': 102,
-       'ŋ': 112, 'θ': 119, 'ɹ': 123, 'ʃ': 131, 'ʧ': 133, 'ʊ': 135, 'ʌ': 138, 'ʒ': 147, 'ˈ': 156, 'ː': 158}
+       'ŋ': 112, 'θ': 119, 'ɹ': 123, 'ɾ': 125, 'ʃ': 131, 'ʧ': 133, 'ʊ': 135, 'ʌ': 138, 'ʒ': 147, 'ˈ': 156, 'ː': 158}
 
 # Sound: (file name, text before, the part we keep, text after, how to cut it, length in seconds)
 #   vowel  the vowel between two consonants, lengthened a little
 #   hold   a sound you can hum (m, n, l), lengthened
 #   hiss   a breathy sound (f, s, sh), lengthened
+#   glide  a sound that moves (go), or a consonant between two vowels: kept whole
 #   pop    a sound that needs a vowel after it (p, b, v, w): kept with a very short "uh"
 SOUNDS = {}
 for sym, name, ph, secs in [
@@ -56,6 +60,17 @@ for sym, name, ph, kind in [('f', 'f', 'ff', 'hiss'), ('θ', 'th-thin', 'θ', 'h
                             ('m', 'm', 'mm', 'hold'), ('n', 'n', 'nn', 'hold'), ('l', 'l', 'll', 'hold')]:
     SOUNDS[sym] = (name, 'sˈA ə', ph, 'ˈɑː nˈW.', kind, .42)
 SOUNDS['ŋ'] = ('ng', 'sˈA sˈɪ', 'ŋŋ', 'ɡə nˈW.', 'hold', .42)
+
+
+# American. O is the vowel of "go" in the model's own symbols.
+US_SOUNDS = {
+    'ɑr': ('ar', 'sˈA h', 'ˈɑɹ', 'd əɡˈɛn.', 'glide', .55),
+    'æ': ('a', 'sˈA h', 'ˈæ', 'b əɡˈɛn.', 'vowel', .4),
+    'ɑ': ('o', 'sˈA h', 'ˈɑ', 'b əɡˈɛn.', 'vowel', .4),
+    't̬': ('soft-t', 'sˈA h', 'ˈʌɾəɹ', ' nˈW.', 'glide', .6),
+    'ɝ': ('er', 'sˈA h', 'ˈɜɹ', 'd əɡˈɛn.', 'glide', .5),
+    'oʊ': ('oh', 'sˈA h', 'ˈO', 'd əɡˈɛn.', 'vowel', .48),
+}
 
 
 def load_model(path):
@@ -120,6 +135,8 @@ def cut(audio, start, end, kind, secs):
     if kind == 'vowel':
         return lengthen(clear_part(audio[start - 2 * FRAME:end + 2 * FRAME]), secs)
     x = audio[start:end]
+    if kind == 'glide':
+        return lengthen(x, secs)
     if kind == 'pop':
         return x[:int(secs * RATE)]
     edge = len(x) // 5  # leave out the glide from and into the vowels on each side
@@ -140,12 +157,14 @@ def polish(x, kind):
 def main():
     model = load_model(sys.argv[1])
     voice = np.fromfile(sys.argv[2], dtype=np.float32).reshape(-1, 1, 256)
-    os.makedirs(OUT, exist_ok=True)
-    for name, before, keep, after, kind, secs in SOUNDS.values():
+    us = sys.argv[3:] == ['us']
+    out, sounds = (os.path.join(OUT, 'us'), US_SOUNDS) if us else (OUT, SOUNDS)
+    os.makedirs(out, exist_ok=True)
+    for name, before, keep, after, kind, secs in sounds.values():
         x = polish(cut(*speak(model, voice, before, keep, after), kind, secs), kind)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-',
-                        '-b:a', '64k', os.path.join(OUT, name + '.mp3')], input=x.tobytes(), check=True)
-    print(len(SOUNDS), 'sounds written')
+                        '-b:a', '64k', os.path.join(out, name + '.mp3')], input=x.tobytes(), check=True)
+    print(len(sounds), 'sounds written')
 
 
 if __name__ == '__main__':
