@@ -1469,7 +1469,7 @@
     <button class="nav-tab" id="tab-play" onclick="goPage('play')" aria-label="Play"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></svg><span class="tab-long">Play</span><span class="tab-short" aria-hidden="true">Play</span></button>
     <button class="nav-tab" id="tab-recordings" onclick="goPage('recordings')" aria-label="Recordings"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span class="tab-long">Recordings</span><span class="tab-short" aria-hidden="true">Saved</span></button>
     <button class="nav-tab" id="tab-progress" onclick="goPage('progress')" aria-label="Progress"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5"/></svg><span class="tab-long">Progress</span><span class="tab-short" aria-hidden="true">Progress</span></button>
-    <button class="nav-tab only-uk" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long">RP Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
+    <button class="nav-tab" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long"><span class="only-uk">RP</span><span class="only-us">US</span> Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
   </div>
   <div class="accent-pick" role="group" aria-label="Accent">
     <button data-accent="uk" aria-pressed="true" onclick="setAccent('uk')" aria-label="British English">UK</button><button data-accent="us" aria-pressed="false" onclick="setAccent('us')" aria-label="American English, Beta">US<small>Beta</small></button>
@@ -1564,7 +1564,7 @@
     <div class="home-wrap">
       <h2>Start free. Go Pro when you're ready for Level 2</h2>
       <div class="home-price">
-        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li class="only-uk">RP Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
+        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li><span class="only-uk">RP</span><span class="only-us">US</span> Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
         <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All seven levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
       </div>
     </div>
@@ -1798,8 +1798,8 @@
 <!-- RP GUIDE PAGE -->
 <div id="page-guide" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
-    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">RP Pronunciation Guide</h2>
-    <p style="color:var(--ink-muted);font-size:15px">Master the sounds of Received Pronunciation, brush up your grammar and check your own sentences</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px"><span class="only-uk">RP Pronunciation Guide</span><span class="only-us">US Guide</span><span class="beta-tag only-us">Beta</span></h2>
+    <p style="color:var(--ink-muted);font-size:15px"><span class="only-uk">Master the sounds of Received Pronunciation</span><span class="only-us">Learn six key American sounds</span>, brush up your grammar and check your own sentences</p>
   </div>
   <div class="container">
     <div class="guide-sections" id="guideSections"></div>
@@ -1837,7 +1837,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v29</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v30</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -2366,6 +2366,9 @@ RP_GUIDE.push(
   },
   ...GRAMMAR_LESSONS.map(l => ({ group: "Grammar", key: l.key, jump: l.jump, title: l.title, body: l.body, html: () => grammarLessonHtml(l) }))
 );
+// The guide on screen: this one, or the US Guide in accent.js.
+const US_GUIDE = usGuide();
+const guideNow = () => accent === 'us' ? US_GUIDE : RP_GUIDE;
 const GUIDE_GROUPS = { "Toolkit": "Toolkit", "Sound guide": "Key RP sounds", "Grammar": "Basic grammar" };
 
 const IPA_SOUNDS = {
@@ -2834,7 +2837,8 @@ function dockPick(i, speak) {
     <div class="phrase-ipa" style="font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted)">${escapeHtml(dock.title)} · ${i + 1} of ${dock.items.length}</div>
     <div class="phrase-main">"${escapeHtml(it.text)}"</div>
     ${it.ipa ? `<div class="phrase-ipa">${escapeHtml(it.ipa)}</div>` : ''}
-    <div class="phrase-tip">${escapeHtml(it.tip || 'Listen to the tutor, then record yourself.')}</div>`;
+    <div class="phrase-tip">${escapeHtml(it.tip || 'Listen to the tutor, then record yourself.')}</div>
+    ${accentNow() === 'us' ? compareRowHtml(it.text) : ''}`;
   if (speak) speakBritish(it.text.slice(0, 300), document.getElementById('tutorBtn'), { toggle: true });
 }
 
@@ -2848,18 +2852,21 @@ function dockStep(delta) {
 }
 
 const ALL_SYMS = Object.values(IPA_SOUNDS).flat().map(([s]) => s);
+// The same symbol can be a different sound in each accent, so each has its own list.
+const soundInfoNow = () => accentNow() === 'us' ? US_SOUND_INFO : SOUND_INFO;
 
 function openSound(sym, anchorEl) {
-  const info = SOUND_INFO[sym];
+  const info = soundInfoNow()[sym];
   if (!info) return;
   document.querySelectorAll('.ipa-key.selected, .sym-chip.selected, .sound-card.selected').forEach(b => b.classList.remove('selected'));
   if (anchorEl && anchorEl.matches && anchorEl.matches('.ipa-key, .sym-chip, .sound-card')) anchorEl.classList.add('selected');
   const [name, how, words, sentence] = info;
-  const pos = ALL_SYMS.indexOf(sym);
+  const syms = accentNow() === 'us' ? Object.keys(US_SOUND_INFO) : ALL_SYMS;
+  const pos = syms.indexOf(sym);
   openDock({
     sym, title: name, how,
     items: words.map(w => ({ text: w, tip: 'Listen for /' + sym + '/ in "' + w + '".' })).concat([{ text: sentence, label: 'Sentence', tip: 'Several /' + sym + '/ sounds in one sentence.' }]),
-    list: ALL_SYMS.map(s => (sec, prev) => openSound(s, sec.querySelector('.ipa-key[data-sym="' + s + '"]') || prev)), listPos: pos, listName: 'sound'
+    list: syms.map(s => (sec, prev) => openSound(s, sec.querySelector('.ipa-key[data-sym="' + s + '"]') || prev)), listPos: pos, listName: 'sound'
   }, anchorEl);
   playSound(sym, words[0]);
 }
@@ -3279,13 +3286,14 @@ const SOUND_FILES = {
 };
 const soundClips = {};
 function soundClip(sym) {
-  if (!soundClips[sym]) {
-    soundClips[sym] = fetch('sounds/' + SOUND_FILES[sym] + '.mp3')
+  const file = (accentNow() === 'us' ? US_SOUND_FILES : SOUND_FILES)[sym];
+  if (!soundClips[file]) {
+    soundClips[file] = fetch('sounds/' + file + '.mp3')
       .then(r => { if (!r.ok) throw new Error('sound-' + r.status); return r.blob(); })
       .then(b => URL.createObjectURL(b));
-    soundClips[sym].catch(() => { delete soundClips[sym]; });
+    soundClips[file].catch(() => { delete soundClips[file]; });
   }
-  return soundClips[sym];
+  return soundClips[file];
 }
 // Play a sound by itself, then (if given) a word that has it.
 async function playSound(sym, word) {
@@ -5214,10 +5222,11 @@ function renderProgress() {
 // ========== RP GUIDE ==========
 function renderGuide() {
   let lastGroup = '';
-  const jumps = RP_GUIDE.map((s, i) => s.jump ? `<button onclick="openGuideSection(${i})">${s.jump}</button>` : '').join('');
-  document.getElementById('guideSections').innerHTML = `<div class="guide-jump">${jumps}<button onclick="openGuideSection(${RP_GUIDE.findIndex(s => s.group === 'Sound guide')})">Key RP sounds</button></div>` +
-    RP_GUIDE.map((section, i) => {
-      const head = section.group !== lastGroup ? `<div class="guide-group">${GUIDE_GROUPS[section.group] || section.group}</div>` : '';
+  const guide = guideNow(), us = accent === 'us';
+  const jumps = guide.map((s, i) => s.jump ? `<button onclick="openGuideSection(${i})">${s.jump}</button>` : '').join('');
+  document.getElementById('guideSections').innerHTML = `<div class="guide-jump">${jumps}${us ? '' : `<button onclick="openGuideSection(${guide.findIndex(s => s.group === 'Sound guide')})">Key RP sounds</button>`}</div>` +
+    guide.map((section, i) => {
+      const head = section.group !== lastGroup ? `<div class="guide-group">${us && section.group === 'Sound guide' ? 'Key American sounds' : GUIDE_GROUPS[section.group] || section.group}</div>` : '';
       lastGroup = section.group;
       return head + `
     <div class="guide-section" id="gs${i}">
@@ -5270,7 +5279,7 @@ function openGuideSection(i) {
 // "Practise These Sounds" opens the section's drills in a practice panel
 // right here in the guide, with the Tutor voice and the recorder.
 function practiceThisSection(i, btn) {
-  const sec = RP_GUIDE[i];
+  const sec = guideNow()[i];
   openDock({
     title: sec.jump || sec.title.split(' — ')[0],
     how: 'Tap a drill to hear it, then record yourself.',
@@ -5310,13 +5319,13 @@ function grammarLessonHtml(l) {
 }
 
 function openGuideKey(key) {
-  const i = RP_GUIDE.findIndex(s => s.key === key);
+  const i = guideNow().findIndex(s => s.key === key);
   if (i >= 0) openGuideSection(i);
 }
 
 const SENTENCE_MAX = 600;
 function sentenceCheckerHtml() {
-  const tries = ['She don’t like coffee.', 'Yesterday I have met my old friend at the station.', 'The children are playing football in the park.'];
+  const tries = ['She don’t like coffee.', 'Yesterday I have met my old friend at the station.', accent === 'us' ? 'The children are playing soccer in the park.' : 'The children are playing football in the park.'];
   return `
     <textarea class="sc-input" id="scText" rows="3" maxlength="${SENTENCE_MAX}" aria-label="Your sentence" placeholder="For example: My brother have bought a new car yesterday."></textarea>
     <div class="sc-actions">
@@ -5396,7 +5405,7 @@ function sentenceResultHtml(s, i, many) {
         <div class="gram-fix"><div>${m.wrong ? `<span class="gram-said">${escapeHtml(m.wrong)}</span>` : '<i>missing</i>'} → ${m.right ? `<span class="gram-better">${escapeHtml(m.right)}</span>` : '<i>leave it out</i>'}</div>
         <div class="drill-focus">${escapeHtml(m.why)}${GRAMMAR_LESSONS.some(l => l.key === m.rule) ? ` <button class="sc-rule" onclick="openGuideKey(${jsArg(m.rule)})">See the rule ›</button>` : ''}</div></div>`).join('')}` : ''}
       ${changed ? `<div class="rep-sub">Corrected</div><div class="sc-corrected">${escapeHtml(s.corrected)}</div>` : ''}
-      ${s.natural && !same(s.natural, s.corrected) ? `<div class="rep-sub">More natural in British English</div><div class="sc-corrected">${escapeHtml(s.natural)}</div>` : ''}
+      ${s.natural && !same(s.natural, s.corrected) ? `<div class="rep-sub">More natural in ${accentInfo().english}</div><div class="sc-corrected">${escapeHtml(s.natural)}</div>` : ''}
       <div class="sc-actions">
         <button class="action-btn" onclick="speakBritish(sentenceResults[${i}].corrected.slice(0, 300), this, { toggle: true })">🔊 Hear it</button>
         <button class="action-btn" onclick="practiseSentence(${i}, this)">🎙 Practise saying it</button>
@@ -5425,10 +5434,11 @@ async function checkSentence() {
   btn.disabled = true;
   out.innerHTML = '<div class="sc-card coach-loading">Reading your sentence...</div>';
   try {
+    if (accentNow() === 'us' && !serverKnowsAccent(await getEngine(), 'us')) { say('The sentence checker isn’t switched on for American English yet.'); return; }
     const res = await fetch(scoringServerUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'sentence', text })
+      body: JSON.stringify({ kind: 'sentence', text, accent: accentNow() })
     });
     let data = {};
     try { data = await res.json(); } catch {}
@@ -6451,7 +6461,7 @@ function renderHome() {
     'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.',
     'Seven levels': 'Level 1 is ready in American English. Levels 2 to 7 are on the way, and are ready now in British English.'
   };
-  if (f) f.innerHTML = HOME_FEATURES.filter(([t]) => accent !== 'us' || t !== 'RP Guide').map(([t, d, p]) => [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => accent === 'us' && t === 'RP Guide' ? ['US Guide', 'Six key American sounds to hear and practise, grammar lessons and a sentence checker.', p] : [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
   if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.soon ? 'US version later' : `${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}`}</small></button>`).join('');
 }
@@ -6842,12 +6852,12 @@ function guideIndex(name) { return RP_GUIDE.findIndex(sec => sec.jump === name |
 function goGuide(name) {
   const i = guideIndex(name);
   if (i < 0) return;
-  if (accent === 'us') { showToast('The RP Guide is for British English. Switch to UK to open it.'); return; }
+  if (accent === 'us') { showToast('This part of the guide is for British English. Switch to UK to open it.'); return; }
   quitGame(); goPage('guide');
   setTimeout(() => openGuideSection(i), 60);
 }
 function goGuideSound(sym) {
-  if (accent === 'us') { showToast('The RP Guide is for British English. Switch to UK to open it.'); return; }
+  if (accent === 'us') { showToast('This part of the guide is for British English. Switch to UK to open it.'); return; }
   quitGame(); goPage('guide');
   setTimeout(() => {
     openGuideSection(guideIndex('IPA chart'));
@@ -6855,7 +6865,7 @@ function goGuideSound(sym) {
     if (k) k.click();
   }, 80);
 }
-// The RP Guide is British, so US learners don't see it or links to it.
+// These links go to British sounds, which are not in the US Guide.
 function guideBtn(label, call) { return accent === 'us' ? '' : `<button class="action-btn pl-guide" onclick="${escapeHtml(call)}">📖 ${escapeHtml(label)}</button>`; }
 function drillGuideBtns(drill) {
   const syms = DRILL_GUIDE[drill.id] || [];

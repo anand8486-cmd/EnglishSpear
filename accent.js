@@ -3,11 +3,12 @@
 // The learner picks an accent (top of the page). The Tutor voice, the scoring,
 // the tips, Level 1 and the coach all follow it, and scores are kept apart.
 // British (UK) is the default. American (US) is a Beta: Level 1 is ready, and
-// Play is still British, whichever accent is chosen, and the RP Guide shows only for UK.
+// Play is still British, whichever accent is chosen. The guide is the RP Guide for UK
+// and the shorter US Guide for US.
 //
 // This file loads before the main script in index.html, which uses:
 //   accent       the accent the learner chose: 'uk' or 'us'
-//   accentNow()  the accent in use on this page: always 'uk' on Play and the RP Guide
+//   accentNow()  the accent in use on this page: always 'uk' on Play
 
 const ACCENTS = {
   uk: {
@@ -48,7 +49,7 @@ const accentFirstVisit = (() => { try { return !Object.keys(localStorage).some(k
 let accent = (() => { try { return usOn && localStorage.getItem('rp_accent') === 'us' ? 'us' : 'uk'; } catch (e) { return 'uk'; } })();
 document.documentElement.dataset.accent = accent;
 
-const onBritishPage = () => !!document.querySelector('#page-play.active, #page-guide.active');
+const onBritishPage = () => !!document.querySelector('#page-play.active');
 const accentNow = () => onBritishPage() ? 'uk' : accent;
 const accentInfo = a => ACCENTS[a || accentNow()];
 // Recordings made before there was a choice are British.
@@ -111,6 +112,83 @@ const US_WORD_HINTS = [
 ];
 const US_SOUND_AREAS = ['Short "a" /æ/ (BATH)', 'Saying the R', 'TH sounds', 'Soft T', 'H at the start', 'O vowels', 'A diphthong /eɪ/', 'Other words'];
 
+// ---------- US Guide ----------
+// Six key American sounds, then the same grammar lessons and sentence checker as the RP Guide.
+// Each sound: name, how to make it, practice words, and a practice sentence, like SOUND_INFO in index.html.
+const US_SOUND_INFO = {
+  "ɑr": ["American R", "Start with an open \"ah\", then pull your tongue back and up. The tip points up but touches nothing. Hold the R to the very end.", ["car", "far", "park", "start"], "Park the car near the dark barn."],
+  "æ": ["Short A", "Jaw open, tongue low and forward, lips a little spread. Americans use this vowel in bath, ask, after and can't too.", ["can't", "bath", "ask", "after"], "I can't ask my aunt after class."],
+  "ɑ": ["Open O", "Drop your jaw and relax your lips: do not round them. The O in \"hot\" is close to the \"ah\" in father.", ["hot", "not", "shop", "job"], "Tom got a lot of hot coffee."],
+  "t̬": ["Soft T", "Between two vowels, the tongue tip taps the ridge behind your top teeth once, very quickly, with your voice on. It sounds close to a soft D.", ["water", "better", "city", "butter"], "Betty bought a bit of better butter."],
+  "ɝ": ["ER vowel", "Say the vowel and the R as one sound. Pull your tongue back from the start, and round your lips a little.", ["bird", "word", "learn", "her"], "The girl learned thirty words."],
+  "oʊ": ["Long O", "Start with rounded lips at \"oh\", then close them to a small circle. The British version starts in the middle of the mouth.", ["go", "home", "know", "boat"], "Joe goes home by boat."]
+};
+const US_SOUND_FILES = { "ɑr": "us/ar", "æ": "us/a", "ɑ": "us/o", "t̬": "us/soft-t", "ɝ": "us/er", "oʊ": "us/oh" };
+
+// The grammar is the same. These examples and spellings are what change.
+const US_GRAMMAR_WORDS = [
+  ["My parents live in Leeds.", "My parents live in Chicago."],
+  ["London", "Boston"],
+  ["The shop opens at nine.", "The store opens at nine."],
+  ["She went to Oxford in 2019.", "She went to Denver in 2019."],
+  ["It costs ten pounds.", "It costs ten dollars."],
+  ["He is good in maths.", "He is good in math."],
+  ["He is good at maths.", "He is good at math."]
+];
+const US_WORD_CHOICE = {
+  title: "Indian English to American English",
+  body: "These phrases are widely understood in India but sound unusual in the United States. Here is what an American would normally say.",
+  slips: [
+    ["Please do the needful.", "Please take care of this.", "Better still, say exactly what you need."],
+    ["Please revert back to me.", "Please get back to me.", "In the US, “revert” means go back to an earlier state."],
+    ["Let us prepone the meeting.", "Let’s move the meeting up.", "“Prepone” is not used in American English."],
+    ["I have a doubt.", "I have a question.", "“Doubt” suggests you do not believe something."],
+    ["I met him today morning.", "I met him this morning.", "Also: “last night”, not “yesterday night”."],
+    ["What is your good name?", "What is your name?", "“May I ask your name?” is more formal."],
+    ["She passed out of college in 2018.", "She graduated from college in 2018.", "In the US, “pass out” usually means faint."],
+    ["I am out of station.", "I am out of town.", "Or simply “I’m away”."]
+  ]
+};
+function usLesson(l) {
+  const say = v => typeof v === 'string' ? US_GRAMMAR_WORDS.reduce((s, [uk, us]) => s.split(uk).join(us), v)
+    : Array.isArray(v) ? v.map(say)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, say(x)])) : v;
+  return say(l.key === 'word-choice' ? { ...l, ...US_WORD_CHOICE } : l);
+}
+
+function usGuide() {
+  const card = (sym, ex, tip) => ({ sym: '/' + sym + '/', name: US_SOUND_INFO[sym][0], ex, tip });
+  return [
+    {
+      group: "Sound guide", jump: "Key American sounds",
+      title: "Six Sounds That Make You Sound American",
+      body: "Start here. These six sounds make the biggest difference between a British and an American accent. Tap one to hear it, then record the words.",
+      sounds: [
+        card("ɑr", "car, far, park, start", "Say every R, even at the end of a word"),
+        card("æ", "can't, bath, ask, after", "The same short A as in \"cat\", not \"ah\""),
+        card("ɑ", "hot, not, shop, job", "Open and unrounded, close to \"ah\""),
+        card("t̬", "water, better, city, butter", "One quick tap, close to a soft D"),
+        card("ɝ", "bird, word, learn, her", "Vowel and R together, as one sound"),
+        card("oʊ", "go, home, know, boat", "Start with rounded lips")
+      ],
+      drills: [
+        { text: "Park the car near the water", ipa: "/pɑrk ðə kɑr nɪr ðə ˈwɔt̬ər/", tip: "Four Rs to say: park, car, near and water. The T in 'water' is a soft tap." },
+        { text: "I can't dance after class", ipa: "/aɪ kænt dæns ˈæftər klæs/", tip: "Every stressed vowel here is the short /æ/ of 'cat'." },
+        { text: "The shop is not hot", ipa: "/ðə ʃɑp ɪz nɑt hɑt/", tip: "Three open /ɑ/ vowels: jaw down, lips relaxed." },
+        { text: "Get a little bit of water", ipa: "/ˈɡet̬ ə ˈlɪt̬l bɪt̬ əv ˈwɔt̬ər/", tip: "Four soft Ts. Each is one quick tap." },
+        { text: "Her first word was bird", ipa: "/hər fɝst wɝd wəz bɝd/", tip: "Hold the R inside the vowel in 'first', 'word' and 'bird'." },
+        { text: "Don't go home alone", ipa: "/doʊnt ɡoʊ hoʊm əˈloʊn/", tip: "Begin each /oʊ/ with rounded lips, then close them a little." }
+      ]
+    },
+    ...RP_GUIDE.filter(s => s.group === 'Grammar').map(s => {
+      const lesson = GRAMMAR_LESSONS.find(l => l.key === s.key);
+      if (!lesson) return s; // the sentence checker
+      const l = usLesson(lesson);
+      return { group: s.group, key: l.key, jump: l.jump, title: l.title, body: l.body, html: () => grammarLessonHtml(l) };
+    })
+  ];
+}
+
 // ---------- Word of the Day ----------
 const US_SPELLING = { scrutinise: 'scrutinize', emphasise: 'emphasize', recognise: 'recognize' };
 const usSpelling = t => String(t).replace(/scrutinise|emphasise|recognise/gi, m => { const u = US_SPELLING[m.toLowerCase()]; return m[0] === m[0].toUpperCase() ? u[0].toUpperCase() + u.slice(1) : u; });
@@ -134,7 +212,7 @@ function setAccent(a) {
   if (isRecording || document.getElementById('loadingOverlay').classList.contains('show')) { showToast('Finish this recording first, then switch accent.'); return false; }
   if (exam || docRun) { showToast('Finish or leave this practice first, then switch accent.'); return false; }
   stopSpeaking();
-  if (a === 'us' && document.querySelector('#page-guide.active')) goPage('home'); // the RP Guide is only for UK
+  closeDock(); // the recorder may be inside the guide, which is about to change
   accent = a;
   document.documentElement.dataset.accent = a;
   saveAccent();
@@ -158,6 +236,8 @@ function setAccent(a) {
     if (stale && practiceMode === 'phrase') { selectedPhrase = null; customPhraseText = ''; resetPhraseDisplay('Please select a phrase above'); }
     renderPhrases(); updatePickerLabels(); refreshTutorVoice();
   }
+  renderGuide();
+  afterGuideRender();
   renderHome();
   renderLevels();
   updateReadLock();
@@ -173,6 +253,7 @@ function setAccent(a) {
 }
 
 function renderAccentSwitch() {
+  document.getElementById('tab-guide').setAttribute('aria-label', accent === 'us' ? 'US Guide' : 'RP Guide');
   document.querySelectorAll('.accent-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.accent === accent)));
 }
 
