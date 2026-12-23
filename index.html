@@ -1469,7 +1469,7 @@
     <button class="nav-tab" id="tab-play" onclick="goPage('play')" aria-label="Play"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></svg><span class="tab-long">Play</span><span class="tab-short" aria-hidden="true">Play</span></button>
     <button class="nav-tab" id="tab-recordings" onclick="goPage('recordings')" aria-label="Recordings"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span class="tab-long">Recordings</span><span class="tab-short" aria-hidden="true">Saved</span></button>
     <button class="nav-tab" id="tab-progress" onclick="goPage('progress')" aria-label="Progress"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5"/></svg><span class="tab-long">Progress</span><span class="tab-short" aria-hidden="true">Progress</span></button>
-    <button class="nav-tab" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long">RP Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
+    <button class="nav-tab only-uk" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long">RP Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
   </div>
   <div class="accent-pick" role="group" aria-label="Accent">
     <button data-accent="uk" aria-pressed="true" onclick="setAccent('uk')" aria-label="British English">UK</button><button data-accent="us" aria-pressed="false" onclick="setAccent('us')" aria-label="American English, Beta">US<small>Beta</small></button>
@@ -1564,7 +1564,7 @@
     <div class="home-wrap">
       <h2>Start free. Go Pro when you're ready for Level 2</h2>
       <div class="home-price">
-        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li>RP Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
+        <div class="home-plan"><h3>Free</h3><div class="home-amt">£0</div><ul><li>All of Level 1 (Sounds)</li><li>Free talk and Word of the Day</li><li class="only-uk">RP Guide</li></ul><button class="action-btn" onclick="startLevelOne()">Start Level 1</button></div>
         <div class="home-plan hi"><h3>Pro</h3><div class="home-amt">Coming soon</div><ul><li>All seven levels</li><li>Read Aloud with classic books</li><li>Ah-counter and Grammarian on every talk</li><li>Progress report every 5 to 10 days</li></ul><button class="action-btn primary" onclick="showUpgrade(0)">Try Pro free for now</button></div>
       </div>
     </div>
@@ -1800,7 +1800,6 @@
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">RP Pronunciation Guide</h2>
     <p style="color:var(--ink-muted);font-size:15px">Master the sounds of Received Pronunciation, brush up your grammar and check your own sentences</p>
-    <p class="accent-note only-us">The RP Guide stays in British English during the US Beta: British voice, British scoring, and scores saved under UK.</p>
   </div>
   <div class="container">
     <div class="guide-sections" id="guideSections"></div>
@@ -1838,7 +1837,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v28</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v29</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -2929,7 +2928,7 @@ function showPage(name, el) {
   if (typeof onDocsPage === 'function') { if (name === 'docs') onDocsPage(); else leaveDocsPage(); }
   if (name !== 'exam' && typeof exam !== 'undefined' && exam) quitExam(true);
   if (name !== 'play' && game) quitGame();
-  refreshTutorVoice(); // Play and the RP Guide are British in either accent
+  refreshTutorVoice(); // Play is British in either accent
 }
 
 // ========== PHRASES ==========
@@ -5784,7 +5783,7 @@ function renderLevels() {
     <div class="sess-grid">${l.sessions.map((s, i) => {
       const st = sessionState(l.n, i), b = sessionBestAvg(l.n, i);
       const lab = st === 'done' ? 'Done · ' + b.avg : st === 'open' ? (b.n ? 'Continue · ' + b.n + ' of ' + b.of : 'Start') : st === 'pro' ? 'Pro' : 'Locked';
-      const ex = s.items[0];
+      const ex = s.items[usOn ? nextItem(l.n, i) : 0]; // the one that opens when you tap (in the private preview for now)
       return `<button class="sess ${st}" onclick="openSession(${l.n}, ${i})">
         <small>${s.check ? 'Level check' : 'Session ' + (i + 1)}</small><b>${escapeHtml(s.t)}</b>
         <small>${escapeHtml(s.words)}</small>
@@ -5796,6 +5795,11 @@ function renderLevels() {
 
 function pickLevel(n) { selLevel = n; renderLevels(); }
 
+// The first phrase of a session without a score yet, or the first one if all have scores.
+function nextItem(L, s) {
+  return Math.max(0, LEVELS[L - 1].sessions[s].items.findIndex((x, k) => typeof lv.best[iKey(L, s, k)] !== 'number'));
+}
+
 function openSession(L, s) {
   const st = sessionState(L, s);
   if (st === 'pro') return showUpgrade(L);
@@ -5804,9 +5808,7 @@ function openSession(L, s) {
     return lvModal(`<h3>Locked for now</h3><p>${L > f ? 'Finish Level ' + (L - 1) + ' to unlock this level, or take the "Find my level" check.' : 'Score ' + PASS_MARK + ' or more in the session before this one to unlock it.'}</p>
       <div class="lvm-row">${L > f ? '<button class="action-btn primary" onclick="startPlacement()">Find my level</button>' : ''}<button class="action-btn" onclick="closeLvModal()">OK</button></div>`);
   }
-  const items = LEVELS[L - 1].sessions[s].items;
-  let i = items.findIndex((x, k) => typeof lv.best[iKey(L, s, k)] !== 'number');
-  startSession(L, s, i < 0 ? 0 : i);
+  startSession(L, s, nextItem(L, s));
 }
 
 function startSession(L, s, i) {
@@ -6447,10 +6449,9 @@ function renderHome() {
   // What differs in the US Beta.
   const us = accent !== 'us' ? {} : {
     'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.',
-    'Seven levels': 'Level 1 is ready in American English. Levels 2 to 7 are on the way, and are ready now in British English.',
-    'RP Guide': 'Every British (RP) sound, with the mouth in motion, blending, clusters and silent letters.'
+    'Seven levels': 'Level 1 is ready in American English. Levels 2 to 7 are on the way, and are ready now in British English.'
   };
-  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+  if (f) f.innerHTML = HOME_FEATURES.filter(([t]) => accent !== 'us' || t !== 'RP Guide').map(([t, d, p]) => [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
   if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.soon ? 'US version later' : `${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}`}</small></button>`).join('');
 }
@@ -6841,10 +6842,12 @@ function guideIndex(name) { return RP_GUIDE.findIndex(sec => sec.jump === name |
 function goGuide(name) {
   const i = guideIndex(name);
   if (i < 0) return;
+  if (accent === 'us') { showToast('The RP Guide is for British English. Switch to UK to open it.'); return; }
   quitGame(); goPage('guide');
   setTimeout(() => openGuideSection(i), 60);
 }
 function goGuideSound(sym) {
+  if (accent === 'us') { showToast('The RP Guide is for British English. Switch to UK to open it.'); return; }
   quitGame(); goPage('guide');
   setTimeout(() => {
     openGuideSection(guideIndex('IPA chart'));
@@ -6852,7 +6855,8 @@ function goGuideSound(sym) {
     if (k) k.click();
   }, 80);
 }
-function guideBtn(label, call) { return `<button class="action-btn pl-guide" onclick="${escapeHtml(call)}">📖 ${escapeHtml(label)}</button>`; }
+// The RP Guide is British, so US learners don't see it or links to it.
+function guideBtn(label, call) { return accent === 'us' ? '' : `<button class="action-btn pl-guide" onclick="${escapeHtml(call)}">📖 ${escapeHtml(label)}</button>`; }
 function drillGuideBtns(drill) {
   const syms = DRILL_GUIDE[drill.id] || [];
   return syms.map(sy => guideBtn('/' + sy + '/ in the RP Guide', 'goGuideSound(' + JSON.stringify(sy) + ')')).join('') + guideBtn('Minimal pairs', "goGuide('Minimal pairs')");
