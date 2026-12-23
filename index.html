@@ -1402,6 +1402,48 @@
   .dc-sizes .action-btn { padding:7px 13px; }
   .dc-levels { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   .dc-levels .ex-test { padding:12px 10px; }
+
+  /* ===== UK OR US ACCENT ===== */
+  html:not([data-accent="us"]) .only-us, html[data-accent="us"] .only-uk { display: none !important; }
+  .accent-pick { display: inline-flex; order: 2; flex: none; margin-left: 12px; border: 1.5px solid var(--british-green); border-radius: 10px; overflow: hidden; }
+  .accent-pick button { border: 0; background: var(--warm-white); color: var(--british-green); font: 700 15px 'DM Sans', sans-serif; min-height: 40px; min-width: 44px; padding: 0 10px; cursor: pointer; white-space: nowrap; }
+  .accent-pick button[aria-pressed="true"] { background: var(--british-green); color: #fff; }
+  .accent-pick button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .accent-pick small { font-size: 11px; font-weight: 600; margin-left: 4px; opacity: 0.85; }
+  .beta-tag { display: inline-block; font: 700 12px/1.4 'DM Sans', sans-serif; background: var(--british-green); color: #fff !important; border-radius: 20px; padding: 3px 9px; vertical-align: middle; margin-left: 6px; }
+  .accent-dlg { margin: auto; border: 0; background: var(--warm-white); color: var(--ink); border-radius: 18px; padding: 26px; max-width: 620px; width: calc(100% - 32px); }
+  .accent-dlg::backdrop { background: rgba(14,22,48,0.6); }
+  .accent-dlg h2 { font: 700 30px/1.1 'Playfair Display', serif; margin-bottom: 6px; }
+  .accent-dlg p { color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+  .accent-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 12px; }
+  .accent-cards > div { background: var(--cream); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .accent-cards b { font: 700 21px 'Playfair Display', serif; }
+  .accent-cards span { font-size: 14px; color: var(--ink-muted); line-height: 1.45; flex: 1; }
+  .accent-cards .action-btn { justify-content: center; min-height: 44px; }
+  .accent-note { background: var(--gold-pale); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 14px; color: var(--ink); max-width: 44em; }
+  .hear-both { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-muted); }
+  .rec-accent { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; margin-right: 6px; color: var(--ink-muted); }
+  .accent-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .accent-scores > div { background: var(--cream); border-radius: 12px; padding: 16px; border: 2px solid transparent; }
+  .accent-scores > div.on { border-color: var(--red-accent); }
+  .accent-scores h3 { font: 700 20px 'Playfair Display', serif; }
+  .accent-scores strong { font: 700 42px/1.1 'Playfair Display', serif; color: var(--red-accent); display: block; }
+  .accent-scores p { font-size: 14px; color: var(--ink-muted); }
+  .key-sound { font-size: 14px; line-height: 1.5; margin-top: 6px; }
+  @media (max-width: 1480px) and (min-width: 1261px) { .nav-tab { padding: 8px 6px; font-size: 13px; white-space: nowrap; } }
+  @media (max-width: 1260px) and (min-width: 961px) {
+    nav { padding: 0 12px; } .nav-tab { padding: 8px 4px; font-size: 12px; } .accent-pick { margin-left: 8px; } .bg-pick { margin-left: 8px; }
+    .nav-logo { --brand-font: 700 19px/1 'DM Sans', sans-serif; --brand-mark: 32px; }
+    .accent-pick small { display: none; }
+  }
+  @media (max-width: 960px) { .accent-pick { margin-left: auto; } .accent-pick button { min-height: 44px; } .bg-pick { margin-left: 8px; } }
+  @media (max-width: 480px) {
+    nav { padding-left: 10px; padding-right: 10px; }
+    .nav-logo { --brand-font: 700 21px/1 'DM Sans', sans-serif; --brand-mark: 34px; gap: 6px; } .nav-logo-spear { display: none; }
+    .accent-pick small { display: none; } .accent-pick button { min-width: 42px; padding: 0 8px; }
+    .accent-dlg { padding: 20px 16px; } .accent-cards { gap: 8px; } .accent-cards > div { padding: 12px; }
+  }
+  @media (max-width: 380px) { .accent-cards { grid-template-columns: minmax(0, 1fr); } .nav-logo { --brand-font: 700 18px/1 'DM Sans', sans-serif; --brand-mark: 30px; } .bg-pick-btn { width: 36px; height: 36px; } }
 </style>
 </head>
 <body>
@@ -1427,6 +1469,9 @@
     <button class="nav-tab" id="tab-progress" onclick="goPage('progress')" aria-label="Progress"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5"/></svg><span class="tab-long">Progress</span><span class="tab-short" aria-hidden="true">Progress</span></button>
     <button class="nav-tab" id="tab-guide" onclick="goPage('guide')" aria-label="RP Guide"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="tab-long">RP Guide</span><span class="tab-short" aria-hidden="true">Guide</span></button>
   </div>
+  <div class="accent-pick" role="group" aria-label="Accent">
+    <button data-accent="uk" aria-pressed="true" onclick="setAccent('uk')" aria-label="British English">UK</button><button data-accent="us" aria-pressed="false" onclick="setAccent('us')" aria-label="American English, Beta">US<small>Beta</small></button>
+  </div>
   <div class="bg-pick">
     <button class="bg-pick-btn" id="bgPickBtn" aria-label="Background colour" aria-haspopup="true" aria-expanded="false" title="Background colour">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>
@@ -1442,22 +1487,24 @@
   <section class="home-hero">
     <div class="home-wrap home-hero-grid">
       <div>
-        <h1>Speak English the way it sounds in London</h1>
-        <p>Record a phrase, get a real pronunciation score for every word, and a coach that tells you exactly which sound to fix. Built for non-native speakers learning RP.</p>
+        <h1>Speak English the way it sounds in <span class="only-uk">London</span><span class="only-us">America</span></h1>
+        <p>Record a phrase, get a real pronunciation score for every word, and a coach that tells you exactly which sound to fix. Built for non-native speakers learning <span class="only-uk">RP</span><span class="only-us">an American accent</span>.</p>
         <div class="home-ctas">
           <button class="home-btn" onclick="startLevelOne()">Start Level 1</button>
           <button class="home-btn ghost" onclick="document.getElementById('homeLevels').scrollIntoView({behavior:'smooth'})">See the levels</button>
         </div>
       </div>
       <div class="home-card" aria-label="Example of a scored phrase">
-        <div class="home-score"><div class="home-ring"><span>82</span></div><div><b>Level 1 · Session 2</b><br><small>The long "ah" vowel /ɑː/</small></div></div>
-        <div class="home-phrase"><span class="hw g">Can't</span> <span class="hw g">you</span> <span class="hw m">ask</span> <span class="hw g">your</span> <span class="hw b">father</span> <span class="hw g">after</span> <span class="hw m">class?</span></div>
+        <div class="home-score"><div class="home-ring"><span>82</span></div><div><b>Level 1 · Session <span class="only-uk">2</span><span class="only-us">3</span></b><br><small><span class="only-uk">The long "ah" vowel /ɑː/</span><span class="only-us">The American r</span></small></div></div>
+        <div class="home-phrase only-us"><span class="hw g">Park</span> <span class="hw g">the</span> <span class="hw b">car</span> <span class="hw g">near</span> <span class="hw g">the</span> <span class="hw m">water.</span></div>
+        <div class="home-phrase only-uk"><span class="hw g">Can't</span> <span class="hw g">you</span> <span class="hw m">ask</span> <span class="hw g">your</span> <span class="hw b">father</span> <span class="hw g">after</span> <span class="hw m">class?</span></div>
         <div class="home-bars">
           <div>Accuracy<i><b style="width:84%"></b></i>84</div>
           <div>Fluency<i><b style="width:79%"></b></i>79</div>
           <div>Intonation<i><b style="width:71%"></b></i>71</div>
         </div>
-        <div class="home-note"><strong>Coach's note:</strong> "father" came out as /fɑːðər/. In RP the final r is silent: say /ˈfɑːðə/ and let the word end on a soft "uh".</div>
+        <div class="home-note only-us"><strong>Coach's note:</strong> "car" ended without its r. Americans say every r: pull your tongue back and hold it to the end, /kɑːr/.</div>
+        <div class="home-note only-uk"><strong>Coach's note:</strong> "father" came out as /fɑːðər/. In RP the final r is silent: say /ˈfɑːðə/ and let the word end on a soft "uh".</div>
         <div class="home-sample">Example result</div>
       </div>
     </div>
@@ -1505,7 +1552,8 @@
   <section class="home-sec home-red" id="homeLevels">
     <div class="home-wrap">
       <h2>Seven levels, from single sounds to English at work</h2>
-      <p class="home-lead">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
+      <p class="home-lead only-us">Level 1 is ready in American English. Levels 2 to 7 are on the way, and you can practise them in British English now: tap UK at the top of the page.</p>
+      <p class="home-lead only-uk">Each level is split into short sessions, so you always know what to do next. Not a beginner? Take the 2-minute "Find my level" check on the Practice page.</p>
       <div class="home-ladder" id="homeLadder"></div>
     </div>
   </section>
@@ -1524,7 +1572,7 @@
 <!-- PRACTICE PAGE -->
 <div id="page-practice" class="page">
   <div class="hero compact">
-    <h1>Speak <span>RP</span></h1>
+    <h1>Speak <span class="only-uk">RP</span><span class="only-us">American</span><span class="only-us beta-tag">Beta</span></h1>
     <div class="stat-pills">
       <span class="stat-pill streak-pill" onclick="goPage('play')" title="Your daily streak"><b id="stat-streak">0</b>day streak 🔥</span>
       <span class="stat-pill"><b id="stat-sessions">0</b>sessions</span>
@@ -1536,7 +1584,7 @@
   <div class="container">
     <!-- LEVELS -->
     <div class="card levels-card" id="levelsCard">
-      <div class="place-row"><p><b>Not a beginner?</b> Take a 2-minute check: answer 10 quick questions and we'll suggest where to start.</p><button class="action-btn" onclick="startPlacement()">Find my level</button></div>
+      <div class="place-row only-uk"><p><b>Not a beginner?</b> Take a 2-minute check: answer 10 quick questions and we'll suggest where to start.</p><button class="action-btn" onclick="startPlacement()">Find my level</button></div>
       <div class="levels-grid">
         <div id="lvList"></div>
         <div id="lvDetail"></div>
@@ -1644,6 +1692,7 @@
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Play and drill</h2>
     <p style="color:var(--ink-muted);font-size:15px">Keep your streak alive with a few minutes a day: quick games for your ear and voice, and drills for the sounds Indian speakers find hardest.</p>
+    <p class="accent-note only-us">Play stays in British English during the US Beta: British voice, British scoring, and scores saved under UK.</p>
   </div>
   <div class="container">
     <div class="card pl-stage" id="gameStage" style="display:none"></div>
@@ -1717,7 +1766,7 @@
 <div id="page-progress" class="page">
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">Your Progress</h2>
-    <p style="color:var(--ink-muted);font-size:15px">Track your journey towards RP mastery</p>
+    <p style="color:var(--ink-muted);font-size:15px">Track your journey towards <span class="only-uk">RP mastery</span><span class="only-us">a clear American accent</span></p>
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid var(--gold)">
@@ -1726,6 +1775,7 @@
       <div id="reportBody"></div>
     </div>
     <div class="card pl-streak" id="progressStreak"></div>
+    <div class="card" id="accentScores" style="display:none"></div>
     <div class="progress-grid" id="progressStats"></div>
 
     <div class="card">
@@ -1736,7 +1786,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title" style="margin-bottom:0.5rem;font-family:'Playfair Display',serif;font-size:18px">RP Achievement Badges</div>
+      <div class="card-title" style="margin-bottom:0.5rem;font-family:'Playfair Display',serif;font-size:18px"><span class="only-uk">RP </span>Achievement Badges</div>
       <div style="color:var(--ink-muted);font-size:13px;margin-bottom:1.25rem">Earn badges as you practice</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px" id="badgeGrid"></div>
     </div>
@@ -1748,6 +1798,7 @@
   <div style="background:var(--warm-white);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem">
     <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px">RP Pronunciation Guide</h2>
     <p style="color:var(--ink-muted);font-size:15px">Master the sounds of Received Pronunciation, brush up your grammar and check your own sentences</p>
+    <p class="accent-note only-us">The RP Guide stays in British English during the US Beta: British voice, British scoring, and scores saved under UK.</p>
   </div>
   <div class="container">
     <div class="guide-sections" id="guideSections"></div>
@@ -1772,11 +1823,20 @@
   <div class="container" id="docsMain"></div>
 </div>
 
+<dialog class="accent-dlg" id="accentDlg" aria-labelledby="accentDlgTitle">
+  <h2 id="accentDlgTitle">Which accent would you like to learn?</h2>
+  <p>You can switch at any time from the top of the page. Your scores are kept separately for each accent.</p>
+  <div class="accent-cards">
+    <div><b>British (UK)</b><span>The "ah" in bath and can't. A silent r in car and water.</span><button class="action-btn" onclick="speakBritish('Can\'t you ask your father after class?', this, { toggle: true, accent: 'uk' })" aria-label="Hear a British voice">🔊 Hear it</button><button class="action-btn primary" onclick="chooseAccent('uk')">Choose UK</button></div>
+    <div><b>American (US)</b><span>The short "a" in bath and can't. A clear r in car and water.</span><button class="action-btn" onclick="speakBritish('Can\'t you ask your father after class?', this, { toggle: true, accent: 'us' })" aria-label="Hear an American voice">🔊 Hear it</button><button class="action-btn primary" onclick="chooseAccent('us')">Choose US Beta</button></div>
+  </div>
+  <p>Both samples say: "Can't you ask your father after class?"</p>
+</dialog>
 <div class="lvm" id="lvModal" role="dialog" aria-modal="true"><div class="lvm-box"></div></div>
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
-<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v27</div>
+<div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v28</div>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -1784,9 +1844,10 @@
   <div class="loading-text" id="loadingText">Analysing your pronunciation...</div>
 </div>
 
+<script src="accent.js"></script>
 <script>
 // ========== DATA ==========
-const PHRASES = [
+const PHRASES_UK = [
   { text: "How now, brown cow", ipa: "/haʊ naʊ braʊn kaʊ/", tip: "Focus on the 'ow' diphthong — your mouth should move from open to rounded.", category: "Vowels" },
   { text: "The rain in Spain stays mainly in the plain", ipa: "/ðə reɪn ɪn speɪn/", tip: "The 'a' in 'rain' and 'plain' is a pure /eɪ/ diphthong — not a flat sound.", category: "Vowels" },
   { text: "Rather and father", ipa: "/ˈrɑːðə/ /ˈfɑːðə/", tip: "Use the broad /ɑː/ vowel — long and open, never the short 'a' of 'cat'.", category: "RP Vowels" },
@@ -1800,6 +1861,7 @@ const PHRASES = [
   { text: "Little bottle of red wine", ipa: "/ˈlɪtl ˈbɒtl əv rɛd waɪn/", tip: "Clear /t/ sounds — don't turn them into 'd' or glottal stops.", category: "Consonants" },
   { text: "Properly British", ipa: "/ˈprɒpəlɪ ˈbrɪtɪʃ/", tip: "Avoid the 'intrusive r' — 'properly' ends with schwa before 'British'.", category: "Classic" }
 ];
+let PHRASES = accent === 'us' ? PHRASES_US : PHRASES_UK;
 
 // Tongue twisters for the RP Guide, grouped by the sound they train: [text, IPA, tip].
 const TONGUE_TWISTERS = [
@@ -2865,6 +2927,7 @@ function showPage(name, el) {
   if (typeof onDocsPage === 'function') { if (name === 'docs') onDocsPage(); else leaveDocsPage(); }
   if (name !== 'exam' && typeof exam !== 'undefined' && exam) quitExam(true);
   if (name !== 'play' && game) quitGame();
+  refreshTutorVoice(); // Play and the RP Guide are British in either accent
 }
 
 // ========== PHRASES ==========
@@ -2890,6 +2953,7 @@ function selectPhrase(i) {
     <div class="phrase-main">"${p.text}"</div>
     <div class="phrase-ipa">${p.ipa}</div>
     <div class="phrase-tip">${p.tip}</div>
+    ${compareRowHtml(p.text)}
   `;
   showToast('Phrase selected — press record when ready!');
 }
@@ -3034,7 +3098,8 @@ function dayNumber(date) {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 }
 function wordOfDay(date) {
-  return WORDS[((dayNumber(date) % WORDS.length) + WORDS.length) % WORDS.length];
+  const e = WORDS[((dayNumber(date) % WORDS.length) + WORDS.length) % WORDS.length];
+  return accent === 'us' ? usWord(e) : e;
 }
 // Did this transcript use the word (any common form: -s, -ed, -ing, -ly...)?
 function usedWord(entry, text) {
@@ -3058,7 +3123,7 @@ function renderWordOfDay() {
       <div>
         <div class="coach-title" style="margin-bottom:0.25rem">⭐ Word of the Day</div>
         <div class="wotd-word">${escapeHtml(e.w)}</div>
-        <div class="phrase-ipa">/${escapeHtml(e.ipa)}/ · ${escapeHtml(e.pos)}</div>
+        <div class="phrase-ipa">${e.ipa ? `/${escapeHtml(e.ipa)}/ · ` : ''}${escapeHtml(e.pos)}</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="action-btn" onclick="speakBritish(wordOfDay().w, this)">🔊 Word</button>
@@ -3078,8 +3143,9 @@ function practiseWordOfDay() {
   document.querySelector('#currentPhraseDisplay .phrase-ipa').textContent = 'Word of the Day: ' + wordOfDay().w;
 }
 
-// Speak text in a British voice: Azure's neural RP voice when Azure is set up,
-// otherwise the device's own British voice. opts: { speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
+// Speak text in the accent in use (British, or American when the learner chose it):
+// Azure's neural voice when Azure is set up,
+// otherwise the device's own voice. opts: { accent: 'uk'|'us', speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
 const ttsCache = {}; // text and voice -> promise of an audio address
 const ttsPlayer = new Audio(); // one player, reused: browsers let it play again once a tap has started it
 let ttsAudio = null; // the player, while it has something to say
@@ -3088,7 +3154,6 @@ let ttsFinish = null; // ends the wait for the clip that is playing
 let speakToken = 0; // goes up with every new sound, so a slow, older one can't play over it
 let lastSpeechCancel = 0;
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const TUTOR_VOICES = { male: 'en-GB-RyanNeural', female: 'en-GB-SoniaNeural' };
 let tutorVoice = localStorage.getItem('rp_tutor_voice') === 'female' ? 'female' : 'male';
 const TUTOR_SPEEDS = [1, 0.75, 0.5];
 let tutorSpeed = TUTOR_SPEEDS.includes(Number(localStorage.getItem('rp_tutor_speed'))) ? Number(localStorage.getItem('rp_tutor_speed')) : 1;
@@ -3146,15 +3211,15 @@ async function playClip(url, token, onstart) {
 }
 
 // The Azure voice for some text, or null when the app uses the device's own voice.
-function voiceClip(text, voice, speed) {
-  const key = voice + ':' + speed + ':' + text;
+function voiceClip(text, voice, speed, acc = accentNow()) {
+  const key = acc + ':' + voice + ':' + speed + ':' + text;
   if (!ttsCache[key]) {
     ttsCache[key] = (async () => {
       const eng = await getEngine();
       if (eng.engine !== 'azure') return null;
       let timer;
       const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('tts-timeout')), 8000 + text.length * 20); });
-      try { return await Promise.race([azureTts(text, eng, { voice, speed }), late]); } finally { clearTimeout(timer); }
+      try { return await Promise.race([azureTts(text, eng, { voice, speed, accent: acc }), late]); } finally { clearTimeout(timer); }
     })();
     ttsCache[key].then(url => { if (!url) delete ttsCache[key]; }, () => { delete ttsCache[key]; });
   }
@@ -3180,6 +3245,7 @@ document.addEventListener('pointerdown', warmVoice, { passive: true });
 async function speakBritish(text, btn, opts = {}) {
   const voice = opts.voice || tutorVoice;
   const speed = TUTOR_SPEEDS.includes(opts.speed) ? opts.speed : tutorSpeed;
+  const acc = opts.accent || accentNow();
   const toggle = !!opts.toggle;
   if (toggle && btn && ttsPlayingBtn === btn) { stopSpeaking(); return; } // second tap stops
   stopSpeaking();
@@ -3190,14 +3256,14 @@ async function speakBritish(text, btn, opts = {}) {
   const enable = () => { if (btn && !toggle) btn.disabled = false; };
   const done = () => { enable(); if (btn && token === speakToken && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
   try {
-    const url = scoringIsConfigured() ? await voiceClip(text, voice, speed) : null;
+    const url = scoringIsConfigured() ? await voiceClip(text, voice, speed, acc) : null;
     if (token !== speakToken) { enable(); return; } // stopped, or another word was tapped, while loading
     if (url) { await playClip(url, token, enable); done(); return; }
   } catch (e) {
     console.warn('Azure voice unavailable, using device voice', e);
   }
   if (token !== speakToken) { enable(); return; }
-  await new Promise(resolve => deviceSpeak(text, { voice, speed, onstart: enable, onend: () => { done(); resolve(); } }, token));
+  await new Promise(resolve => deviceSpeak(text, { voice, speed, accent: acc, onstart: enable, onend: () => { done(); resolve(); } }, token));
 }
 
 // ---- The 44 sounds on their own ----
@@ -3241,13 +3307,14 @@ function xmlEscape(str) {
   return String(str).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 }
 
-// Azure neural voices speak with natural RP rhythm, stress and intonation.
+// Azure neural voices speak with natural rhythm, stress and intonation.
 // Slower speeds (0.75x, 0.5x) lower the pace and add short pauses between
 // phrases, keeping the melody.
 async function azureTts(text, eng, opts = {}) {
   const SDK = await loadAzureSdk();
   const cfg = SDK.SpeechConfig.fromAuthorizationToken(eng.token, eng.region);
-  const name = TUTOR_VOICES[opts.voice] || TUTOR_VOICES.male;
+  const { voices, locale } = accentInfo(opts.accent);
+  const name = voices[opts.voice] || voices.male;
   cfg.speechSynthesisVoiceName = name;
   cfg.speechSynthesisOutputFormat = SDK.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
   const speed = opts.speed || 1;
@@ -3255,7 +3322,7 @@ async function azureTts(text, eng, opts = {}) {
   const body = speed < 1
     ? xmlEscape(text).replace(/([,;:])\s+/g, `$1 <break time="${speed === 0.5 ? 500 : 300}ms"/> `)
     : xmlEscape(text);
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-GB">` +
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${locale}">` +
     `<voice name="${name}"><mstts:silence type="Sentenceboundary" value="${speed === 0.5 ? 800 : speed === 0.75 ? 550 : 350}ms"/><prosody rate="${rate}">${body}</prosody></voice></speak>`;
   const synth = new SDK.SpeechSynthesizer(cfg, null);
   try {
@@ -3267,8 +3334,6 @@ async function azureTts(text, eng, opts = {}) {
   }
 }
 
-const DEVICE_MALE = /Daniel|Ryan|Arthur|Oliver|George|Thomas|UK English Male|\bMale\b/i;
-const DEVICE_FEMALE = /Sonia|Libby|Serena|Kate|Stephanie|Martha|Hazel|Susan|UK English Female|Female/i;
 async function deviceSpeak(text, opts = {}, token = speakToken, retried) {
   const finish = () => { if (opts.onend) opts.onend(); };
   if (!('speechSynthesis' in window)) { showToast('Your browser cannot play speech.'); finish(); return; }
@@ -3282,13 +3347,14 @@ async function deviceSpeak(text, opts = {}, token = speakToken, retried) {
   await speakerAwake;
   if (token !== speakToken) { finish(); return; }
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-GB';
+  const a = accentInfo(opts.accent);
+  u.lang = a.locale;
   u.rate = opts.speed === 0.5 ? 0.5 : opts.speed === 0.75 ? 0.72 : 0.95;
-  const voices = speechSynthesis.getVoices().filter(v => /en[-_]GB/i.test(v.lang));
-  const want = opts.voice === 'female' ? DEVICE_FEMALE : DEVICE_MALE;
-  const pick = voices.find(v => want.test(v.name)) || voices.find(v => /Google UK English/i.test(v.name)) || voices[0];
+  const voices = speechSynthesis.getVoices().filter(v => a.deviceLang.test(v.lang));
+  const want = opts.voice === 'female' ? a.deviceFemale : a.deviceMale;
+  const pick = voices.find(v => want.test(v.name)) || voices.find(v => a.deviceAny.test(v.name)) || voices[0];
   if (pick) u.voice = pick;
-  else showToast('No British voice on this device, so the accent may differ.');
+  else showToast('No ' + a.word + ' voice on this device, so the accent may differ.');
   // Now and then the browser never starts: try once more.
   const stuck = setTimeout(() => {
     if (token !== speakToken) return;
@@ -3305,7 +3371,7 @@ async function deviceSpeak(text, opts = {}, token = speakToken, retried) {
 
 // ========== TUTOR VOICE ==========
 // Hear the practice phrase (or, after a free talk, what you said, with the
-// grammarian's corrections) read in a natural RP voice: male or female,
+// grammarian's corrections) read in a natural voice, in the accent in use: male or female,
 // at 1.0x, 0.75x or 0.5x speed. Tap again to stop.
 let lastFreeTalkRecord = null;
 let lastFeedbackRecord = null;
@@ -3336,9 +3402,10 @@ function refreshTutorVoice() {
   if (sp && !sp.children.length) sp.innerHTML = speedPickHtml();
   document.getElementById('voiceMale').classList.toggle('on', tutorVoice === 'male');
   document.getElementById('voiceFemale').classList.toggle('on', tutorVoice === 'female');
+  document.getElementById('tutorBtn').textContent = '🔊 ' + accentInfo().short + ' Tutor voice';
   const fixed = practiceMode === 'free' && lastFreeTalkRecord && lastFreeTalkRecord.grammar && (lastFreeTalkRecord.grammar.corrections || []).length;
   document.getElementById('tutorNote').textContent = practiceMode === 'free'
-    ? 'Hear your free talk spoken in RP' + (fixed ? ', with the grammar fixed.' : '.')
+    ? 'Hear your free talk spoken in ' + (accentNow() === 'us' ? 'American English' : 'RP') + (fixed ? ', with the grammar fixed.' : '.')
     : 'Listen first, then copy the tutor’s rhythm, stress and melody.';
 }
 
@@ -3371,7 +3438,7 @@ function tutorForRecord(id, btn) {
   const r = id === 'live' ? lastFeedbackRecord : recordings.find(x => x.id === id);
   if (!r) return;
   const text = r.mode === 'free' ? correctedTranscript(r) : r.phrase;
-  if (text) speakBritish(text.slice(0, 1500), btn, { toggle: true });
+  if (text) speakBritish(text.slice(0, 1500), btn, { toggle: true, accent: recordAccent(r) });
 }
 
 // ========== GRAMMARIAN (free talk) ==========
@@ -3402,7 +3469,7 @@ async function loadGrammar(record, attempt = 1) {
     const res = await fetch(scoringServerUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'grammar', transcript: record.heard, topic: freeTalkTopic })
+      body: JSON.stringify({ kind: 'grammar', transcript: record.heard, topic: freeTalkTopic, accent: recordAccent(record) })
     });
     let data = {};
     try { data = await res.json(); } catch {}
@@ -3423,7 +3490,7 @@ async function loadGrammar(record, attempt = 1) {
     };
     record.grammar = g;
     const saved = recordings.find(x => x.id === record.id);
-    if (saved) { saved.grammar = g; localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50))); }
+    if (saved) { saved.grammar = g; localStorage.setItem('rp_recordings', JSON.stringify(recordingsToKeep())); }
     const live = document.getElementById('grammarBox');
     if (live && document.getElementById('feedbackResult')) live.innerHTML = grammarHtml(g);
     refreshTutorVoice();
@@ -3456,6 +3523,7 @@ async function loadCoaching(record, attempt = 1) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         kind: 'coach',
+        accent: recordAccent(record),
         mode: record.mode || 'phrase',
         phrase: coachExcerpt(record.phrase),
         heard: record.heard || '',
@@ -3484,7 +3552,7 @@ async function loadCoaching(record, attempt = 1) {
     if (!coach.notes.length && !coach.drills.length) throw new Error('the coach sent back an empty answer');
     record.coach = coach;
     const saved = recordings.find(x => x.id === record.id);
-    if (saved) { saved.coach = coach; localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50))); }
+    if (saved) { saved.coach = coach; localStorage.setItem('rp_recordings', JSON.stringify(recordingsToKeep())); }
     const liveBox = document.getElementById('coachBox');
     if (liveBox && document.getElementById('feedbackResult')) liveBox.innerHTML = coachHtml(coach);
   } catch (err) {
@@ -3809,9 +3877,9 @@ async function getEngine() {
   const data = await res.json();
   if (data.engine === 'azure' && data.token && data.region) {
     // Azure tokens last 10 minutes; refresh after 8 to be safe.
-    cachedEngine = { engine: 'azure', token: data.token, region: data.region, coach: !!data.coach, documents: data.documents, expires: Date.now() + 8 * 60 * 1000 };
+    cachedEngine = { engine: 'azure', token: data.token, region: data.region, coach: !!data.coach, documents: data.documents, accents: data.accents || ['uk'], expires: Date.now() + 8 * 60 * 1000 };
   } else if (data.engine === 'gemini') {
-    cachedEngine = { engine: 'gemini', coach: !!data.coach, documents: data.documents, expires: Date.now() + 10 * 60 * 1000 };
+    cachedEngine = { engine: 'gemini', coach: !!data.coach, documents: data.documents, accents: data.accents || ['uk'], expires: Date.now() + 10 * 60 * 1000 };
   } else {
     throw new Error('server-bad-reply');
   }
@@ -3874,6 +3942,7 @@ function arrayBufferToBase64(buf) {
 }
 
 async function assessWithGemini(blob, phrase, mode) {
+  if (!serverKnowsAccent(cachedEngine, accentNow())) throw Object.assign(new Error('us-not-ready'), { userMessage: "American scoring isn't switched on yet. Please use UK for now." });
   let pcm = await blobToPcm16k(blob);
   const maxBytes = GEMINI_MAX_SCORED_SECONDS * 16000 * 2;
   if (pcm.byteLength > maxBytes) {
@@ -3884,7 +3953,7 @@ async function assessWithGemini(blob, phrase, mode) {
   const res = await fetch(scoringServerUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase, mode: mode || 'phrase' })
+    body: JSON.stringify({ audio: arrayBufferToBase64(wav), phrase, mode: mode || 'phrase', accent: accentNow() })
   });
   if (!res.ok) throw await serverError(res);
   const data = await res.json();
@@ -3896,7 +3965,7 @@ async function assessWithAzure(blob, referenceText, token, region) {
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
 
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
-  speechConfig.speechRecognitionLanguage = 'en-GB';
+  speechConfig.speechRecognitionLanguage = accentInfo().locale;
 
   const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
   const pushStream = sdk.AudioInputStream.createPushStream(format);
@@ -3910,6 +3979,7 @@ async function assessWithAzure(blob, referenceText, token, region) {
     sdk.PronunciationAssessmentGranularity.Phoneme,
     true // enableMiscue: spot skipped or extra words
   );
+  if (soundChecksOn && accentNow() === 'us') { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
   paConfig.applyTo(recognizer);
 
@@ -3989,7 +4059,7 @@ function mergePassageSegments(segments, referenceText) {
 async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') {
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
-  speechConfig.speechRecognitionLanguage = 'en-GB';
+  speechConfig.speechRecognitionLanguage = accentInfo().locale;
   const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
   const pushStream = sdk.AudioInputStream.createPushStream(format);
   pushStream.write(pcm);
@@ -4026,7 +4096,7 @@ async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') 
 // ========== PACE CHECK ==========
 // Azure gives each word's start time and length (in 100-nanosecond units).
 // From those we work out words per minute and long pauses.
-// Natural, clear British speech is roughly 120 to 160 words per minute.
+// Natural, clear British (and American) speech is roughly 120 to 160 words per minute.
 function timedWordsFrom(azureWords) {
   return (azureWords || [])
     .filter(w => w && typeof w.Offset === 'number' && w.Duration > 0 &&
@@ -4049,7 +4119,7 @@ function measurePace(timed, wordCount, fallbackSeconds) {
   let label, level, tip;
   if (wpm < 100) { label = 'Too slow'; level = 'slow'; tip = 'You sound a little hesitant. Aim for 120 to 160 words a minute: think of the whole sentence, then say it in one smooth flow.'; }
   else if (wpm < 120) { label = 'A little slow'; level = 'meh'; tip = 'Nearly there. Link your words together a bit more so the sentence keeps moving.'; }
-  else if (wpm <= 160) { label = 'Good pace'; level = 'ok'; tip = 'Great pace for clear British speech. Keep it steady.'; }
+  else if (wpm <= 160) { label = 'Good pace'; level = 'ok'; tip = `Great pace for clear ${accentInfo().word} speech. Keep it steady.`; }
   else if (wpm <= 180) { label = 'A little fast'; level = 'meh'; tip = 'Slightly rushed. Slow down a touch and let the long vowels (like "ah" and "or") have their full length.'; }
   else { label = 'Too fast'; level = 'fast'; tip = 'You are rushing, which blurs your sounds. Pause briefly at commas and full stops, and aim for 120 to 160 words a minute.'; }
   if (longPauses >= 2 && level !== 'slow') tip += ` You also paused for over a second ${longPauses} times; try to keep going between ideas.`;
@@ -4271,9 +4341,9 @@ function analyzeProsody(pcm16k, timed) {
   const tips = [];
   if (varietyLevel === 'slow') tips.push('Your voice stayed on nearly one note. Let it rise on the important word in each sentence and fall at the end, like a newsreader.');
   else if (varietyLevel === 'meh') tips.push('Add a little more melody: lift your voice on the key word of each sentence.');
-  if (lightMissed.length) tips.push(`You stressed ${lightMissed.slice(0, 3).map(w => '"' + w + '"').join(', ')}. In British English small words like these are light and quick (often "uh"); save the stress for the meaning words.`);
+  if (lightMissed.length) tips.push(`You stressed ${lightMissed.slice(0, 3).map(w => '"' + w + '"').join(', ')}. In ${accentInfo().english} small words like these are light and quick (often "uh"); save the stress for the meaning words.`);
   if (ends.length && falls < ends.length) tips.push(ends.length === 1
-    ? 'Your voice didn\'t fall at the end. In British English a statement normally finishes on a falling tone, which sounds confident.'
+    ? `Your voice didn't fall at the end. In ${accentInfo().english} a statement normally finishes on a falling tone, which sounds confident.`
     : `Only ${falls} of your ${ends.length} sentences ended on a falling tone. Let your voice drop on the last stressed word of a statement.`);
   if (!tips.length) tips.push('Natural melody and stress. Keep letting the key words stand out.');
 
@@ -4330,7 +4400,7 @@ function freeTalkResult(score, scores, words, heard, engine) {
   const seen = new Set();
   const weak = words.filter(w => w.score < 75).sort((a, b) => a.score - b.score)
     .filter(w => { const k = w.word.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-  let summary = grade === 'excellent' ? 'Excellent. You spoke clearly and very close to standard British pronunciation.'
+  let summary = grade === 'excellent' ? `Excellent. You spoke clearly and very close to standard ${accentInfo().word} pronunciation.`
     : grade === 'good' ? 'Good work. You were easy to understand; a few words need polishing.'
     : 'A good start. Several words weren\'t clear yet; the ones below are worth practising.';
   summary += ` You said ${words.length} word${words.length === 1 ? '' : 's'}.`;
@@ -4366,7 +4436,7 @@ const RP_WORD_HINTS = [
 
 function hintForWord(word) {
   const w = word.toLowerCase().replace(/[^a-z']/g, '');
-  return RP_WORD_HINTS.find(h => h.test(w)).tip(word);
+  return (accentNow() === 'us' ? US_WORD_HINTS : RP_WORD_HINTS).find(h => h.test(w)).tip(word);
 }
 
 // Build the feedback card's content from Gemini's scores.
@@ -4421,7 +4491,7 @@ function buildFeedback(json, referenceText) {
     .sort((a, b) => a.score - b.score);
 
   let summary;
-  if (grade === 'excellent') summary = 'Excellent. Your words were clear and very close to standard British pronunciation.';
+  if (grade === 'excellent') summary = `Excellent. Your words were clear and very close to standard ${accentInfo().word} pronunciation.`;
   else if (grade === 'good') summary = 'Good work. Most words were clear; a few sounds need polishing.';
   else summary = 'A good start. Several words weren\'t clear yet; focus on the ones marked in red below.';
   if (weak.length) summary += ` Weakest word${weak.length > 1 ? 's' : ''}: ${weak.slice(0, 3).map(w => '"' + w.word + '"').join(', ')}.`;
@@ -4436,7 +4506,8 @@ function buildFeedback(json, referenceText) {
   const timed = timedWordsFrom(best.Words);
   if (timed.length && /\?\s*$/.test(referenceText || best.Display || '')) timed[timed.length - 1].question = true;
   const pace = measurePace(timed, words.filter(w => w.error !== 'Omission').length, seconds);
-  return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: 'azure', real: true };
+  return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: 'azure', real: true,
+    ...(soundChecksOn ? { azureWords: best.Words || [] } : {}) };
 }
 
 // Read Aloud passages, and anything else too long to say in one breath.
@@ -4487,9 +4558,13 @@ async function analyzeRecording() {
     try { feedback.prosody = analyzeProsody(pcm16k, feedback.timed || []); } catch (e) { console.warn('Intonation check failed', e); }
     try { feedback.fillers = analyzeFillers(pcm16k, feedback.timed || [], feedback.heard, seconds, practiceMode !== 'free'); } catch (e) { console.warn('Ah-counter failed', e); }
     delete feedback.timed;
+    if (soundChecksOn && accentNow() === 'us' && feedback.azureWords) {
+      try { await loadSoundChecks(); feedback.keySounds = keySoundChecks(pcm16k, feedback.azureWords); } catch (e) { console.warn('Key sound checks failed', e); }
+    }
     const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
-    if (eng.coach) loadCoaching(record);
-    if (eng.coach && record.mode === 'free') loadGrammar(record);
+    const coach = eng.coach && serverKnowsAccent(eng, recordAccent(record));
+    if (coach) loadCoaching(record);
+    if (coach && record.mode === 'free') loadGrammar(record);
     if (record.mode === 'free' && usedWord(wordOfDay(), record.heard)) { renderWordOfDay(); setTimeout(() => showToast('⭐ You used today\'s word "' + wordOfDay().w + '". Splendid!'), 2500); }
   } catch (err) {
     console.error(err);
@@ -4705,10 +4780,17 @@ function showFreeTalkTopic(hint) {
   showToast('Topic ready! Press record when you are.');
 }
 
+// The newest 50 recordings of each accent are kept on the device.
+function recordingsToKeep() {
+  const n = { uk: 0, us: 0 };
+  return recordings.filter(r => n[recordAccent(r)]++ < 50);
+}
+
 function saveFeedbackAndShow(phraseText, feedback) {
   const record = {
     id: Date.now(),
     phrase: phraseText,
+    accent: accentNow(),
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
     duration: seconds,
@@ -4725,11 +4807,12 @@ function saveFeedbackAndShow(phraseText, feedback) {
     pace: feedback.pace || null,
     prosody: feedback.prosody || null,
     fillers: feedback.fillers || null,
+    ...(feedback.keySounds && feedback.keySounds.length ? { keySounds: feedback.keySounds } : {}),
     real: true
   };
 
   recordings.unshift(record);
-  localStorage.setItem('rp_recordings', JSON.stringify(recordings.slice(0, 50)));
+  localStorage.setItem('rp_recordings', JSON.stringify(recordingsToKeep()));
   updateStats();
   logActivity('record');
   levelsOnRecord(record);
@@ -4772,7 +4855,8 @@ function showFeedbackModal(record) {
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
     ${fillersHtml(record.fillers)}
-    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment (British English)'}</div>
+    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment (' + accentInfo(recordAccent(record)).english + ')'}</div>
+    ${soundChecksOn && record.keySounds && window.keySoundsHtml ? keySoundsHtml(record.keySounds) : ''}
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
     <div style="margin-bottom:0.75rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">Tips to improve</div>
@@ -4812,7 +4896,7 @@ function renderRecordings() {
       <div class="recording-header">
         <div>
           <div class="recording-phrase">"${escapeHtml(r.phrase)}"</div>
-          <div class="recording-meta">${r.date} at ${r.time} · ${r.duration}s</div>
+          <div class="recording-meta"><span class="rec-accent">${accentInfo(recordAccent(r)).short}</span>${r.date} at ${r.time} · ${r.duration}s</div>
         </div>
         <div class="recording-actions">
           ${r.real
@@ -4858,7 +4942,7 @@ function deleteRecording(id) {
 
 // ========== PROGRESS ==========
 function scoredRecordings() {
-  return recordings.filter(r => r.real);
+  return recordings.filter(r => r.real && recordAccent(r) === accent); // each accent has its own scores
 }
 
 function updateStats() {
@@ -4880,8 +4964,9 @@ const REPORT_DAYS_TO_UNLOCK = 5;
 
 function soundAreaFor(word) {
   const w = String(word).toLowerCase().replace(/[^a-z']/g, '');
-  const i = RP_WORD_HINTS.findIndex(h => h.test(w));
-  return SOUND_AREAS[i < 0 ? SOUND_AREAS.length - 1 : i];
+  const [hints, areas] = accent === 'us' ? [US_WORD_HINTS, US_SOUND_AREAS] : [RP_WORD_HINTS, SOUND_AREAS];
+  const i = hints.findIndex(h => h.test(w));
+  return areas[i < 0 ? areas.length - 1 : i];
 }
 
 function dayKey(ts) {
@@ -4891,7 +4976,7 @@ function dayKey(ts) {
 
 function buildReportStats() {
   const since = Date.now() - 10 * 24 * 3600 * 1000;
-  const recs = recordings.filter(r => r.real && r.id >= since).slice().sort((a, b) => a.id - b.id);
+  const recs = scoredRecordings().filter(r => r.id >= since).slice().sort((a, b) => a.id - b.id);
   if (!recs.length) return null;
   const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : null;
   const days = {};
@@ -4990,7 +5075,7 @@ function renderReport() {
     return;
   }
   const unlocked = st.practiceDays >= REPORT_DAYS_TO_UNLOCK;
-  const saved = JSON.parse(localStorage.getItem('rp_report') || 'null');
+  const saved = JSON.parse(localStorage.getItem(accentInfo(accent).reportKey) || 'null');
   box.innerHTML = `
     ${unlocked ? '' : `<div class="rep-unlock">Practise on <b>${REPORT_DAYS_TO_UNLOCK - st.practiceDays} more day${REPORT_DAYS_TO_UNLOCK - st.practiceDays === 1 ? '' : 's'}</b> for your full 5-day report (${st.practiceDays} of ${REPORT_DAYS_TO_UNLOCK} so far).</div>`}
     ${reportStatsHtml(st)}
@@ -5004,15 +5089,17 @@ function renderReport() {
 async function getCoachReport() {
   const st = buildReportStats();
   if (!st || !scoringIsConfigured()) return;
+  const asked = accent;
   const btn = document.getElementById('reportBtn');
   const out = document.getElementById('coachReport');
   btn.disabled = true;
   out.innerHTML = '<div class="coach-box coach-loading" style="margin-top:1.25rem">🎓 Your coach is reading your last sessions...</div>';
   try {
+    if (!serverKnowsAccent(await getEngine(), asked)) throw new Error("the coach's report isn't ready for American English yet");
     const res = await fetch(scoringServerUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'report', stats: { ...st, dayList: st.dayList.map(d => ({ day: d.day, avg: d.avg, count: d.count })) } })
+      body: JSON.stringify({ kind: 'report', accent: asked, stats: { ...st, dayList: st.dayList.map(d => ({ day: d.day, avg: d.avg, count: d.count })) } })
     });
     let data = {};
     try { data = await res.json(); } catch {}
@@ -5034,8 +5121,8 @@ async function getCoachReport() {
       days: st.practiceDays,
       at: Date.now()
     };
-    localStorage.setItem('rp_report', JSON.stringify(rep));
-    out.innerHTML = coachReportHtml(rep);
+    localStorage.setItem(accentInfo(asked).reportKey, JSON.stringify(rep));
+    if (asked === accent) out.innerHTML = coachReportHtml(rep);
   } catch (err) {
     out.innerHTML = `<div class="coach-box" style="margin-top:1.25rem;font-size:14px;color:var(--ink-muted)">🎓 The report didn't load: ${escapeHtml(String(err && err.message || err).slice(0, 200))}. Please try again in a minute.</div>`;
   } finally {
@@ -5046,15 +5133,32 @@ async function getCoachReport() {
 // On the Practice page, say when a fresh report is ready.
 function maybeShowReportReady() {
   const st = buildReportStats();
-  const saved = JSON.parse(localStorage.getItem('rp_report') || 'null');
+  const saved = JSON.parse(localStorage.getItem(accentInfo(accent).reportKey) || 'null');
   const due = st && st.practiceDays >= REPORT_DAYS_TO_UNLOCK && (!saved || Date.now() - saved.at > 5 * 24 * 3600 * 1000);
   const el = document.getElementById('reportReady');
   if (el) el.style.display = due ? 'flex' : 'none';
 }
 
+// UK and US side by side, once the learner has used the US Beta.
+function renderAccentScores() {
+  const box = document.getElementById('accentScores');
+  const real = recordings.filter(r => r.real);
+  const show = accent === 'us' || real.some(r => recordAccent(r) === 'us');
+  box.style.display = show ? '' : 'none';
+  if (!show) return;
+  const tile = a => {
+    const recs = real.filter(r => recordAccent(r) === a);
+    return `<div class="${a === accent ? 'on' : ''}"><h3>${ACCENTS[a].word}</h3><strong>${recs.length ? Math.round(recs.reduce((s, r) => s + r.score, 0) / recs.length) : '–'}</strong><p>${recs.length ? 'average score, ' + recs.length + ' recording' + (recs.length === 1 ? '' : 's') : 'No recordings yet'}</p></div>`;
+  };
+  box.innerHTML = `<div class="card-title" style="margin-bottom:1rem;font-family:'Playfair Display',serif;font-size:18px">Your two accents</div>
+    <div class="accent-scores">${tile('uk')}${tile('us')}</div>
+    <p style="font-size:14px;color:var(--ink-muted);margin-top:12px">The report, scores and activity on this page are for ${accentInfo(accent).english}. Use the switch at the top to see the other one. Your streak counts both.</p>`;
+}
+
 function renderProgress() {
   renderReport();
   renderStreak();
+  renderAccentScores();
   const scored = scoredRecordings();
   const total = scored.length;
   const avg = total > 0 ? Math.round(scored.reduce((a, r) => a + r.score, 0) / total) : 0;
@@ -5087,7 +5191,7 @@ function renderProgress() {
     { icon: "🎙", name: "First Recording", desc: "Complete your first session", earned: total >= 1 },
     { icon: "🔁", name: "Committed", desc: "Record 5 sessions", earned: total >= 5 },
     { icon: "⭐", name: "Excellence", desc: "Score 90+ once", earned: scored.some(r => r.score >= 90) },
-    { icon: "🇬🇧", name: "RP Learner", desc: "Record 10 sessions", earned: total >= 10 },
+    { icon: accent === 'us' ? "🇺🇸" : "🇬🇧", name: accent === 'us' ? "American Learner" : "RP Learner", desc: "Record 10 sessions", earned: total >= 10 },
     { icon: "🏆", name: "High Scorer", desc: "Average score 80+", earned: avg >= 80 },
     { icon: "💯", name: "Perfectionist", desc: "Score 95+", earned: scored.some(r => r.score >= 95) },
     { icon: "🔥", name: "On Fire", desc: "3-day streak", earned: streakInfo().best >= 3 },
@@ -5366,7 +5470,7 @@ const PASS_MARK = 75;
 // While the app is being built, every level, session and Read Aloud is open.
 // Set this to true at public launch to switch the locks and the Pro screen back on.
 const LOCKS_ON = false;
-const LEVELS = [
+const LEVELS_UK = [
   { n: 1, name: 'Sounds', blurb: 'The RP vowels and consonants that non-native speakers find hardest.', free: true, sessions: [
     { t: 'The short "a" /æ/', words: 'cat · hand · black', tip: 'Open your mouth wide and keep the sound short: /æ/, not "e" and not the long "ah".', items: [
       'The black cat sat on my hat.', 'Pack your bag and catch the tram.', 'Sally has a happy family.', 'Can I have a glass of apple juice?', 'That man planned a fantastic match.'] },
@@ -5455,13 +5559,15 @@ const LEVELS = [
   ] }
 ];
 // A level check is one phrase from each session of the level.
-LEVELS.forEach(l => l.sessions.forEach(s => {
+LEVELS_UK.forEach(l => l.sessions.forEach(s => {
   if (s.check && !s.items) {
     s.items = l.sessions.filter(x => !x.check).map(x => x.items[1]);
     if (l.n === 4) s.items = ['Good evening. Heavy rain is expected across the south tonight, but tomorrow will be bright. Could you possibly take an umbrella, just in case? I said tomorrow, not today.'];
     s.tip = 'Use everything from this level. Score ' + PASS_MARK + ' or more to pass the level.';
   }
 }));
+const LEVELS_US = usLevels(LEVELS_UK, PASS_MARK);
+let LEVELS = accent === 'us' ? LEVELS_US : LEVELS_UK;
 
 const PLACEMENT = [
   [1, 'In RP, which word has the same vowel sound as "father"?', ['bath', 'cat', 'hat'], 0, 'father. bath. cat. hat.'],
@@ -5613,17 +5719,20 @@ const BOOKS = [
 ];
 
 // Progress through the levels is kept on this device.
-let lv = (() => { try { return Object.assign({ best: {}, done: [], placement: 0 }, JSON.parse(localStorage.getItem('rp_levels') || '{}')); } catch (e) { return { best: {}, done: [], placement: 0 }; } })();
+// Each accent has its own progress.
+function loadLevels() { try { return Object.assign({ best: {}, done: [], placement: 0 }, JSON.parse(localStorage.getItem(accentInfo(accent).levelsKey) || '{}')); } catch (e) { return { best: {}, done: [], placement: 0 }; } }
+let lv = loadLevels();
 let proPreview = (() => { try { return localStorage.getItem('rp_pro_preview') === '1'; } catch (e) { return false; } })();
 let selLevel = null;
 let activeSess = null; // { L, s, i }
-function saveLevels() { try { localStorage.setItem('rp_levels', JSON.stringify(lv)); } catch (e) {} }
+function saveLevels() { try { localStorage.setItem(accentInfo(accent).levelsKey, JSON.stringify(lv)); } catch (e) {} }
 const sKey = (L, s) => L + '-' + s;
 const iKey = (L, s, i) => L + '-' + s + '-' + i;
 const isDone = (L, s) => lv.done.includes(sKey(L, s));
-const levelDone = L => LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
+const levelReady = L => L <= LEVELS.length && !LEVELS[L - 1].soon; // not every level is in American English yet
+const levelDone = L => levelReady(L) && LEVELS[L - 1].sessions.every((x, s) => isDone(L, s));
 function highestDone() { let h = 0; LEVELS.forEach(l => { if (levelDone(l.n)) h = Math.max(h, l.n); }); return h; }
-function frontier() { return Math.min(LEVELS.length, Math.max(lv.placement || 1, highestDone() + 1)); }
+function frontier() { return Math.min(LEVELS.filter(l => !l.soon).length, Math.max(lv.placement || 1, highestDone() + 1)); }
 const proLocked = L => LOCKS_ON && !LEVELS[L - 1].free && !proPreview;
 function sessionState(L, s) {
   if (proLocked(L)) return 'pro';
@@ -5647,6 +5756,8 @@ function renderLevels() {
   if (!selLevel) selLevel = frontier();
   const f = frontier();
   host.querySelector('#lvList').innerHTML = LEVELS.map(l => {
+    if (l.soon) return `<button class="lv-btn locked ${selLevel === l.n ? 'sel' : ''}" onclick="pickLevel(${l.n})">
+      <span class="lv-num">${l.n}</span><span class="lv-txt"><b>${escapeHtml(l.name)}</b><small>US version later</small></span><span class="lv-tag">Soon</span></button>`;
     const d = l.sessions.filter((x, s) => isDone(l.n, s)).length;
     const shut = LOCKS_ON && (l.n > f || proLocked(l.n));
     const lock = proLocked(l.n) ? 'Pro' : shut ? 'Locked' : (l.free ? 'Free' : 'Pro');
@@ -5657,6 +5768,14 @@ function renderLevels() {
       <span class="lv-tag ${lock === 'Free' ? 'free' : ''}">${lock}</span></button>`;
   }).join('');
   const l = LEVELS[selLevel - 1];
+  if (l.soon) {
+    host.querySelector('#lvDetail').innerHTML = `
+      <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
+      <p class="lv-blurb">This level isn't ready in American English yet. You can practise it in British English now.</p>
+      <button class="action-btn primary" onclick="if (setAccent('uk')) pickLevel(${l.n})">Switch to UK</button>
+      <button class="action-btn" onclick="pickLevel(1)">Back to US Level 1</button>`;
+    return;
+  }
   host.querySelector('#lvDetail').innerHTML = `
     <h3 class="lv-h">Level ${l.n}: ${escapeHtml(l.name)}</h3>
     <p class="lv-blurb">${escapeHtml(l.blurb)} ${l.free ? 'Free for everyone.' : 'Part of Englishspear Pro.'}</p>
@@ -5714,7 +5833,8 @@ function showSessionItem(speak) {
     renderPhrases(); closePickers(); updatePickerLabels(); renderDrillNav();
     document.getElementById('currentPhraseDisplay').innerHTML = `
       <div class="phrase-main">"${escapeHtml(it)}"</div>
-      <div class="phrase-tip">${escapeHtml(ses.tip)}</div>`;
+      <div class="phrase-tip">${escapeHtml(ses.tip)}</div>
+      ${compareRowHtml(it)}`;
     if (speak) speakBritish(it, document.getElementById('tutorBtn'), { toggle: true });
   }
   refreshTutorVoice();
@@ -5760,7 +5880,7 @@ function renderSessionBar() {
       <button class="action-btn" onclick="goSessionItem(${i - 1})" ${i === 0 ? 'disabled' : ''}>‹ Previous</button>
       ${i + 1 < ses.items.length ? `<button class="action-btn" onclick="goSessionItem(${i + 1})">Next ${lev.talk ? 'topic' : 'phrase'} ›</button>`
         : passed && nextS !== null ? `<button class="action-btn primary" onclick="openSession(${L}, ${nextS})">Next session ›</button>`
-        : passed && L < LEVELS.length ? `<button class="action-btn primary" onclick="pickLevel(${L + 1}); leaveSession(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${L + 1} ›</button>` : ''}
+        : passed && L < LEVELS.length && levelReady(L + 1) ? `<button class="action-btn primary" onclick="pickLevel(${L + 1}); leaveSession(); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})">Go to Level ${L + 1} ›</button>` : ''}
     </div>`;
 }
 
@@ -5784,7 +5904,7 @@ function leaveSession() {
 
 // Called after every scored recording.
 function levelsOnRecord(record) {
-  if (!activeSess || !record || typeof record.score !== 'number') return;
+  if (!activeSess || !record || typeof record.score !== 'number' || recordAccent(record) !== accent) return;
   const { L, s, i } = activeSess;
   const lev = LEVELS[L - 1], it = lev.sessions[s].items[i];
   const want = lev.talk ? 'Free talk: ' + it[0] : it;
@@ -5798,7 +5918,7 @@ function levelsOnRecord(record) {
   renderLevels();
   renderSessionBar();
   updateReadLock();
-  if (newly) setTimeout(() => showToast(levelDone(L) ? '🎉 Level ' + L + ' complete!' : '✓ Session passed! The next one is unlocked.'), 400);
+  if (newly) setTimeout(() => showToast(levelDone(L) ? '🎉 ' + (accent === 'us' ? 'US ' : '') + 'Level ' + L + ' complete!' : '✓ Session passed! The next one is unlocked.'), 400);
 }
 
 // ---------- modal ----------
@@ -5813,7 +5933,7 @@ function closeLvModal() { document.getElementById('lvModal').classList.remove('s
 
 function showUpgrade(L) {
   const l = L ? LEVELS[L - 1] : null;
-  const more = LEVELS.slice(1).reduce((a, x) => a + x.sessions.length, 0);
+  const more = LEVELS_UK.slice(1).reduce((a, x) => a + x.sessions.length, 0);
   lvModal(`<h3>${l ? 'Unlock Level ' + l.n + ': ' + escapeHtml(l.name) : 'Englishspear Pro'}</h3>
     <p>Level 1 is free for everyone. Pro opens every level, Read Aloud with classic books, unlimited Free talk and your progress report.</p>
     <ul><li>Levels 2 to 5: ${more} more sessions</li><li>Read Aloud after Level 3</li><li>Ah-counter and Grammarian on every talk</li></ul>
@@ -5864,7 +5984,7 @@ function placementAnswer(i) {
 // ========== READ ALOUD ==========
 let readBook = null; // { meta, data, ch, sents: [{ t, pi }], passages: [[from, to]], idx }
 let readPos = (() => { try { return JSON.parse(localStorage.getItem('rp_read') || '{}'); } catch (e) { return {}; } })();
-const readUnlocked = () => !LOCKS_ON || frontier() >= 4 || highestDone() >= 3;
+const readUnlocked = () => !LOCKS_ON || accent === 'us' || frontier() >= 4 || highestDone() >= 3;
 
 let readGenre = (() => { try { return localStorage.getItem('rp_read_genre') || ''; } catch (e) { return ''; } })();
 if (!GENRES.some(g => g.id === readGenre)) readGenre = GENRES[0].id;
@@ -6322,9 +6442,15 @@ const HOME_FEATURES = [
 
 function renderHome() {
   const f = document.getElementById('homeFeatures');
-  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+  // What differs in the US Beta.
+  const us = accent !== 'us' ? {} : {
+    'Tutor voice': 'Hear an American voice say the phrase first, male or female, at the speed you choose.',
+    'Seven levels': 'Level 1 is ready in American English. Levels 2 to 7 are on the way, and are ready now in British English.',
+    'RP Guide': 'Every British (RP) sound, with the mouth in motion, blending, clusters and silent letters.'
+  };
+  if (f) f.innerHTML = HOME_FEATURES.map(([t, d, p]) => [t, us[t] || d, p]).map(([t, d, p]) => `<div class="home-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
   const lad = document.getElementById('homeLadder');
-  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}</small></button>`).join('');
+  if (lad) lad.innerHTML = LEVELS.map(l => `<button class="home-step" style="--h:${90 + l.n * 20}px" onclick="goPage('practice'); pickLevel(${l.n}); document.getElementById('levelsCard').scrollIntoView({behavior:'smooth'})"><b>Level ${l.n}</b>${escapeHtml(l.name)}<small>${l.soon ? 'US version later' : `${l.sessions.length} sessions · ${l.free ? 'Free' : 'Pro'}`}</small></button>`).join('');
 }
 
 function goPage(name) {
@@ -7229,7 +7355,7 @@ function renderExamHome() {
       <div class="card ex-col">
         <div class="ex-tag">IELTS</div>
         <h3>IELTS Speaking practice</h3>
-        <p class="ex-p">A face-to-face style interview in three parts, read by a British voice. Feedback on fluency, pace, filler words and pronunciation, with a rough band estimate.</p>
+        <p class="ex-p">A face-to-face style interview in three parts, read by ${accent === 'us' ? 'an American' : 'a British'} voice. Feedback on fluency, pace, filler words and pronunciation, with a rough band estimate.</p>
         ${btn('ieltsFull', '11 questions')}
         <div class="ex-row">${btn('ielts1', '5 questions')}${btn('ielts2', '1 min prep, 2 min talk')}${btn('ielts3', '4 questions')}</div>
       </div>
@@ -7253,7 +7379,7 @@ function renderExamHome() {
 function examHistoryHtml() {
   if (!examHistory.length) return '';
   return `<div class="card"><h3 class="ex-h3">Your recent tests</h3>${examHistory.slice(0, 8).map((h, i) => `
-    <button class="ex-hist" onclick="showExamHistory(${i})"><span><b>${escapeHtml(h.name)}</b><small>${escapeHtml(h.date)}</small></span><span class="ex-hist-est">${escapeHtml(h.headline || '')}</span></button>`).join('')}</div>`;
+    <button class="ex-hist" onclick="showExamHistory(${i})"><span><b>${escapeHtml(h.name)}</b><small>${escapeHtml(h.date)}${recordAccent(h) === 'us' ? ' · US accent' : ''}</small></span><span class="ex-hist-est">${escapeHtml(h.headline || '')}</span></button>`).join('')}</div>`;
 }
 
 function showExamHistory(i) {
@@ -7630,7 +7756,7 @@ function buildExamResult(ex) {
   if (!tips.length) tips.push('A strong performance. Try another set, and push for richer vocabulary and longer, linked answers.');
 
   return {
-    id: Date.now(), testId: ex.id, exam: ex.test.exam, name: ex.test.name,
+    id: Date.now(), accent, testId: ex.id, exam: ex.test.exam, name: ex.test.name,
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
     est, headline, pron: pron == null ? null : Math.round(pron), flu: flu == null ? null : Math.round(flu), wpm, fillersTotal, fillersPerMin, fillerCounts, longPauses, speakSecs, tips, answers, silentAsZero: silent.length, grammar: null
   };
@@ -7670,7 +7796,7 @@ function examReportHtml(r) {
     lastExamRun && lastExamRun.id === r.id ? ' <button class="action-btn" onclick="retryExamScoring(this)">Try scoring again</button>' : ''}</div>` : '';
   return `
     <div class="card ex-report" data-id="${r.id}">
-      <div class="ex-run-head"><span class="ex-tag ${r.exam === 'TOEFL' ? 'toefl' : ''}">${r.exam}</span><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.date)}</span></div>
+      <div class="ex-run-head"><span class="ex-tag ${r.exam === 'TOEFL' ? 'toefl' : ''}">${r.exam}</span><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.date)}${recordAccent(r) === 'us' ? ' · US accent' : ''}</span></div>
       <div class="ex-tiles">${tiles}</div>
       <p class="ex-small">Rough practice estimates from your pronunciation, fluency, pace, filler words and answer length. They are not official ${r.exam} scores${isIelts ? ', and vocabulary and grammar (half of a real IELTS speaking band) are not included in the numbers' : ''}.${r.silentAsZero ? ' Answers with no speech count as zero.' : ''}</p>
       ${failedBox}
@@ -7689,11 +7815,11 @@ async function loadExamGrammar(result) {
   const box = document.getElementById('examGrammar');
   const text = result.answers.filter(a => a.kind === 'free' && a.status === 'done' && a.heard).map(a => a.heard).join(' ').slice(0, 3000);
   if (!box || text.split(/\s+/).length < 8) return;
-  if (cachedEngine && !cachedEngine.coach) return; // no grammarian on this server, or not in this country
+  if (cachedEngine && !(cachedEngine.coach && serverKnowsAccent(cachedEngine, recordAccent(result)))) return; // no grammarian on this server, or not in this country
   box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading your answers...</div>`;
   try {
     const res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'grammar', transcript: text, topic: result.exam + ' speaking practice answers' }) });
+      body: JSON.stringify({ kind: 'grammar', transcript: text, topic: result.exam + ' speaking practice answers', accent: recordAccent(result) }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.result) throw new Error((data && data.error) || 'status ' + res.status);
     const r = data.result;
@@ -7721,6 +7847,7 @@ function onExamPage() { if (!exam) renderExamHome(); }
 
 init();
 levelsInit();
+accentInit();
 refreshMicList().catch(() => {});
 
 // Make Englishspear installable and quick to open (Progressive Web App).
