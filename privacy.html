@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Privacy policy | Englishspear</title>
+<meta name="description" content="What Englishspear does with your voice, your text and your scores, and how to change your choices.">
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0E1630; --muted:#46506B; --blue:#012169; --red:#C8102E; --page:#E8EEF9; --line:rgba(14,22,48,.14); }
+  * { box-sizing:border-box; margin:0; }
+  html { scroll-padding-top:16px; }
+  body { background:var(--page); color:var(--ink); font:16px/1.6 'DM Sans',sans-serif; }
+  header { background:var(--blue); border-bottom:4px solid var(--red); }
+  header a { display:flex; align-items:center; gap:10px; max-width:760px; margin:auto; padding:12px 20px; min-height:60px; color:#fff; text-decoration:none; font-weight:700; }
+  header span { margin-left:auto; font-weight:500; font-size:15px; text-decoration:underline; }
+  main { max-width:760px; margin:auto; padding:32px 20px 64px; }
+  h1, h2 { font-family:'Playfair Display',serif; line-height:1.2; text-wrap:balance; }
+  h1 { font-size:36px; }
+  h2 { font-size:25px; margin:40px 0 10px; }
+  p, ul, dl { margin-top:12px; max-width:68ch; }
+  ul { padding-left:22px; } li { margin-top:6px; }
+  a { color:var(--blue); }
+  .date { color:var(--muted); font-size:14px; }
+  dt { font-weight:700; margin-top:18px; } dd { margin:2px 0 0; }
+  .choices { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:14px; }
+  .choice { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); }
+  .choice:first-child { padding-top:0; }
+  .choice small { display:block; color:var(--muted); font-size:14px; }
+  button { font:600 15px 'DM Sans',sans-serif; min-height:44px; padding:8px 16px; border-radius:9px; border:1px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer; flex:none; }
+  button:disabled { border-color:var(--line); color:var(--muted); cursor:default; }
+  button.danger { background:var(--red); border-color:var(--red); color:#fff; }
+  :focus-visible { outline:3px solid var(--red); outline-offset:2px; }
+  .last { padding-top:16px; } .last button { margin:10px 8px 0 0; }
+  #said { font-weight:600; margin-top:12px; } #said:empty { display:none; }
+  mark { background:#FFE58A; padding:1px 5px; border-radius:4px; }
+  @media (max-width:520px) { h1 { font-size:30px; } .choice { align-items:flex-start; flex-direction:column; gap:10px; } }
+</style>
+</head>
+<body>
+<header><a href="./"><img src="icons/logo-emblem.png" alt="" width="36" height="36">Englishspear<span>Back to the app</span></a></header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated 28 December 2026</p>
+  <p>Englishspear has no accounts, no adverts and no tracking cookies. Your scores stay on your own device. To score your speech, we send your recording to Microsoft, and only after you agree. If you choose to, we also send text to Google for coaching.</p>
+
+  <h2 id="choices">Your choices</h2>
+  <div class="choices">
+    <div class="choice"><div><b>Voice scoring by Microsoft: <span id="voiceNow">off</span></b><small id="voiceNote"></small></div><button id="voiceBtn">Turn off</button></div>
+    <div class="choice"><div><b>Coaching by Google: <span id="googleNow">off</span></b><small id="googleNote"></small></div><button id="googleBtn">Turn off</button></div>
+    <div class="last"><b>Delete everything saved on this device</b>
+      <p style="margin-top:2px">This removes your scores, transcripts, reports, progress and settings from this browser. It can't be undone.</p>
+      <button id="wipe">Delete my data</button><button id="wipeYes" class="danger" hidden>Yes, delete it all</button><button id="wipeNo" hidden>Keep it</button></div>
+    <p id="said" role="status"></p>
+  </div>
+
+  <h2>Who we are</h2>
+  <p>Englishspear (englishspear.com) is run by <mark>[name to be added]</mark>, who is responsible for your information. For any privacy question, write to <mark>[contact address to be added]</mark>.</p>
+
+  <h2>Who can use it</h2>
+  <p>Recording and coaching are for people aged 18 or over. We ask you to confirm your age before your first recording. We don't knowingly collect information from anyone younger. If you think a child has used these features, please contact us.</p>
+
+  <h2>What stays on your device</h2>
+  <p>We keep these in your browser's storage on your device, and have no copy ourselves:</p>
+  <ul>
+    <li>Your last 50 results for each accent: the phrase, what was heard, your scores and any coach's notes.</li>
+    <li>Up to 30 exam results, your levels, game scores, streak and progress reports.</li>
+    <li>Your place in books, and settings such as accent, voice, microphone and background.</li>
+    <li>Your privacy choices and when you made them.</li>
+  </ul>
+  <p>They stay until you delete them above or clear your browser's data. The sound of your recording isn't saved: it is gone when you close or reload the page. Files you open on the Documents page are read on your device and aren't saved.</p>
+
+  <h2>What leaves your device, and who receives it</h2>
+  <dl>
+    <dt>Microsoft Azure: your voice, for scoring</dt>
+    <dd>If you agree, your recording and the phrase you were reading go to Microsoft's speech service, set up in its UK South region. Microsoft says it doesn't store the recordings or text sent for this kind of scoring. We don't use your voice to work out who you are. <a href="https://learn.microsoft.com/legal/cognitive-services/speech-service/speech-to-text/data-privacy-security">Microsoft's explanation</a></dd>
+    <dt>Microsoft Azure: text, for the Tutor voice</dt>
+    <dd>When you play the Tutor voice, the words to be spoken go to Microsoft, including your own if you typed them or opened a document. Microsoft says it doesn't store them. If Microsoft's voice isn't available, your browser's own voice is used, and some browsers create that online.</dd>
+    <dt>Google Gemini: text, for coaching (only if you turn it on)</dt>
+    <dd>Google receives the text of what you said, your scores, and sentences or document text you ask for help with. It doesn't receive your recording. We use Google's free service, so Google may use this text to improve its products, and its reviewers may read it. Google says it removes the link to our account first. It keeps text for 55 days to check for misuse, and gives no fixed limit for text used to improve its products. Please don't include names, addresses, health details or anything confidential. This feature is switched off in the UK, the European Economic Area and Switzerland. <a href="https://ai.google.dev/gemini-api/terms">Google's terms</a></dd>
+    <dt>Cloudflare: our server</dt>
+    <dd>Our small server runs on Cloudflare. It passes text to Google and gives the app short-lived access to Microsoft. Our code doesn't save what you send. Cloudflare sees technical details such as your IP address and country, and may keep request logs, without the content, for up to 7 days. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's policy</a></dd>
+    <dt>GitHub: the website</dt>
+    <dd>GitHub Pages hosts the site and records visitors' IP addresses for security. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's policy</a></dd>
+    <dt>Fonts, software and dictionaries</dt>
+    <dd>Google Fonts and jsDelivr supply fonts and software that the site needs. When you look up a word in a book, that word goes to dictionaryapi.dev or Wiktionary. Each of them can see your IP address.</dd>
+  </dl>
+  <p>We don't sell your information. Some of these companies process it outside your country, including in the United States.</p>
+
+  <h2>Why we are allowed to use it</h2>
+  <p>We send your voice to Microsoft, and text to Google for coaching, because you agree. You can take that back at any time in <a href="#choices">Your choices</a>. It doesn't undo what was already sent. The technical details are needed to deliver the site and keep it secure, which is our legitimate interest.</p>
+
+  <h2>Your rights</h2>
+  <p>Depending on where you live, you can ask to see, correct or delete your information, or object to how it is used. Most of it is only on your device, where you can see and delete it yourself. We can't find or remove text already sent to Google, because it isn't linked to you.</p>
+  <p>For anything else, contact us at the address above. You can also complain to your data protection authority. In the UK, that is the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>
+
+  <h2>Changes</h2>
+  <p>If we change what we send or who receives it, we will update this page and ask for your agreement again.</p>
+</main>
+<script src="privacy.js"></script>
+<script>
+  const el = id => document.getElementById(id);
+  function show() {
+    const voice = voiceAllowed(), google = googleAllowed();
+    el('voiceNow').textContent = voice ? 'on' : 'off';
+    el('googleNow').textContent = google ? 'on' : 'off';
+    el('voiceNote').textContent = voice ? 'Your recordings are sent for scoring.' : 'Nothing is recorded. The app asks you the next time you record.';
+    el('googleNote').textContent = google ? 'Text is sent for notes, grammar, reports and interviews.' : 'No text is sent. The app asks you the next time you use one of these features.';
+    el('voiceBtn').disabled = !voice;
+    el('googleBtn').disabled = !google;
+  }
+  const turnOff = (what, said) => () => { savePrivacy({ [what]: false }); el('said').textContent = said; show(); };
+  el('voiceBtn').onclick = turnOff('voice', 'Voice scoring is off.');
+  el('googleBtn').onclick = turnOff('google', 'Coaching by Google is off.');
+  const confirming = on => { el('wipe').hidden = on; el('wipeYes').hidden = el('wipeNo').hidden = !on; };
+  el('wipe').onclick = () => { confirming(true); el('wipeYes').focus(); };
+  el('wipeNo').onclick = () => { confirming(false); el('wipe').focus(); };
+  el('wipeYes').onclick = async () => {
+    confirming(false);
+    try {
+      localStorage.clear();
+      privacyMemory = null;
+      if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); // saved pages, which show the books you opened
+      el('said').textContent = 'Everything saved on this device has been deleted.';
+    } catch (e) { el('said').textContent = "Your browser didn't allow this. Clear this site's data in your browser settings instead."; }
+    show();
+  };
+  show();
+</script>
+</body>
+</html>

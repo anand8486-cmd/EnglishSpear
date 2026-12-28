@@ -1435,6 +1435,15 @@
     .accent-dlg { padding: 20px 16px; } .accent-cards { gap: 8px; } .accent-cards > div { padding: 12px; }
   }
   @media (max-width: 380px) { .accent-cards { grid-template-columns: minmax(0, 1fr); } html[data-us-on] .nav-logo { --brand-font: 700 18px/1 'DM Sans', sans-serif; --brand-mark: 30px; } html[data-us-on] .bg-pick-btn { width: 36px; height: 36px; } }
+  .accent-dlg p a { color: var(--british-green); }
+  .pv-row { display: flex; gap: 12px; align-items: flex-start; background: var(--cream); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.45; cursor: pointer; }
+  .pv-row input { width: 22px; height: 22px; flex: none; accent-color: var(--british-green); }
+  .accent-dlg .pv-small { font-size: 13px; margin-top: 14px; }
+  .pv-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .pv-actions .action-btn { min-height: 44px; justify-content: center; }
+  .site-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; padding-top: 1.5rem; font-size: 14px; }
+  .site-links a { color: var(--ink-muted); padding: 10px 4px; }
+  #appVersion { padding-top: 0.25rem !important; }
 </style>
 </head>
 <body>
@@ -1810,10 +1819,12 @@
   </div>
   <p>Both samples say: "Can't you ask your father after class?"</p>
 </dialog>
+<dialog class="accent-dlg" id="privacyDlg" aria-labelledby="privacyDlgTitle"></dialog>
 <div class="lvm" id="lvModal" role="dialog" aria-modal="true"><div class="lvm-box"></div></div>
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+<div class="site-links"><a href="privacy.html">Privacy policy</a><a href="privacy.html#choices">Privacy choices</a></div>
 <div id="appVersion" style="text-align:center;font-size:11px;color:var(--ink-light);padding:1.5rem 0 2rem">Englishspear v32</div>
 
 <!-- LOADING OVERLAY -->
@@ -1822,6 +1833,7 @@
   <div class="loading-text" id="loadingText"><span class="only-uk">Analysing</span><span class="only-us">Analyzing</span> your pronunciation...</div>
 </div>
 
+<script src="privacy.js"></script>
 <script src="accent.js"></script>
 <script src="rp-score.js"></script>
 <script>
@@ -3450,6 +3462,7 @@ function grammarHtml(g) {
 let lastGrammarRecord = null;
 async function loadGrammar(record, attempt = 1) {
   const box = document.getElementById('grammarBox');
+  if (!googleAllowed()) return; // the coach's box offers to turn this on
   if (!record.heard || record.heard.split(/\s+/).length < 5) { if (box) box.innerHTML = ''; return; }
   if (box) box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading what you said...</div>`;
   try {
@@ -3508,8 +3521,16 @@ function heardSlip(record, word) {
   return ' [' + ({ 'silent-r': 'said with an R', 'mid-t': 'T not crisp', goat: 'flat oh', lot: 'o like ah' }[s.id] || s.id.toUpperCase() + ' like ' + s.heard) + ']';
 }
 
+// Google is off: the learner taps Turn on in the coach's box.
+async function turnOnCoach() {
+  if (!await askPrivacy('google') || !lastFeedbackRecord) return;
+  loadCoaching(lastFeedbackRecord);
+  if (lastFeedbackRecord.mode === 'free') loadGrammar(lastFeedbackRecord);
+}
+
 async function loadCoaching(record, attempt = 1) {
   const box = document.getElementById('coachBox');
+  if (!googleAllowed()) { if (box) box.innerHTML = googleOfferHtml(record.mode === 'free' ? "Coach's notes and grammar help are" : "Coach's notes are", 'turnOnCoach()'); return; }
   if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
   try {
     const res = await fetch(scoringServerUrl(), {
@@ -3703,6 +3724,7 @@ function releaseMic() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && !isRecording) releaseMic(); });
 
 async function startRecording() {
+  if (!await askPrivacy('voice')) return; // nothing is recorded until they agree
   stopSpeaking(); sleepSpeaker(); // so the tutor isn't recorded
   try {
     const wanted = localStorage.getItem('rp_mic') || '';
@@ -3936,6 +3958,7 @@ function arrayBufferToBase64(buf) {
 }
 
 async function assessWithGemini(blob, phrase, mode) {
+  mustAllow(voiceAllowed() && googleAllowed()); // here the recording itself goes to Google
   if (!serverKnowsAccent(cachedEngine, accent)) throw Object.assign(new Error('us-not-ready'), { userMessage: "American scoring isn't switched on yet. Please use UK for now." });
   let pcm = await blobToPcm16k(blob);
   const maxBytes = GEMINI_MAX_SCORED_SECONDS * 16000 * 2;
@@ -3957,6 +3980,7 @@ async function assessWithGemini(blob, phrase, mode) {
 
 // opts.sounds: use the American setting, which names each sound (for the RP score).
 async function assessWithAzure(blob, referenceText, token, region, opts = {}) {
+  mustAllow(voiceAllowed());
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
 
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
@@ -4052,6 +4076,7 @@ function mergePassageSegments(segments, referenceText) {
 // Free talk: no script, so Azure scores what you actually said, section by
 // section (it splits speech at pauses), and we combine the sections.
 async function assessFreeTalkWithAzure(blob, token, region, referenceText = '', opts = {}) {
+  mustAllow(voiceAllowed());
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
   speechConfig.speechRecognitionLanguage = opts.sounds ? 'en-US' : accentInfo().locale;
@@ -5145,7 +5170,7 @@ function renderReport() {
 
 async function getCoachReport() {
   const st = buildReportStats();
-  if (!st || !scoringIsConfigured()) return;
+  if (!st || !scoringIsConfigured() || !await askPrivacy('google')) return;
   const asked = accent;
   const btn = document.getElementById('reportBtn');
   const out = document.getElementById('coachReport');
@@ -5479,6 +5504,7 @@ async function checkSentence() {
   closeDock(); // the recorder may be inside the old result
   if (!/[a-z]/i.test(text)) { say('Type an English sentence first.'); input.focus(); return; }
   if (!scoringIsConfigured()) { say('The sentence checker isn’t switched on yet.'); return; }
+  if (!await askPrivacy('google')) return;
   btn.disabled = true;
   out.innerHTML = '<div class="sc-card coach-loading">Reading your sentence...</div>';
   try {
@@ -7180,7 +7206,7 @@ async function listenRound() {
   sayMessage('Starting the microphone…');
   await startRecording();
   if (turn !== sayTurn) { if (isRecording && !sayBusy) takeSayRecording(); return; }
-  if (!isRecording) { sayBusy = null; sayMessage('Please allow the microphone for this site, then try again.', true); return; }
+  if (!isRecording) { sayBusy = null; sayMessage(voiceAllowed() ? 'Please allow the microphone for this site, then try again.' : 'Nothing was recorded. This game needs your voice, so tap the microphone if you change your mind.', true); return; }
   sayBusy = 'listening';
   mic.classList.add('live');
   sayMessage('Listening… say the word now.');
@@ -7470,7 +7496,8 @@ function showExamHistory(i) {
 
 function examCurrentAnswerSteps() { return exam.steps.filter(s => !s.intro); }
 
-function startExam(id) {
+async function startExam(id) {
+  if (!await askPrivacy('voice')) return; // ask now, not in the middle of a timed answer
   if (isRecording) stopRecording();
   stopSpeaking();
   exam = { id, test: EXAM_TESTS[id], steps: buildExamSteps(id), i: 0, answers: [], queue: Promise.resolve(), timer: null, token: 0, startedAt: Date.now() };
@@ -7895,6 +7922,11 @@ async function loadExamGrammar(result) {
   const text = result.answers.filter(a => a.kind === 'free' && a.status === 'done' && a.heard).map(a => a.heard).join(' ').slice(0, 3000);
   if (!box || text.split(/\s+/).length < 8) return;
   if (cachedEngine && !(cachedEngine.coach && serverKnowsAccent(cachedEngine, recordAccent(result)))) return; // no grammarian on this server, or not in this country
+  if (!googleAllowed()) {
+    window.turnOnExamGrammar = async () => { if (await askPrivacy('google')) loadExamGrammar(result); };
+    box.innerHTML = googleOfferHtml('The grammar and vocabulary check is', 'turnOnExamGrammar()');
+    return;
+  }
   box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading your answers...</div>`;
   try {
     const res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' },

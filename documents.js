@@ -311,7 +311,7 @@ function renderDocsHome() {
       <div class="dc-consent">
         <b>Please use public documents only.</b> Don't share anything secret, confidential or personal.
         ${docsAi ? "If you ask for interview questions or content suggestions, your document's text and what you said are sent to Google Gemini's free service. Google may use them to improve its products, and its reviewers may read them." : ''}
-        Your recordings are sent to our speech scoring service.
+        Your recordings are sent to Microsoft for scoring. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>
         <label><input type="checkbox" id="docAgree" ${docs.agreed ? 'checked' : ''} onchange="docs.agreed = this.checked; docAgreeChanged()"> I agree, and my document has nothing confidential in it.</label>
       </div>
       <label class="dc-drop" id="docDrop">
@@ -401,6 +401,7 @@ function renderDocReady() {
 
 // ========== TALKING TO THE SERVER ==========
 async function askDocServer(body) {
+  if (!googleAllowed()) throw docError('Nothing was sent. You can turn on Google in Privacy choices, at the bottom of the page.');
   if (!scoringIsConfigured()) throw docError("This part isn't switched on yet.");
   let res, data = {};
   try {
@@ -546,6 +547,7 @@ function sectionLines(s) {
 
 // ========== QUESTIONS ABOUT A DOCUMENT ==========
 async function startDocQuestions(level) {
+  if (!await askPrivacy('google') || !await askPrivacy('voice')) return;
   const asked = (docs.doc.asked = docs.doc.asked || []);
   const token = ++docToken;
   docRun = { kind: 'questions', level, items: [], i: 0 };
@@ -969,6 +971,7 @@ function docAdviceOffer(error) {
 }
 
 async function loadDocAdvice() {
+  if (!await askPrivacy('google')) return;
   const run = docRun, d = docs.doc, box = document.getElementById('docAdvice');
   box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">Reading your ${d.type === 'slides' ? 'presentation' : 'script'}…</div>`;
   try {
