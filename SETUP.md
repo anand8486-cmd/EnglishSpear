@@ -71,7 +71,12 @@ questions and suggestions, and recording scores if you use Gemini rather than
 Azure to score. Azure scoring still works everywhere. If you turn on billing for the Gemini
 key, add `GEMINI_PAID_PLAN` (Text, `yes`) to the worker to switch them on. The
 notice on the Documents page (`documents.js`) describes the free plan, so
-update its wording at the same time.
+update its wording at the same time, along with the Google wording in `privacy.html`
+and `privacy.js`.
+
+**Before you change who scores or coaches** (for example Gemini instead of Azure for
+scoring, or a new company), update `privacy.html` and `privacy.js` first, and raise
+`PRIVACY_VERSION` in `privacy.js` so that everyone is asked again.
 
 ## Part 3: Tell the app where the server is
 
