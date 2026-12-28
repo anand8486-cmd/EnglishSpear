@@ -1823,6 +1823,7 @@
 </div>
 
 <script src="accent.js"></script>
+<script src="rp-score.js"></script>
 <script>
 // ========== DATA ==========
 const PHRASES_UK = [
@@ -1837,7 +1838,7 @@ const PHRASES_UK = [
   { text: "Peculiarly particular", ipa: "/pɪˈkjuːlɪəlɪ pəˈtɪkjʊlə/", tip: "Clear articulation of each syllable is key. Avoid swallowing sounds.", category: "Clarity" },
   { text: "Three free throws", ipa: "/θriː friː θrəʊz/", tip: "Ensure clean /θ/ — tongue tip gently between teeth, not an 'f' sound.", category: "Consonants" },
   { text: "Little bottle of red wine", ipa: "/ˈlɪtl ˈbɒtl əv rɛd waɪn/", tip: "Clear /t/ sounds — don't turn them into 'd' or glottal stops.", category: "Consonants" },
-  { text: "Properly British", ipa: "/ˈprɒpəlɪ ˈbrɪtɪʃ/", tip: "Avoid the 'intrusive r' — 'properly' ends with schwa before 'British'.", category: "Classic" }
+  { text: "Properly British", ipa: "/ˈprɒpəlɪ ˈbrɪtɪʃ/", tip: "No R sound in 'properly': the middle is a soft schwa /ə/, and the end is a short 'ee'.", category: "Classic" }
 ];
 let PHRASES = accent === 'us' ? PHRASES_US : PHRASES_UK;
 
@@ -3500,6 +3501,13 @@ function coachExcerpt(text) {
   return text.length <= 300 ? text : text.slice(0, 250).replace(/\s+\S*$/, '') + ' … (start of a longer passage)';
 }
 
+// What the RP check heard in a word, so the coach's notes are about that and not a guess.
+function heardSlip(record, word) {
+  const w = normWords(word)[0], s = record.rp && record.rp.slips.find(x => normWords(x.word)[0] === w);
+  if (!s) return '';
+  return ' [' + ({ 'silent-r': 'said with an R', 'mid-t': 'T not crisp', goat: 'flat oh', lot: 'o like ah' }[s.id] || s.id.toUpperCase() + ' like ' + s.heard) + ']';
+}
+
 async function loadCoaching(record, attempt = 1) {
   const box = document.getElementById('coachBox');
   if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
@@ -3515,7 +3523,7 @@ async function loadCoaching(record, attempt = 1) {
         heard: record.heard || '',
         scores: { overall: record.score, ...(record.scores || {}) },
         // The server reads the first 60 words, so a long passage sends its weakest ones first.
-        words: ((record.words || []).length > 60 ? record.words.slice().sort((a, b) => a.score - b.score) : record.words || []).map(w => ({ word: w.word, score: w.score, error: w.error })),
+        words: ((record.words || []).length > 60 ? record.words.slice().sort((a, b) => a.score - b.score) : record.words || []).map(w => ({ word: w.word + heardSlip(record, w.word), score: w.score, error: w.error })),
         pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null,
         fillers: record.fillers ? { total: record.fillers.total, perMin: record.fillers.perMin, list: (record.fillers.list || []).slice(0, 6) } : null,
         prosody: record.prosody ? { range: record.prosody.range, variety: record.prosody.variety, stressed: record.prosody.stressed, lightStressed: record.prosody.lightMissed, falls: record.prosody.falls, sentences: record.prosody.ends } : null
@@ -3947,11 +3955,12 @@ async function assessWithGemini(blob, phrase, mode) {
   return data.result;
 }
 
-async function assessWithAzure(blob, referenceText, token, region) {
+// opts.sounds: use the American setting, which names each sound (for the RP score).
+async function assessWithAzure(blob, referenceText, token, region, opts = {}) {
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
 
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
-  speechConfig.speechRecognitionLanguage = accentInfo().locale;
+  speechConfig.speechRecognitionLanguage = opts.sounds ? 'en-US' : accentInfo().locale;
 
   const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
   const pushStream = sdk.AudioInputStream.createPushStream(format);
@@ -3965,7 +3974,7 @@ async function assessWithAzure(blob, referenceText, token, region) {
     sdk.PronunciationAssessmentGranularity.Phoneme,
     true // enableMiscue: spot skipped or extra words
   );
-  if (soundChecksOn && accent === 'us') { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
+  if (opts.sounds || (soundChecksOn && accent === 'us')) { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
   paConfig.applyTo(recognizer);
 
@@ -3989,8 +3998,8 @@ async function assessWithAzure(blob, referenceText, token, region) {
 // score it section by section like free talk, then line the words up with the text to
 // find the skipped and added ones (Azure doesn't mark those in this mode).
 // Returns the same shape as assessWithAzure.
-async function assessPassageWithAzure(blob, referenceText, token, region) {
-  const segments = await assessFreeTalkWithAzure(blob, token, region, referenceText);
+async function assessPassageWithAzure(blob, referenceText, token, region, opts = {}) {
+  const segments = await assessFreeTalkWithAzure(blob, token, region, referenceText, opts);
   return mergePassageSegments(segments, referenceText);
 }
 
@@ -4042,10 +4051,10 @@ function mergePassageSegments(segments, referenceText) {
 
 // Free talk: no script, so Azure scores what you actually said, section by
 // section (it splits speech at pauses), and we combine the sections.
-async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') {
+async function assessFreeTalkWithAzure(blob, token, region, referenceText = '', opts = {}) {
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
-  speechConfig.speechRecognitionLanguage = accentInfo().locale;
+  speechConfig.speechRecognitionLanguage = opts.sounds ? 'en-US' : accentInfo().locale;
   const format = sdk.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
   const pushStream = sdk.AudioInputStream.createPushStream(format);
   pushStream.write(pcm);
@@ -4054,6 +4063,7 @@ async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') 
   const paConfig = new sdk.PronunciationAssessmentConfig(referenceText,
     sdk.PronunciationAssessmentGradingSystem.HundredMark,
     sdk.PronunciationAssessmentGranularity.Phoneme, false);
+  if (opts.sounds) { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   paConfig.applyTo(recognizer);
 
   const segments = [];
@@ -4077,6 +4087,57 @@ async function assessFreeTalkWithAzure(blob, token, region, referenceText = '') 
     recognizer.startContinuousRecognitionAsync(() => {}, err => finish(new Error('azure-' + err)));
     setTimeout(() => finish(new Error('azure-timeout')), Math.max(90000, (pcm.byteLength / 32000) * 1000 + 60000));
   });
+}
+
+// ========== RP ACCENT SCORE (UK only) ==========
+// UK recordings are checked once, with Microsoft's American setting, because only that one
+// names each sound. Its clarity score is within about a point of the British setting's, for
+// British and Indian speakers alike. The accent is judged from those sounds in rp-score.js.
+// The overall score becomes the RP score, or the clarity score if that is lower: a good
+// accent doesn't make up for unclear or skipped words. A recording with too few RP sounds
+// gets a clarity score only.
+const azureWordsIn = answers => answers.flatMap(a => (a.NBest && a.NBest[0] && a.NBest[0].Words) || []);
+const rpSoundsOn = () => accent === 'uk' && typeof rpScore === 'function';
+
+function addRpScore(feedback, pcm, azureWords) {
+  if (!rpSoundsOn()) return;
+  feedback.clarity = feedback.score;
+  let rp = null;
+  try { rp = rpScore(pcm, azureWords); } catch (e) { console.warn('RP check failed', e); }
+  if (!rp) {
+    feedback.rpFew = true;
+    if (feedback.grade === 'excellent') feedback.summary = 'Your words were clear. This recording has too few RP sounds to judge your accent.';
+    return;
+  }
+  feedback.rp = rp;
+  feedback.score = Math.min(rp.score, feedback.clarity);
+  feedback.grade = feedback.score >= 85 ? 'excellent' : feedback.score >= 70 ? 'good' : 'needs-work';
+  const best = rp.groups[rp.groups.length - 1], worst = rp.groups[0];
+  feedback.summary = (feedback.clarity < rp.score ? 'Some words were unclear or skipped, which held your score back. ' : '') +
+    (rp.score >= 85 ? 'Your accent was very close to RP.' : rp.score >= 70 ? 'Your accent was fairly close to RP.' : 'Your accent was not close to RP yet.') +
+    (best.score - worst.score >= 10 ? ` Closest to RP: ${best.name}. Furthest: ${worst.name}.` : '');
+  const tips = rpTips(rp).concat(feedback.tips.filter(t => !/^Try a harder phrase|^Very clear speech/.test(t)));
+  feedback.tips = (tips.length ? tips : [rp.score >= 85 ? 'Try a harder phrase, or a longer one with more RP sounds.'
+    : 'No single sound stood out as wrong. Play the Tutor voice and copy its rhythm and vowels closely.']).slice(0, 5);
+}
+
+// One short recording is a small sample, so also show the last few taken together.
+function rpRunning(record) {
+  const at = recordings.findIndex(r => r.id === record.id);
+  const last = (at < 0 ? [] : recordings.slice(at)).filter(r => r.rp).slice(0, 5);
+  return last.length < 3 ? null : { score: rpCombined(last.map(r => r.rp)), n: last.length };
+}
+
+function rpHtml(r) {
+  if (r.rpFew) return '<div class="pace-box"><div class="pace-head"><span>RP accent</span><span class="pace-label">Not judged</span></div><div class="pace-tip">This recording has too few of the sounds that mark RP, so the score is for clarity only. Try a longer phrase.</div></div>';
+  if (!r.rp) return '';
+  const cls = s => s >= 70 ? 'ok' : s >= 50 ? 'meh' : 'bad', run = rpRunning(r);
+  return `<div class="pace-box">
+      <div class="pace-head"><span>RP accent</span><span class="pace-label">${r.rp.score}/100</span></div>
+      <div class="word-chips" style="margin:0.6rem 0 0.4rem">${r.rp.groups.map(g => `<span class="word-chip ${cls(g.score)}">${escapeHtml(g.name)}<small>${g.score}</small></span>`).join('')}</div>
+      <div class="pace-tip">Clarity: ${r.clarity}/100. Accent judged on ${r.rp.n} sounds${r.rp.n < 6 ? ', which is a small sample, so expect it to move around' : ''}.</div>
+      ${run ? `<div class="pace-tip"><b>Your last ${run.n} recordings together: ${run.score}/100.</b> This is the steadier guide to your accent.</div>` : ''}
+    </div>`;
 }
 
 // ========== PACE CHECK ==========
@@ -4408,7 +4469,8 @@ function buildFreeTalkFromGemini(r) {
   return fb;
 }
 
-// RP coaching hints, chosen from how a weak word is spelt.
+// The kinds of sound in a weak word, from how it is spelt. Only the progress report uses these
+// for UK: what the learner is told about a word comes from what was heard (rp-score.js).
 const RP_WORD_HINTS = [
   { test: w => /^(bath|path|pass|grass|ask|dance|chance|rather|father|can't|after|last|class|glass|half|laugh|plant|answer)/.test(w), tip: w => `"${w}": use the long RP "ah" /ɑː/ (as in "father"), not the short "a" of "cat".` },
   { test: w => /(er|or|ar|our|ure|ere|ear|ir|ur)s?$/.test(w), tip: w => `"${w}": RP is non-rhotic, so don't sound the R at the end. Finish on a soft "uh" (schwa) or a long vowel.` },
@@ -4422,7 +4484,8 @@ const RP_WORD_HINTS = [
 
 function hintForWord(word) {
   const w = word.toLowerCase().replace(/[^a-z']/g, '');
-  return (accent === 'us' ? US_WORD_HINTS : RP_WORD_HINTS).find(h => h.test(w)).tip(word);
+  if (accent !== 'us') return `"${word}": this word wasn't clear. Play the Tutor voice, say it slowly on its own three times, then put it back into the sentence.`;
+  return US_WORD_HINTS.find(h => h.test(w)).tip(word);
 }
 
 // Build the feedback card's content from Gemini's scores.
@@ -4530,20 +4593,22 @@ async function analyzeRecording() {
       return;
     }
     const eng = await getEngine();
-    let feedback;
+    let feedback, azureWords = [];
+    const keep = answers => { azureWords = azureWordsIn(answers); return answers; };
     if (practiceMode === 'free') {
       feedback = eng.engine === 'azure'
-        ? buildFreeTalkFeedback(await assessFreeTalkWithAzure(currentAudioBlob, eng.token, eng.region))
+        ? buildFreeTalkFeedback(keep(await assessFreeTalkWithAzure(currentAudioBlob, eng.token, eng.region, '', { sounds: rpSoundsOn() })))
         : buildFreeTalkFromGemini(await assessWithGemini(currentAudioBlob, freeTalkTopic, 'free'));
     } else {
       feedback = eng.engine === 'azure'
-        ? buildFeedback(await (isPassage(phraseText) ? assessPassageWithAzure : assessWithAzure)(currentAudioBlob, phraseText, eng.token, eng.region), phraseText)
+        ? buildFeedback(keep([await (isPassage(phraseText) ? assessPassageWithAzure : assessWithAzure)(currentAudioBlob, phraseText, eng.token, eng.region, { sounds: rpSoundsOn() })])[0], phraseText)
         : buildFeedbackFromGemini(await assessWithGemini(currentAudioBlob, phraseText));
       if (!feedback.words.some(w => w.error !== 'Omission')) throw new Error('no-speech');
     }
     try { feedback.prosody = analyzeProsody(pcm16k, feedback.timed || []); } catch (e) { console.warn('Intonation check failed', e); }
     try { feedback.fillers = analyzeFillers(pcm16k, feedback.timed || [], feedback.heard, seconds, practiceMode !== 'free'); } catch (e) { console.warn('Ah-counter failed', e); }
     delete feedback.timed;
+    if (eng.engine === 'azure') addRpScore(feedback, pcm16k, azureWords);
     if (soundChecksOn && accent === 'us' && feedback.azureWords) {
       try { await loadSoundChecks(); feedback.keySounds = keySoundChecks(pcm16k, feedback.azureWords); } catch (e) { console.warn('Key sound checks failed', e); }
     }
@@ -4794,6 +4859,9 @@ function saveFeedbackAndShow(phraseText, feedback) {
     pace: feedback.pace || null,
     prosody: feedback.prosody || null,
     fillers: feedback.fillers || null,
+    ...(feedback.clarity !== undefined ? { clarity: feedback.clarity } : {}),
+    ...(feedback.rp ? { rp: feedback.rp } : {}),
+    ...(feedback.rpFew ? { rpFew: true } : {}),
     ...(feedback.keySounds && feedback.keySounds.length ? { keySounds: feedback.keySounds } : {}),
     real: true
   };
@@ -4824,12 +4892,12 @@ function showFeedbackModal(record) {
   div.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
       <div class="card-title" style="font-family:'Playfair Display',serif">Your Feedback</div>
-      <span class="score-badge ${gradeClass}">${gradeLabel}</span>
+      <span class="score-badge ${gradeClass}">${record.rpFew ? 'Clarity only' : gradeLabel}</span>
     </div>
     <div style="display:flex;align-items:center;gap:1.5rem;background:var(--cream);border-radius:10px;padding:1.25rem;margin-bottom:1rem">
       <div style="text-align:center;flex-shrink:0">
         <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px">${record.score}</div>
-        <div style="font-size:12px;color:var(--ink-muted)">/100</div>
+        <div style="font-size:12px;color:var(--ink-muted)">${record.rp ? 'RP score' : record.clarity !== undefined ? 'Clarity' : ''} /100</div>
       </div>
       <div>
         <div style="font-size:14px;color:var(--ink);line-height:1.6">${escapeHtml(record.summary)}</div>
@@ -4838,11 +4906,12 @@ function showFeedbackModal(record) {
     ${record.heard ? `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem">We heard: <i>"${escapeHtml(record.heard)}"</i></div>` : ''}
     ${readingCheckHtml(record)}
     <div style="margin:-0.25rem 0 1rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="action-btn" onclick="tutorForRecord('live', this)">🔊 ${record.mode === 'free' ? 'Hear it from the tutor' : 'Compare with the tutor'}</button><span class="voice-pick" role="group" aria-label="Tutor's speed">${speedPickHtml()}</span></div>
+    ${rpHtml(record)}
     ${subScoresHtml(record.scores)}
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
     ${fillersHtml(record.fillers)}
-    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment (' + accentInfo(recordAccent(record)).english + ')'}</div>
+    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment' + (record.rp ? ', with the RP accent judged by Englishspear' : record.clarity !== undefined ? '' : ' (' + accentInfo(recordAccent(record)).english + ')')}</div>
     ${soundChecksOn && record.keySounds && window.keySoundsHtml ? keySoundsHtml(record.keySounds) : ''}
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
@@ -4858,7 +4927,7 @@ function showFeedbackModal(record) {
 
   placeUnderPractice(div);
   div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  showToast(`Score: ${record.score}/100 — ${record.grade}!`);
+  showToast(record.rpFew ? `Clarity: ${record.score}/100. Too few RP sounds to judge your accent.` : `Score: ${record.score}/100 — ${record.grade}!`);
 
   clearRecording();
 }
@@ -4897,6 +4966,7 @@ function renderRecordings() {
         <div class="feedback-panel">
           <h4>Feedback</h4>
           ${r.real ? '' : '<div class="feedback-text" style="color:var(--ink-light)">This was an early demo score, not a real measurement.</div>'}
+          ${rpHtml(r)}
           ${subScoresHtml(r.scores)}
           ${paceHtml(r.pace)}
           ${prosodyHtml(r.prosody)}
