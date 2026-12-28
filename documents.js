@@ -491,11 +491,13 @@ async function scoreTake(take, blob, topic, attempt = 1) {
     const pcm = await blobToPcm16k(blob);
     if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) { take.status = 'silent'; return; }
     const eng = await getEngine();
+    const segments = eng.engine === 'azure' ? await assessFreeTalkWithAzure(blob, eng.token, eng.region, '', { sounds: rpSoundsOn() }) : [];
     const fb = eng.engine === 'azure'
-      ? buildFreeTalkFeedback(await assessFreeTalkWithAzure(blob, eng.token, eng.region))
+      ? buildFreeTalkFeedback(segments)
       : await scoreWithGeminiInParts(pcm, topic);
     take.heard = fb.heard || '';
     take.wordCount = countWords(take.heard);
+    if (eng.engine === 'azure') addRpScore(fb, pcm, azureWordsIn(segments));
     take.score = fb.score;
     take.scores = fb.scores;
     take.pace = measurePace(fb.timed || [], take.wordCount, take.dur);
