@@ -8,7 +8,7 @@ First make one short clip as the voice's reference, so every line has the same v
 made up to 3 times (5 for a single word, where OmniVoice slips more). Words it says the American way
 ("bath", "lieutenant") are written in sounds. A speech recogniser checks that the
 British sounds are there and that the pitch fits, and the best try is kept. Lines that stay
-below MIN_SCORE are left out, and the app uses its other voice for them.
+below the minimum scores are left out, and the app uses its other voice for them.
 
 Needs: pip install omnivoice misaki[en] onnxruntime soxr praat-parselmouth huggingface_hub, and ffmpeg.
 Usage: node tools/voice_lines.js uk lines.json
@@ -35,6 +35,8 @@ from omnivoice import OmniVoice
 RATE = 24000
 STEPS = 16
 MIN_SCORE = -0.6
+MIN_WORD = -0.4  # single words must be clearer
+MIN_DRILL = -0.3  # and so must drills such as "ship, sheep, ship, sheep"
 REF_TEXT = "Can't you ask your father after class?"
 VOICES = {'female': 'female, middle-aged, moderate pitch, british accent', 'male': 'male, middle-aged, low pitch, british accent'}
 RECOGNISER = 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX'
@@ -193,7 +195,9 @@ def main():
             best = max(best, (score, audio), key=lambda b: b[0])
             if score > -.25:
                 break
-        if best[0] >= MIN_SCORE:
+        parts_said = text.lower().strip('.').split(', ')
+        least = MIN_WORD if word else MIN_DRILL if len(set(parts_said)) < len(parts_said) else MIN_SCORE
+        if best[0] >= least:
             save(best[1], path)
         print(f'{best[0]:.2f}', text, flush=True)
     names = sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.mp3'))
