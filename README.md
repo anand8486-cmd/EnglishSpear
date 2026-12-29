@@ -31,4 +31,6 @@ and completeness, a colour for every word, and coaching tips.
 | `manifest.webmanifest`, `service-worker.js`, `icons/` | Make the app installable |
 | `logo.png` | The Englishspear logo (full artwork). The header uses `icons/logo-emblem.png` |
 | `books/` | Public-domain books for Read Aloud (from Standard Ebooks), one JSON file per book: chapters split into paragraphs. The genres and book list are in `GENRES` and `BOOKS` in `index.html` |
+| `voice/` | Saved clips of the Tutor voice for the lines the app always has, made with OmniVoice (**non-commercial use only**, see `voice/omnivoice/LICENCE.md`) by `tools/build_voice.py` |
+| `server/voice/` | Small Kokoro server that speaks everything else (SETUP.md, Part 2e) |
 | `sounds/` | One short clip for each of the 44 RP sounds in the guide, made with the Kokoro text-to-speech model (Apache-2.0) by `tools/build_sounds.py` |

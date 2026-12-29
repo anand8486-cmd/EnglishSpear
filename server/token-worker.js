@@ -23,6 +23,10 @@
 //                          allowed to use this server. Default: englishspear.com, www.englishspear.com and
 //                          anand8486-cmd.github.io
 //
+//   Kokoro voice server (optional, SETUP.md Part 2e):
+//     VOICE_URL            (type: Text)    its address, from Google Cloud Run
+//     VOICE_KEY            (type: Secret)  the password you gave it
+//
 // If both are set, Azure scores the recording and Gemini writes the coaching notes.
 //
 // How the app talks to it:
@@ -36,6 +40,7 @@
 //   POST { kind: 'docanswer', question, points, evidence, answer, level } -> feedback on what an answer said
 //   POST { kind: 'rehearse', sections, minutes, target } -> how to make a script or presentation more effective
 //   Every POST may add accent: 'us' for American English; without it the answer is British.
+//   POST { kind: 'speak', text, voice, speed, accent } -> an MP3 of the Tutor voice (Kokoro)
 //   POST { kind: 'sentence', text } -> parts of each sentence, mistakes and corrections (text only)
 
 const DEFAULT_ORIGINS = [
@@ -102,6 +107,32 @@ async function azureToken(env, origin, coach, documents) {
   });
   if (!res.ok) return json({ error: `Azure refused the key (status ${res.status}). Check the key and region.` }, 502, origin);
   return json({ engine: 'azure', token: await res.text(), region, coach: !!coach, documents, accents: Object.keys(ACCENTS) }, 200, origin);
+}
+
+// The Tutor voice for text with no saved clip. The voice server only answers with the key.
+const MAX_SPEAK_CHARS = 1500;
+async function speak(input, env, origin) {
+  if (!env.VOICE_URL || !env.VOICE_KEY) return json({ error: 'voice server not set up' }, 501, origin);
+  const text = String(input.text || '').trim();
+  if (!text) return json({ error: 'text is required' }, 400, origin);
+  if (text.length > MAX_SPEAK_CHARS) return json({ error: 'text too long' }, 413, origin);
+  let res;
+  try {
+    res = await fetch(env.VOICE_URL.trim(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Voice-Key': env.VOICE_KEY.trim() },
+      body: JSON.stringify({
+        text,
+        voice: input.voice === 'female' ? 'female' : 'male',
+        accent: input.accent === 'us' ? 'us' : 'uk',
+        speed: [0.5, 0.75].includes(input.speed) ? input.speed : 1
+      })
+    });
+  } catch { return json({ error: 'voice server did not answer' }, 502, origin); }
+  if (!res.ok) return json({ error: 'voice server error (status ' + res.status + ')' }, 502, origin);
+  const { headers } = json({}, 200, origin);
+  headers.set('Content-Type', 'audio/mpeg');
+  return new Response(res.body, { status: 200, headers });
 }
 
 const GEMINI_SCHEMA = {
@@ -609,11 +640,13 @@ export default {
       if (hasAzure) return azureToken(env, origin, geminiOn, geminiOn);
       return json({ engine: 'gemini', coach: geminiOn, documents: geminiOn, accents: Object.keys(ACCENTS) }, 200, origin);
     }
-    if (request.method === 'POST' && hasGemini) {
-      // Every request below goes to Gemini. Azure scoring doesn't come through here, so it still works.
-      if (freePlanBlocked(request, env)) return json({ error: 'This part is not available in your country yet.' }, 403, origin);
+    if (request.method === 'POST') {
       let input;
       try { input = await request.json(); } catch { return json({ error: 'bad request' }, 400, origin); }
+      if (input && input.kind === 'speak') return speak(input, env, origin);
+      if (!hasGemini) return json({ error: 'method not allowed' }, 405, origin);
+      // Every request below goes to Gemini. Azure scoring doesn't come through here, so it still works.
+      if (freePlanBlocked(request, env)) return json({ error: 'This part is not available in your country yet.' }, 403, origin);
       if (input && input.kind === 'report') return geminiReport(input, env, origin);
       if (input && input.kind === 'grammar') return geminiGrammar(input, env, origin);
       if (input && input.kind === 'docquestions') return geminiDocQuestions(input, env, origin);
