@@ -490,7 +490,7 @@ async function scoreTake(take, blob, topic, attempt = 1) {
     if (!scoringIsConfigured()) { take.status = 'failed'; take.error = "Scoring isn't switched on yet."; return; }
     const pcm = await blobToPcm16k(blob);
     if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) { take.status = 'silent'; return; }
-    const eng = await getEngine();
+    const eng = await getScoringEngine();
     const segments = eng.engine === 'azure' ? await assessFreeTalkWithAzure(blob, eng.token, eng.region, '', { sounds: rpSoundsOn() }) : [];
     const fb = eng.engine === 'azure'
       ? buildFreeTalkFeedback(segments)
