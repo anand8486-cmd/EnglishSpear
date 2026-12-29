@@ -3220,12 +3220,12 @@ async function savedClip(text, voice, acc) {
   if (!set) return null;
   const dir = 'voice/' + set + '/' + acc + '-' + voice + '/';
   if (!savedLists[dir]) {
-    savedLists[dir] = fetch(dir + 'list.json').then(r => r.ok ? r.json() : []).then(l => new Set(l));
+    savedLists[dir] = fetch(dir + 'list.json', { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : []).then(l => new Set(l));
     savedLists[dir].catch(() => { delete savedLists[dir]; });
   }
   const name = clipName(text);
   if (!(await savedLists[dir]).has(name)) return null;
-  const res = await fetch(dir + name + '.mp3');
+  const res = await fetch(dir + name + '.mp3', { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error('clip-' + res.status);
   return URL.createObjectURL(await res.blob());
 }

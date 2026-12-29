@@ -5,7 +5,8 @@ The voices are made up by OmniVoice from a description ("female, middle-aged, mo
 british accent"), so they copy nobody. OmniVoice is for non-commercial use only.
 
 First make one short clip as the voice's reference, so every line has the same voice. Then each line is
-made up to 3 times (5 for a single word, where OmniVoice slips more). A speech recogniser checks that the
+made up to 3 times (5 for a single word, where OmniVoice slips more). Words it says the American way
+("bath", "lieutenant") are written in sounds. A speech recogniser checks that the
 British sounds are there and that the pitch fits, and the best try is kept. Lines that stay
 below MIN_SCORE are left out, and the app uses its other voice for them.
 
@@ -39,7 +40,7 @@ VOICES = {'female': 'female, middle-aged, moderate pitch, british accent', 'male
 RECOGNISER = 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voice', 'omnivoice')
 
-# British phonemes (misaki) -> the CMU symbols OmniVoice accepts, for single words it gets wrong.
+# British phonemes (misaki) -> the CMU symbols OmniVoice accepts, for words it gets wrong.
 CMU = {'A': 'EY1', 'I': 'AY1', 'Q': 'OW1', 'W': 'AW1', 'Y': 'OY1', 'ʤ': 'JH', 'ʧ': 'CH', 'ɑː': 'AA1', 'ɒ': 'AA1', 'ɔː': 'AO1', 'æ': 'AE1', 'a': 'AE1',
        'ʌ': 'AH1', 'ə': 'AH0', 'ɐ': 'AH0', 'ᵊ': 'AH0', 'ɪ': 'IH1', 'i': 'IY0', 'iː': 'IY1', 'u': 'UW1', 'uː': 'UW1', 'ʊ': 'UH1', 'ɛ': 'EH1',
        'ɛː': 'EH1 R', 'ɜː': 'ER1', 'ɪə': 'IH1 R', 'ʊə': 'UH1 R', 'ɹ': 'R', 'ɡ': 'G', 'θ': 'TH', 'ð': 'DH', 'ʃ': 'SH', 'ʒ': 'ZH', 'ŋ': 'NG', 'j': 'Y', 'h': 'HH'}
@@ -47,6 +48,11 @@ CMU = {'A': 'EY1', 'I': 'AY1', 'Q': 'OW1', 'W': 'AW1', 'Y': 'OY1', 'ʤ': 'JH', '
 HEARD = {'A': 'eɪ', 'I': 'aɪ', 'Q': 'oʊ əʊ', 'W': 'aʊ ɑu5 ɑu', 'Y': 'ɔɪ oɪ', 'ʤ': 'dʒ', 'ʧ': 'tʃ', 'ɑː': 'ɑː ɑ ɑːɹ', 'ɒ': 'ɔ ɒ ɑː ɑ', 'ɔː': 'ɔː ɔːɹ oː oːɹ',
          'æ': 'æ a', 'a': 'a æ', 'ʌ': 'ʌ ɐ a', 'ə': 'ə ɚ ɐ ᵻ ɪ ʌ', 'ɪ': 'ɪ ᵻ', 'i': 'i iː ɪ', 'iː': 'iː i i5', 'u': 'uː u ʊ', 'uː': 'uː u ʉ u5', 'ɛ': 'ɛ e',
          'ɛː': 'ɛɹ ɛ eə ɛː', 'ɜː': 'ɜː ɚ ɜ', 'ɪə': 'ɪɹ iə ɪə iːɹ ɪ iː', 'ʊə': 'ʊɹ ʊə ɔːɹ ɔː uː', 'ɹ': 'ɹ r', 't': 't ɾ', 'd': 'd ɾ', 'l': 'l əl', 'ɐ': 'ɐ ə ʌ', 'ᵊ': 'ə əl ɐ'}
+
+
+# Words that misaki or OmniVoice gets wrong, in misaki's British phonemes.
+SPECIAL = {'lieutenant': 'lɛftˈɛnənt', 'southwark': 'sˈʌðək', 'marylebone': 'mˈɑːɹləbən', 'zebra': 'zˈɛbɹə', 'zebras': 'zˈɛbɹəz', 'mobile': 'mˈQbIl'}
+STOPS = re.compile('[^.,?!:;]')
 
 
 def clip_name(text):
@@ -65,6 +71,40 @@ def split_phonemes(ph, table):
         out.append(s)
         i += len(s)
     return out
+
+
+def to_cmu(ph):
+    return '[' + ' '.join(CMU.get(s, s.upper()) for s in split_phonemes(re.sub('[.,?!:;]', '', ph), CMU)) + ']'
+
+
+def broad_a(word, ph):
+    """"Bath", "class", "after": OmniVoice may say these with the short American a."""
+    return 'ɑː' in ph and re.search('a(?!r)', word.lower()) is not None
+
+
+def spell_out(text, ph):
+    """The line with its tricky words written in sounds, and its corrected phonemes."""
+    words, sounds = text.split(), ph.split()
+    if len(words) != len(sounds):
+        return text, ph
+    for i, w in enumerate(words):
+        key = re.sub("[^a-z']", '', w.lower())
+        if key in SPECIAL:
+            sounds[i] = SPECIAL[key] + STOPS.sub('', sounds[i])
+        if key in SPECIAL or broad_a(w, sounds[i]):
+            words[i] = to_cmu(sounds[i]) + STOPS.sub('', w)
+    return ' '.join(words), ' '.join(sounds)
+
+
+def with_linking_r(text, ph):
+    """The same line said with its linking r's, as in "far-r-away"."""
+    words, sounds = text.split(), ph.split()
+    if len(words) != len(sounds):
+        return ph
+    for i in range(len(words) - 1):
+        if re.search('(r|re)$', words[i].lower()) and re.match('[ˈˌ]?[aæɑɒɔəɐɛɜɪiʊuʌAIQWY]', sounds[i + 1]):
+            sounds[i] += 'ɹ'
+    return ' '.join(sounds)
 
 
 def load_omnivoice():
@@ -140,16 +180,16 @@ def main():
         if os.path.exists(path):
             continue
         said = text if re.search(r'[.!?]$', text) else text[0].upper() + text[1:] + '.'
-        ph, word, best = g2p(said)[0], len(text.split()) == 1, (-9, None)
-        cmu = '[' + ' '.join(CMU.get(s, s.upper()) for s in split_phonemes(ph.strip('.'), CMU)) + '].'
-        cmu_first = 'ɑː' in ph and re.search('a(?!r)', text.lower()) is not None  # "bath": OmniVoice may say it with a short a
+        word, best = len(text.split()) == 1, (-9, None)
+        spelt, ph = spell_out(said, g2p(said)[0])
+        wanted, cmu_first = {ph, with_linking_r(said, ph)}, spelt != said
         for k, speed in enumerate([.75, .75, .85, .7, .8] if word else [.9, .85, .95]):
             torch.manual_seed(100 + k)
-            use_cmu = word and (k % 2 == 1) != cmu_first
-            audio = model.generate(text=cmu if use_cmu else said, language='English', num_step=STEPS, voice_clone_prompt=prompt, speed=speed)[0]
+            use_cmu = (k % 2 == 1) != cmu_first if word else True
+            audio = model.generate(text=(to_cmu(ph) + '.' if word else spelt) if use_cmu else said, language='English', num_step=STEPS, voice_clone_prompt=prompt, speed=speed)[0]
             if len(audio) < RATE / 5 or abs(audio).max() < .01:
                 continue
-            score = min(0, check(audio, ph)) - 4 * max(0, abs(np.log2(pitch(audio) / ref_pitch)) - .35)
+            score = min(0, max(check(audio, p) for p in wanted)) - 4 * max(0, abs(np.log2(pitch(audio) / ref_pitch)) - .35)
             best = max(best, (score, audio), key=lambda b: b[0])
             if score > -.25:
                 break
