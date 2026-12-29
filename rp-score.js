@@ -137,9 +137,10 @@ const rpCombined = list => rpToScore(list.reduce((t, r) => t + r.sum, 0) / list.
 
 // words: the Words of Microsoft's answers, joined up. pcm: the recording, 16 kHz mono.
 // Returns null when the recording has too few of these sounds.
-function rpScore(pcm, words) {
+// model: which weights to judge with. The app's own scoring has its own (own-model.js).
+function rpScore(pcm, words, model = RP_MODEL) {
   words = words.filter(w => !/Omission|Insertion/.test((w.PronunciationAssessment || w).ErrorType || ''));
-  const sounds = rpSounds(words).filter(s => RP_MODEL[s.cls] || RP_SLIPS[s.cls]);
+  const sounds = rpSounds(words).filter(s => model[s.cls] || RP_SLIPS[s.cls]);
   if (sounds.length < RP_MIN_SOUNDS) return null;
   const F = rpFrames(pcm), groups = {}, slips = [];
   let sum = 0, n = 0;
@@ -153,7 +154,7 @@ function rpScore(pcm, words) {
     } else {
       const x = rpFeatures(F, s.start, s.end);
       z = 3;
-      for (const m of Object.values(RP_MODEL[s.cls])) {
+      for (const m of Object.values(model[s.cls])) {
         const v = m.w.reduce((t, w, i) => t + w * x[i], m.b);
         z = Math.min(z, v);
         if (m.tip !== undefined && v < m.tip) off = true;

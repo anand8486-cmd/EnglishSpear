@@ -1,0 +1,6 @@
+// "Say it right" with real words cut out of sentences: is the word told apart from a one-sound neighbour?
+const L=require('./lib.js'),fs=require('fs');const A=require('/home/user/speakup/own-align.js');const D=L.dict(),J=JSON.parse(fs.readFileSync('/tmp/w/d/clips.json'));
+const pp={};const P=[['very','wary'],['three','tree'],['west','vest'],['think','sink'],['they','day'],['then','den'],['there','dare'],['had','hat'],['back','pack'],['but','bat'],['for','four'],['right','light'],['work','walk'],['live','leave'],['than','dan'],['will','well'],['went','vent'],['well','bell'],['time','dime'],['made','mate']];let r={EN:[0,0],US:[0,0],IN:[0,0]};
+for(const c of J){const w=L.ownWords(D,c[4]);const pr=P.filter(p=>w.some(x=>x.word.toLowerCase()===p[0])&&p[0]!=='for');if(!pr.length)continue;const lp=L.lp(c[0]),q=L.ownAlign(lp,w);
+for(const p of pr){const i=w.findIndex(x=>x.word.toLowerCase()===p[0]);const s=q.spans[i];if(!s[0])continue;const part=lp.slice(Math.max(0,s[0][0]-2)*41,(s.at(-1)[1]+2)*41);const f=x=>A.ownBestPath(part,L.ownWords(D,x),{...A.OWN_TUNE,skipWord:1e6,exact:true}).score;const hit=f(p[0])>=f(p[1]),kk=p.join("-");pp[kk]=pp[kk]||[0,0];pp[kk][0]+=hit;pp[kk][1]++;r[c[1]][1]++;r[c[1]][0]+=f(p[0])>=f(p[1])}}
+console.log("right word preferred",r);console.log(JSON.stringify(pp))

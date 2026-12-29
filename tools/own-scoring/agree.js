@@ -1,0 +1,5 @@
+const L=require('./lib.js'),fs=require('fs');const D=L.dict(),J=JSON.parse(fs.readFileSync('/tmp/w/d/clips.json')),so=JSON.parse(fs.readFileSync('/tmp/w/o/sote.json'));
+const pc=(a,q)=>a.sort((x,y)=>x-y)[Math.floor(a.length*q)];
+const run=(n,t)=>{const lp=L.lp(n),w=L.ownWords(D,t),p=L.ownAlign(lp,w),f=L.ownUnitFeatures(lp,w,p);const tot=w.reduce((s,x)=>s+x.units.length,0);const ok=f.flat().filter(u=>u&&u[1]>0).length;const a=L.ownAnswer(lp,w);return[ok/tot,a?a.NBest[0].PronunciationAssessment.PronScore:0]};
+const G={right_IN:J.filter(c=>c[1]==='IN').slice(0,150).map(c=>run(c[0],c[4])),right_child_learners:so.slice(0,150).map((r,i)=>run('sote_'+i,r.text.toLowerCase())),wrong:J.filter((c,i)=>i%15===0).map((c,i)=>{let k=i*31+7;while(J[k%J.length][4]===c[4])k++;return run(c[0],J[k%J.length][4])})};
+for(const k in G)console.log(k,G[k].length,'agree p2,5,50,95,100',[.02,.05,.5,.95,.999].map(q=>pc(G[k].map(x=>x[0]),q).toFixed(2)).join(' '),'score p5,50,95,100',[.05,.5,.95,.999].map(q=>pc(G[k].map(x=>x[1]),q).toFixed(0)).join(' '));

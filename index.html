@@ -3863,6 +3863,32 @@ async function serverError(res) {
   return e;
 }
 
+// Private test of our own scoring, which runs on the learner's device (OWN-SCORING.md).
+// Open the site with ?scoring=own to try it in this tab, and ?scoring=azure to leave.
+// Without it, none of the own-*.js files are loaded.
+const ownScoringOn = (() => {
+  try {
+    const want = new URLSearchParams(location.search).get('scoring');
+    if (want === 'own') sessionStorage.setItem('rp_scoring', 'own');
+    else if (want) sessionStorage.removeItem('rp_scoring');
+    return sessionStorage.getItem('rp_scoring') === 'own';
+  } catch { return false; }
+})();
+let ownFiles = null;
+if (ownScoringOn) {
+  ownFiles = ['own-align.js', 'own-model.js', 'own-score.js', 'own-test.js'].reduce((before, src) => before.then(() => new Promise((resolve, reject) => {
+    const el = document.createElement('script'); el.src = src; el.onload = resolve; el.onerror = () => reject(new Error('own-files')); document.head.appendChild(el);
+  })), Promise.resolve());
+  ownFiles.catch(e => console.error(e));
+}
+// Which engine scores a recording. The voice and the coach's notes still go through getEngine.
+async function getScoringEngine() {
+  if (!ownScoringOn) return getEngine();
+  await ownFiles;
+  const eng = await getEngine().catch(() => ({}));
+  return { ...eng, engine: 'azure' }; // its answers have the same shape as Azure's
+}
+
 let cachedEngine = null; // { engine, token?, region?, expires }
 async function getEngine() {
   if (cachedEngine && cachedEngine.expires > Date.now()) return cachedEngine;
@@ -3957,6 +3983,7 @@ async function assessWithGemini(blob, phrase, mode) {
 
 // opts.sounds: use the American setting, which names each sound (for the RP score).
 async function assessWithAzure(blob, referenceText, token, region, opts = {}) {
+  if (ownScoringOn) return assessWithOwn(blob, referenceText);
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
 
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
@@ -3999,6 +4026,7 @@ async function assessWithAzure(blob, referenceText, token, region, opts = {}) {
 // find the skipped and added ones (Azure doesn't mark those in this mode).
 // Returns the same shape as assessWithAzure.
 async function assessPassageWithAzure(blob, referenceText, token, region, opts = {}) {
+  if (ownScoringOn) return assessWithOwn(blob, referenceText);
   const segments = await assessFreeTalkWithAzure(blob, token, region, referenceText, opts);
   return mergePassageSegments(segments, referenceText);
 }
@@ -4052,6 +4080,7 @@ function mergePassageSegments(segments, referenceText) {
 // Free talk: no script, so Azure scores what you actually said, section by
 // section (it splits speech at pauses), and we combine the sections.
 async function assessFreeTalkWithAzure(blob, token, region, referenceText = '', opts = {}) {
+  if (ownScoringOn) throw Object.assign(new Error('own-no-free-talk'), { userMessage: "This test can't score free talk yet. Please try a phrase or Read Aloud." });
   const [sdk, pcm] = await Promise.all([loadAzureSdk(), blobToPcm16k(blob)]);
   const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
   speechConfig.speechRecognitionLanguage = opts.sounds ? 'en-US' : accentInfo().locale;
@@ -4103,7 +4132,7 @@ function addRpScore(feedback, pcm, azureWords) {
   if (!rpSoundsOn()) return;
   feedback.clarity = feedback.score;
   let rp = null;
-  try { rp = rpScore(pcm, azureWords); } catch (e) { console.warn('RP check failed', e); }
+  try { rp = ownScoringOn ? rpScore(pcm, azureWords, OWN_RP_MODEL) : rpScore(pcm, azureWords); } catch (e) { console.warn('RP check failed', e); }
   if (!rp) {
     feedback.rpFew = true;
     if (feedback.grade === 'excellent') feedback.summary = 'Your words were clear. This recording has too few RP sounds to judge your accent.';
@@ -4124,7 +4153,7 @@ function addRpScore(feedback, pcm, azureWords) {
 // One short recording is a small sample, so also show the last few taken together.
 function rpRunning(record) {
   const at = recordings.findIndex(r => r.id === record.id);
-  const last = (at < 0 ? [] : recordings.slice(at)).filter(r => r.rp).slice(0, 5);
+  const last = (at < 0 ? [] : recordings.slice(at)).filter(r => r.rp && (r.engine === 'own') === (record.engine === 'own')).slice(0, 5);
   return last.length < 3 ? null : { score: rpCombined(last.map(r => r.rp)), n: last.length };
 }
 
@@ -4548,14 +4577,15 @@ function buildFeedback(json, referenceText) {
   const tips = [];
   if (omitted.length) tips.push(`You skipped ${someWords(omitted)}. Say every word of the phrase.`);
   weak.slice(0, 3).forEach(w => tips.push(hintForWord(w.word)));
-  if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${someWords(inserted)}). Stick to the phrase as written.`);
+  if (inserted.length && ownScoringOn) tips.push(`I heard something extra in ${inserted.length === 1 ? 'one place' : inserted.length + ' places'}. Stick to the phrase as written.`);
+  else if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${someWords(inserted)}). Stick to the phrase as written.`);
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
   if (!tips.length) tips.push('Try a harder phrase, or record this one again a little faster while keeping every sound clear.');
 
   const timed = timedWordsFrom(best.Words);
   if (timed.length && /\?\s*$/.test(referenceText || best.Display || '')) timed[timed.length - 1].question = true;
   const pace = measurePace(timed, words.filter(w => w.error !== 'Omission').length, seconds);
-  return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: 'azure', real: true,
+  return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: ownScoringOn ? 'own' : 'azure', real: true,
     ...(soundChecksOn ? { azureWords: best.Words || [] } : {}) };
 }
 
@@ -4592,7 +4622,7 @@ async function analyzeRecording() {
       showMicHelp(false, level);
       return;
     }
-    const eng = await getEngine();
+    const eng = await getScoringEngine();
     let feedback, azureWords = [];
     const keep = answers => { azureWords = azureWordsIn(answers); return answers; };
     if (practiceMode === 'free') {
@@ -4609,7 +4639,7 @@ async function analyzeRecording() {
     try { feedback.fillers = analyzeFillers(pcm16k, feedback.timed || [], feedback.heard, seconds, practiceMode !== 'free'); } catch (e) { console.warn('Ah-counter failed', e); }
     delete feedback.timed;
     if (eng.engine === 'azure') addRpScore(feedback, pcm16k, azureWords);
-    if (soundChecksOn && accent === 'us' && feedback.azureWords) {
+    if (soundChecksOn && !ownScoringOn && accent === 'us' && feedback.azureWords) {
       try { await loadSoundChecks(); feedback.keySounds = keySoundChecks(pcm16k, feedback.azureWords); } catch (e) { console.warn('Key sound checks failed', e); }
     }
     const record = saveFeedbackAndShow(practiceMode === 'free' ? 'Free talk: ' + freeTalkTopic : phraseText, feedback);
@@ -4911,7 +4941,7 @@ function showFeedbackModal(record) {
     ${paceHtml(record.pace)}
     ${prosodyHtml(record.prosody)}
     ${fillersHtml(record.fillers)}
-    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : 'Microsoft Azure pronunciation assessment' + (record.rp ? ', with the RP accent judged by Englishspear' : record.clarity !== undefined ? '' : ' (' + accentInfo(recordAccent(record)).english + ')')}</div>
+    <div style="font-size:11px;color:var(--ink-light);margin:-0.5rem 0 1rem">Scored live by ${record.engine === 'gemini' ? 'Google Gemini' : record.engine === 'own' ? "Englishspear's own scoring, on this device (test version)" : 'Microsoft Azure pronunciation assessment' + (record.rp ? ', with the RP accent judged by Englishspear' : record.clarity !== undefined ? '' : ' (' + accentInfo(recordAccent(record)).english + ')')}</div>
     ${soundChecksOn && record.keySounds && window.keySoundsHtml ? keySoundsHtml(record.keySounds) : ''}
     ${record.mode === 'free' && !(record.words || []).length ? '' : `<div style="margin-bottom:0.5rem;font-size:13px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em">${record.mode === 'free' ? 'Words to work on' : 'Word by word'}</div>`}
     ${wordChipsHtml(record.words)}
@@ -6581,6 +6611,7 @@ function readingCheckHtml(record) {
   if (record.mode === 'free' || !record.heard) return '';
   const rc = readingCheck(record.phrase, record.heard);
   if (!rc) return '';
+  if (!rc.total && record.engine === 'own') return ''; // it can't tell which other word was said
   if (!rc.total) return `<div class="rc-box ok"><b>Reading check:</b> every word read exactly as written. ✓</div>`;
   const q = w => '"' + escapeHtml(w) + '"';
   const rows = [];
@@ -7222,6 +7253,7 @@ async function untilSaid(turn) {
 async function checkSaid(blob, q) {
   const pcm = await blobToPcm16k(blob);
   if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) return { silent: true };
+  if (ownScoringOn) { await ownFiles; return ownWhichWord(pcm, q.ans, q.other); }
   const eng = await getEngine();
   if (eng.engine === 'azure') {
     const ask = word => Promise.race([
@@ -7666,7 +7698,7 @@ async function scoreExamAnswer(ans, blob, attempt = 1) {
     if (!blob || blob.size <= 44) { ans.status = 'silent'; return; } // finished before anything was recorded
     const pcm = await blobToPcm16k(blob);
     if (Math.max(audioLevel(pcm), blob.livePeak || 0) < 0.003) { ans.status = 'silent'; return; }
-    const eng = await getEngine();
+    const eng = await getScoringEngine();
     let fb;
     if (ans.kind === 'repeat') {
       fb = eng.engine === 'azure'

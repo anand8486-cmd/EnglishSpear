@@ -1,0 +1,26 @@
+{
+ "version": "9983613ee48f",
+ "bytes": 95209206,
+ "parts": [
+  {
+   "file": "model-0.bin",
+   "bytes": 20971520
+  },
+  {
+   "file": "model-1.bin",
+   "bytes": 20971520
+  },
+  {
+   "file": "model-2.bin",
+   "bytes": 20971520
+  },
+  {
+   "file": "model-3.bin",
+   "bytes": 20971520
+  },
+  {
+   "file": "model-4.bin",
+   "bytes": 11323126
+  }
+ ]
+}
