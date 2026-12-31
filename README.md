@@ -25,7 +25,8 @@ and completeness, a colour for every word, and coaching tips.
 | `index.html` | The app (pages, styles, logic) |
 | `accent.js` | The UK / US choice, and everything American: phrases, levels, tips, games, exam wording and the US Guide |
 | `rp-score.js` | The RP accent score for UK learners: judges silent R, clear T, "oh" and other RP sounds in the browser. Its numbers were trained on the VCTK corpus (University of Edinburgh, CC BY 4.0) and computer voices |
-| `own-*.js`, `own-dict.txt`, `own-model/` | Test version of our own scoring, which runs on the learner's device. Only loaded with `?scoring=own`: see `OWN-SCORING.md` |
+| `word-check.js` | Finds words that were not the ones written, from Azure's own answer: changed words, and words whose sounds were heard as unrelated ones |
+| `own-*.js`, `own-dict.txt`, `own-common.txt`, `own-model/` | Test version of our own scoring, which runs on the learner's device. Only loaded with `?scoring=own`: see `OWN-SCORING.md` |
 | `documents.js` | The Documents page: reading files, questions about a document, and rehearsals |
 | `config.js` | Where the scoring server lives (no secrets) |
 | `server/token-worker.js` | Tiny Cloudflare Worker that keeps the keys private: sends recordings to Gemini, or hands out short-lived Azure tokens |

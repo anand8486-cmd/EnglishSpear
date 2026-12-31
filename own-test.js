@@ -5,7 +5,7 @@
 // and are not sent anywhere.
 const OWN_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 const OWN_CACHE = 'englishspear-own-scoring'; // service-worker.js keeps this one between releases
-let ownReady = null, ownDict = null, ownWorker = null, ownJobs = new Map(), ownNextId = 1;
+let ownReady = null, ownDict = null, ownEveryday = null, ownWorker = null, ownJobs = new Map(), ownNextId = 1;
 
 function ownTell(text) { const el = document.getElementById('ownStatus'); if (el) el.textContent = text; }
 
@@ -33,8 +33,9 @@ async function ownFetchModel() {
 
 function loadOwnScoring() {
   return ownReady = ownReady || (async () => {
-    const [model, dict] = await Promise.all([ownFetchModel(), fetch('own-dict.txt').then(r => { if (!r.ok) throw new Error('own-download-dict'); return r.text(); })]);
-    ownDict = ownParseDict(dict);
+    const [model, dict, common] = await Promise.all([ownFetchModel(), fetch('own-dict.txt').then(r => { if (!r.ok) throw new Error('own-download-dict'); return r.text(); }),
+      fetch('own-common.txt').then(r => { if (!r.ok) throw new Error('own-download-common'); return r.text(); })]);
+    ownDict = ownParseDict(dict); ownEveryday = ownCommon(ownDict, common.trim());
     ownTell('Starting the scorer...');
     ownWorker = new Worker('own-worker.js');
     await new Promise((resolve, reject) => {
@@ -78,7 +79,7 @@ let ownLastSeconds = 0;
 async function assessWithOwn(blob, referenceText) {
   await loadOwnScoring();
   const lp = await ownListen(await blobToPcm16k(blob)), words = ownWords(ownDict, referenceText);
-  const answer = words.length ? ownAnswer(lp, words) : null;
+  const answer = words.length ? ownAnswer(lp, words, ownEveryday) : null;
   if (!answer) throw new Error('no-speech');
   return answer;
 }

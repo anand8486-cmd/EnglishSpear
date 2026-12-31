@@ -87,10 +87,39 @@ function ownAlign(lp, words) {
   return { spans, extras, T };
 }
 
+// ---------- Was it another word? ----------
+// Little words are said too lightly to judge like this.
+const OWN_LIGHT = /^(a|an|and|the|of|to|for|from|in|on|at|as|is|it|its|was|were|are|or|but|be|been|he|his|him|her|had|has|have|that|than|them|you|your|do|can|could|would|should|will|with|by|if|we|us|our|i|me|my|so)$/i;
+function ownCommon(dict, text) {
+  return text.split(' ').map(word => { const { prons } = ownSay(dict, word); return { word, prons, plain: [...new Set(prons.map(ownPlain))] }; });
+}
+// Compares a word with the everyday words that fit the same stretch of sound. Returns null, or
+// { word, sure }: sure means a different word was said; otherwise it only sounded more like it.
+function ownOtherWord(lp, w, from, to, score, common) {
+  if (OWN_LIGHT.test(w.word) || w.guessed || !w.prons || /^\d/.test(w.word)) return null;
+  const part = lp.slice(from * OWN_OUT, to * OWN_OUT), plain = new Set(w.prons.map(ownPlain));
+  if (plain.has(ownPlain(ownMarks(part)))) return null; // exactly its own sounds
+  const best = ownNearest(part, common, c => c.plain.some(p => plain.has(p)));
+  if (score < 45 && !best) return { word: '', sure: true };
+  if (!best || Math.min(...best.prons.map(p => p.length)) < 0.6 * Math.min(...w.prons.map(p => p.length))) return score < 45 ? { word: '', sure: true } : null;
+  const ahead = best.fit - ownFit(part, w.prons);
+  if (ahead <= 1.5 && score >= 45) return null;
+  return { word: ahead > 1.5 ? best.word : '', sure: score < 45 || ahead > 3 && score < 90 };
+}
+// What was said where a word is missing: '' if something was, but no everyday word fits; null if nothing was.
+function ownInstead(lp, from, to, common) {
+  if (to - from < 4) return null;
+  const part = lp.slice(from * OWN_OUT, to * OWN_OUT), heard = ownMarks(part);
+  if (heard.length < 2) return null;
+  const best = ownNearest(part, common);
+  return best && ownDistance(ownPlain(best.prons[0]), ownPlain(heard)) <= heard.length * 0.4 ? best.word : '';
+}
+
 // ---------- The answer, in the shape the app already reads ----------
 const OWN_EXTRA_FRAMES = 4; // shorter bursts are breaths and clicks
-// lp: the model's answer for the whole recording. Returns null if no words were heard.
-function ownAnswer(lp, words, sentence) {
+// lp: the model's answer for the whole recording. common: from ownCommon, to spot wrong words.
+// Returns null if no words were heard.
+function ownAnswer(lp, words, common) {
   const path = ownAlign(lp, words), feats = ownUnitFeatures(lp, words, path), out = [], flat = [];
   words.forEach((w, i) => { if (path.spans[i][0]) w.units.forEach((u, k) => flat.push({ i, k, s: path.spans[i][k] })); });
   if (!flat.length) return null;
@@ -103,7 +132,7 @@ function ownAnswer(lp, words, sentence) {
   const extras = path.extras.filter(e => e.end - e.start >= OWN_EXTRA_FRAMES);
   // The model hears sounds, not words, so it knows that something was added but not what.
   const addExtras = i => {
-    const e = extras.filter(x => x.w === i); if (!e.length) return;
+    const e = extras.filter(x => x.w === i && !x.used); if (!e.length) return;
     out.push({ Word: '(extra words)', Offset: ticks(e[0].start), Duration: ticks(e[e.length - 1].end) - ticks(e[0].start), PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Insertion' } });
   };
   // Was it this phrase at all? Learners reading the right words get half or more of the sounds
@@ -114,10 +143,22 @@ function ownAnswer(lp, words, sentence) {
   words.forEach((w, i) => {
     addExtras(i);
     const tail = { SentenceEnd: w.end, Question: w.question };
-    if (!path.spans[i][0]) { out.push({ Word: w.word, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Omission' } }); return; }
+    if (!path.spans[i][0]) {
+      // Missing: skipped, or another word in its place?
+      let a = i - 1, b = i + 1; while (a >= 0 && !path.spans[a][0]) a--; while (b < words.length && !path.spans[b][0]) b++;
+      const from = a < 0 ? 0 : path.spans[a][path.spans[a].length - 1][1], to = b < words.length ? path.spans[b][0][0] : path.T, many = b - a - 1;
+      const said = common && ownInstead(lp, from, to, common);
+      if (typeof said === 'string' && ownMarks(lp.slice(from * OWN_OUT, to * OWN_OUT)).length >= 2 * many) {
+        for (const e of extras) if (e.start >= from - 1 && e.end <= to + 1) e.used = true;
+        while (out.length && out[out.length - 1].Word === '(extra words)') out.pop();
+        out.push({ Word: w.word, Said: many === 1 ? said : '', Offset: ticks(from + (to - from) * (i - a - 1) / many), Duration: ticks((to - from) / many) - ticks(0), ...tail, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Changed' } });
+        return;
+      }
+      out.push({ Word: w.word, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Omission' } });
+      return;
+    }
     // A word we could only guess the sound of from its spelling can't be marked down hard.
-    const raw = ownWordScore(w.units, feats[i]), score = Math.round((w.guessed ? Math.max(raw, 75) : raw) * trust);
-    sum += score; said++;
+    const raw = ownWordScore(w.units, feats[i]); let score = Math.round((w.guessed ? Math.max(raw, 75) : raw) * trust);
     const Phonemes = w.units.map((u, k) => {
       const f = at.get(i + ':' + k), best = new Float32Array(39).fill(-30);
       for (let t = Math.max(0, Math.floor(f.from)); t < Math.min(path.T, Math.ceil(f.to)); t++) for (let p = 0; p < 39; p++) best[p] = Math.max(best[p], lp[t * OWN_OUT + p]);
@@ -125,7 +166,14 @@ function ownAnswer(lp, words, sentence) {
       return { Phoneme: u.ipa, Offset: ticks(f.from), Duration: ticks(f.to) - ticks(f.from), PronunciationAssessment: { NBestPhonemes: top.map(p => ({ Phoneme: OWN_IPA[p], Score: Math.round(Math.exp(best[p]) * 1000) / 10 })) } };
     });
     const a = Phonemes[0], z = Phonemes[Phonemes.length - 1];
-    out.push({ Word: w.word, Offset: a.Offset, Duration: z.Offset + z.Duration - a.Offset, Phonemes, ...tail, PronunciationAssessment: { AccuracyScore: score, ErrorType: score < 60 ? 'Mispronunciation' : 'None' } });
+    const other = common && trust > 0.5 && ownOtherWord(lp, w, Math.max(0, Math.floor(at.get(i + ':0').from)), Math.min(path.T, Math.ceil(at.get(i + ':' + (w.units.length - 1)).to)), score, common);
+    if (other && other.sure) {
+      out.push({ Word: w.word, Said: other.word, Offset: a.Offset, Duration: z.Offset + z.Duration - a.Offset, ...tail, PronunciationAssessment: { AccuracyScore: 0, ErrorType: 'Changed' } });
+      return;
+    }
+    if (other) score = Math.min(score, 70);
+    sum += score; said++;
+    out.push({ Word: w.word, Offset: a.Offset, Duration: z.Offset + z.Duration - a.Offset, Phonemes, ...tail, ...(other ? { SoundedLike: other.word } : {}), PronunciationAssessment: { AccuracyScore: score, ErrorType: score < 60 ? 'Mispronunciation' : 'None' } });
   });
   addExtras(words.length);
   const accuracy = sum / words.length, completeness = said / words.length * 100 * trust;
@@ -133,7 +181,8 @@ function ownAnswer(lp, words, sentence) {
   // The same rule Microsoft publishes for a scripted reading: the lowest of the three counts most.
   const [low, mid, high] = [accuracy, fluency, completeness].sort((x, y) => x - y);
   return { NBest: [{
-    Display: out.filter(w => !/Omission|Insertion/.test(w.PronunciationAssessment.ErrorType)).map(w => w.Word).join(' ') + (sentence || ''),
+    Own: true,
+    Display: out.filter(w => !/Omission|Insertion/.test(w.PronunciationAssessment.ErrorType)).map(w => (w.PronunciationAssessment.ErrorType === 'Changed' ? w.Said : w.Word)).filter(Boolean).join(' '),
     PronunciationAssessment: { AccuracyScore: accuracy, FluencyScore: fluency, CompletenessScore: completeness, PronScore: low * 0.6 + mid * 0.2 + high * 0.2 },
     Words: out
   }] };
