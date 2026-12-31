@@ -62,6 +62,37 @@ and three practice drills after each recording. Only text is sent to Google
 3. In **Settings > Variables and Secrets**, add `GEMINI_API_KEY` (type
    **Secret**) with your key, and deploy.
 
+### Part 2e: the Kokoro voice server (Google Cloud, needs a card)
+
+Lines the app always has are saved in `voice/`. Anything else (phrases people type,
+free talk, words in books, documents and the American accent) is spoken by a small
+server that runs Kokoro, a free voice that allows commercial use. Google's monthly free
+allowance covers light use. Google also charges a few cents a month to store the server's files.
+
+1. Go to https://console.cloud.google.com, sign in, accept the terms and set up billing
+   with a card. Create a project called `englishspear`.
+2. In **Billing > Budgets & alerts**, create a budget of $5 a month, so Google emails you
+   if it is ever spending. An alert doesn't stop the spending: the server is limited to one
+   copy, which at worst (busy day and night) would cost about $150 a month.
+3. Click the **Cloud Shell** button (`>_`, top right). When the black window is ready,
+   paste this and press Enter. Say **yes** if it asks to switch something on. It takes about 10 minutes.
+
+   ```
+   git clone --depth 1 https://github.com/anand8486-cmd/speakup && cd speakup/server/voice
+   KEY=$(openssl rand -hex 24)
+   gcloud run deploy tutor-voice --source . --region europe-west1 --cpu 2 --memory 4Gi \
+     --concurrency 4 --max-instances 1 --allow-unauthenticated --set-env-vars VOICE_KEY=$KEY
+   echo "VOICE_KEY is $KEY"
+   ```
+4. It ends with a **Service URL** and the **VOICE_KEY**. The key is a password: don't send it to anyone.
+5. In Cloudflare, open the `speakup-score` worker. Under **Edit code**, replace everything with the
+   latest [`server/token-worker.js`](server/token-worker.js) and deploy. Then, in **Settings >
+   Variables and Secrets**, add `VOICE_URL` (Text, the Service URL) and `VOICE_KEY` (Secret, the key).
+6. Try it: open https://englishspear.com/?voice=kokoro, type your own phrase and tap **Tutor voice**.
+   Only your device uses the new voice. The first line after a quiet spell is slow, because the
+   server has gone to sleep. `?voice=off` goes back.
+7. When you are happy, set `kokoroVoice: true` in `config.js` to switch it on for everyone.
+
 ### Part 2d (later, optional): Google's paid plan
 
 Google's terms don't allow its free Gemini plan for people in the UK, the EEA

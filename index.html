@@ -3129,9 +3129,13 @@ function practiseWordOfDay() {
   document.querySelector('#currentPhraseDisplay .phrase-ipa').textContent = 'Word of the Day: ' + wordOfDay().w;
 }
 
-// Speak text in the accent in use (British, or American when the learner chose it):
-// Azure's neural voice when Azure is set up,
-// otherwise the device's own voice. opts: { accent: 'uk'|'us', speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
+// Speak text in the accent in use (British, or American when the learner chose it).
+// It uses the first of these that works:
+//   1. a saved clip (voice/, made by tools/build_voice.py), for lines the app always has
+//   2. the Kokoro voice server (server/voice/), when it is switched on in config.js
+//   3. Azure's neural voice, when Azure is set up
+//   4. the device's own voice
+// opts: { accent: 'uk'|'us', speed: 1|0.75|0.5, voice: 'male'|'female', toggle }
 const ttsCache = {}; // text and voice -> promise of an audio address
 const ttsPlayer = new Audio(); // one player, reused: browsers let it play again once a tap has started it
 let ttsAudio = null; // the player, while it has something to say
@@ -3182,7 +3186,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) sleep
 document.addEventListener('click', () => { if (!document.querySelector('#page-home.active')) wakeSpeaker(); }, true);
 
 // Play a clip. Resolves true when it has finished, false if something else took over.
-async function playClip(url, token, onstart) {
+async function playClip(url, token, onstart, rate = 1) {
   await speakerAwake;
   if (token !== speakToken) return false;
   return new Promise((resolve, reject) => {
@@ -3192,15 +3196,78 @@ async function playClip(url, token, onstart) {
     a.onended = () => end(resolve, true);
     a.onerror = () => end(reject, new Error('clip-failed'));
     a.src = url;
+    a.defaultPlaybackRate = a.playbackRate = rate; // slower keeps the same pitch
     a.play().then(() => onstart && onstart(), e => { if (token === speakToken) end(reject, e); });
   });
 }
 
-// The Azure voice for some text, or null when the app uses the device's own voice.
+// ---- Saved clips ----
+// SPEAKUP_CONFIG.savedVoice names the folder in voice/ to use, or '' for none.
+// Each voice in it has a list.json: the names of the clips it has.
+const savedLists = {}; // 'uk-female' -> promise of a Set of clip names
+// A short name for a line, the same as clip_name in tools/build_voice.py (FNV-1a, two ways round).
+function clipName(text) {
+  const bytes = new TextEncoder().encode(text.trim());
+  let a = 0x811c9dc5, b = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) {
+    a = Math.imul(a ^ bytes[i], 0x01000193);
+    b = Math.imul(b ^ bytes[bytes.length - 1 - i], 0x01000193);
+  }
+  return [a, b].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
+}
+async function savedClip(text, voice, acc) {
+  const set = (window.SPEAKUP_CONFIG || {}).savedVoice;
+  if (!set) return null;
+  const dir = 'voice/' + set + '/' + acc + '-' + voice + '/';
+  if (!savedLists[dir]) {
+    savedLists[dir] = fetch(dir + 'list.json', { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : []).then(l => new Set(l));
+    savedLists[dir].catch(() => { delete savedLists[dir]; });
+  }
+  const name = clipName(text);
+  if (!(await savedLists[dir]).has(name)) return null;
+  const res = await fetch(dir + name + '.mp3', { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error('clip-' + res.status);
+  return URL.createObjectURL(await res.blob());
+}
+const savedCache = {};
+function savedVoiceClip(text, voice, acc) {
+  const key = acc + ':' + voice + ':' + text;
+  if (!savedCache[key]) {
+    savedCache[key] = savedClip(text, voice, acc);
+    savedCache[key].catch(() => { delete savedCache[key]; });
+  }
+  return savedCache[key].catch(e => { console.warn('Saved clip unavailable', e); return null; });
+}
+
+// ---- The Kokoro voice server ----
+// Open the site with ?voice=kokoro to try it on this device before switching it on for everyone (?voice=off to stop).
+const kokoroOn = (() => {
+  try {
+    const v = new URLSearchParams(location.search).get('voice');
+    if (v === 'kokoro') localStorage.setItem('rp_voice_preview', '1');
+    if (v === 'off') localStorage.removeItem('rp_voice_preview');
+    return !!(window.SPEAKUP_CONFIG || {}).kokoroVoice || localStorage.getItem('rp_voice_preview') === '1';
+  } catch (e) { return !!(window.SPEAKUP_CONFIG || {}).kokoroVoice; }
+})();
+async function kokoroTts(text, voice, speed, acc) {
+  const res = await fetch(scoringServerUrl(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'speak', text, voice, speed, accent: acc }),
+    signal: AbortSignal.timeout(20000 + text.length * 40)
+  });
+  if (!res.ok) throw await serverError(res);
+  return URL.createObjectURL(await res.blob());
+}
+
+// The server's voice for some text, or null when the app uses the device's own voice.
 function voiceClip(text, voice, speed, acc = accent) {
   const key = acc + ':' + voice + ':' + speed + ':' + text;
   if (!ttsCache[key]) {
     ttsCache[key] = (async () => {
+      if (kokoroOn) {
+        try { return await kokoroTts(text, voice, speed, acc); } catch (e) { console.warn('Kokoro voice unavailable', e); }
+      }
       const eng = await getEngine();
       if (eng.engine !== 'azure') return null;
       let timer;
@@ -3214,7 +3281,9 @@ function voiceClip(text, voice, speed, acc = accent) {
 
 // Fetch single words before they are needed, so they play as soon as they are tapped.
 function prefetchSpeech(words) {
-  if (scoringIsConfigured()) words.forEach(w => voiceClip(w, tutorVoice, tutorSpeed).catch(() => {}));
+  words.forEach(async w => {
+    if (!(await savedVoiceClip(w, tutorVoice, accent)) && scoringIsConfigured()) voiceClip(w, tutorVoice, tutorSpeed).catch(() => {});
+  });
 }
 
 // Load the voice engine when the site opens, and refresh it on later taps, before a word is asked for.
@@ -3242,11 +3311,19 @@ async function speakBritish(text, btn, opts = {}) {
   const enable = () => { if (btn && !toggle) btn.disabled = false; };
   const done = () => { enable(); if (btn && token === speakToken && ttsPlayingBtn === btn) { btn.classList.remove('playing'); ttsPlayingBtn = null; } };
   try {
+    const saved = await savedVoiceClip(text, voice, acc);
+    if (token !== speakToken) { enable(); return; }
+    if (saved) { await playClip(saved, token, enable, speed); done(); return; }
+  } catch (e) {
+    console.warn('Saved clip did not play', e);
+  }
+  if (token !== speakToken) { enable(); return; }
+  try {
     const url = scoringIsConfigured() ? await voiceClip(text, voice, speed, acc) : null;
     if (token !== speakToken) { enable(); return; } // stopped, or another word was tapped, while loading
     if (url) { await playClip(url, token, enable); done(); return; }
   } catch (e) {
-    console.warn('Azure voice unavailable, using device voice', e);
+    console.warn('Server voice unavailable, using device voice', e);
   }
   if (token !== speakToken) { enable(); return; }
   await new Promise(resolve => deviceSpeak(text, { voice, speed, accent: acc, onstart: enable, onend: () => { done(); resolve(); } }, token));
