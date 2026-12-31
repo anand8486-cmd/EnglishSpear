@@ -175,4 +175,32 @@ function ownUnitFeatures(lp, words, path) {
   });
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { ownUnitFeatures, OWN_PHONES, OWN_OUT, OWN_BLANK, OWN_FRAME, OWN_TUNE, OWN_IPA, OWN_VOWELS, OWN_CODE, ownParseDict, ownSay, ownUnits, ownPath, ownBestPath };
+// ---------- Which word was really said? ----------
+// For a stretch of the recording, the everyday word that fits its sounds best.
+// common: [{ word, prons }], from own-common.txt.
+function ownDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+const ownPlain = p => p.replace(/@/g, 'u').replace(/3/g, 'R');
+const ownFit = (part, prons, exact) => Math.max(...prons.map(p => ownPath(part, [{ units: ownUnits(p, exact) }], { ...OWN_TUNE, skipWord: 1e6, extraIn: 1e6 }).score));
+function ownMarks(part) {
+  let out = '', was = OWN_BLANK;
+  for (let t = 0; t < part.length / OWN_OUT; t++) { let b = 0; for (let p = 1; p < OWN_OUT; p++) if (part[t * OWN_OUT + p] > part[t * OWN_OUT + b]) b = p; if (b !== was && b !== OWN_BLANK) out += OWN_CODE[b]; was = b; }
+  return out;
+}
+function ownNearest(part, common, skip) {
+  const heard = ownMarks(part); if (!heard) return null;
+  const near = [];
+  for (const c of common) {
+    if (skip && skip(c)) continue;
+    let d = 99; for (const p of c.plain) if (Math.abs(p.length - heard.length) <= 2) d = Math.min(d, ownDistance(p, heard));
+    if (d <= Math.max(1, heard.length * 0.5)) near.push([d, c]);
+  }
+  near.sort((a, b) => a[0] - b[0]);
+  let best = null;
+  for (const [, c] of near.slice(0, 25)) { const fit = ownFit(part, c.prons, true); if (!best || fit > best.fit) best = { word: c.word, fit, prons: c.prons }; }
+  return best && { ...best, heard };
+}
+if (typeof module !== 'undefined') module.exports = { ownNearest, ownFit, ownMarks, ownPlain, ownUnitFeatures, OWN_PHONES, OWN_OUT, OWN_BLANK, OWN_FRAME, OWN_TUNE, OWN_IPA, OWN_VOWELS, OWN_CODE, ownParseDict, ownSay, ownUnits, ownPath, ownBestPath };

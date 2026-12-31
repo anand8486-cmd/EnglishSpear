@@ -1824,6 +1824,7 @@
 
 <script src="accent.js"></script>
 <script src="rp-score.js"></script>
+<script src="word-check.js"></script>
 <script>
 // ========== DATA ==========
 const PHRASES_UK = [
@@ -3447,48 +3448,59 @@ function grammarHtml(g) {
     </div>`;
 }
 
-let lastGrammarRecord = null;
-async function loadGrammar(record, attempt = 1) {
-  const box = document.getElementById('grammarBox');
-  if (!record.heard || record.heard.split(/\s+/).length < 5) { if (box) box.innerHTML = ''; return; }
-  if (box) box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 The grammarian is reading what you said...</div>`;
-  try {
-    const res = await fetch(scoringServerUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'grammar', transcript: record.heard, topic: freeTalkTopic, accent: recordAccent(record) })
-    });
-    let data = {};
-    try { data = await res.json(); } catch {}
-    if (!res.ok || !data.result) {
-      const why = (data && data.error) || 'server status ' + res.status;
-      const err = new Error(/audio and phrase/.test(why) ? 'the scoring server needs the latest code (re-paste it in Cloudflare)' : why);
-      err.busy = [429, 503, 504, 524].includes(res.status) || /busy|high demand|limit/i.test(why);
-      throw err;
+// Coach's notes and the grammar check share one free service that is sometimes busy or out of
+// reach for a moment. Ask up to three times before giving up. onWait is called before each retry.
+let coachRetryWait = [3000, 8000];
+async function askCoachServer(body, read, onWait) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(scoringServerUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        ...(window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(75000) } : {}) });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok || !data.result) {
+        const why = [data.error, data.details].filter(Boolean).join(' | ') || 'server status ' + res.status;
+        throw Object.assign(new Error(why), { final: res.status === 403 });
+      }
+      return read(data.result);
+    } catch (err) {
+      console.warn('Coach server: try ' + (attempt + 1) + ' failed', err);
+      if (err.final || attempt >= coachRetryWait.length) throw err;
+      onWait();
+      await new Promise(r => setTimeout(r, coachRetryWait[attempt]));
     }
-    const r = data.result;
-    const g = {
+  }
+}
+// The box on the feedback card, if the card still shows this recording.
+function feedbackBox(id, record) {
+  return document.getElementById('feedbackResult') && lastFeedbackRecord === record ? document.getElementById(id) : null;
+}
+
+let lastGrammarRecord = null;
+async function loadGrammar(record) {
+  if (!record.heard || record.heard.split(/\s+/).length < 5) { const box = feedbackBox('grammarBox', record); if (box) box.innerHTML = ''; return; }
+  const say = text => { const box = feedbackBox('grammarBox', record); if (box) box.innerHTML = `<div class="coach-box coach-loading" style="background:#EEF2FB;border-color:#C5D0EA">📝 ${text}</div>`; };
+  say('The grammarian is reading what you said...');
+  try {
+    const g = await askCoachServer({ kind: 'grammar', transcript: record.heard, topic: freeTalkTopic, accent: recordAccent(record) }, r => ({
       summary: String(r.summary || ''),
       corrections: (Array.isArray(r.corrections) ? r.corrections : []).filter(c => c && c.said && c.better).slice(0, 4)
         .map(c => ({ said: String(c.said).slice(0, 160), better: String(c.better).slice(0, 160), why: String(c.why || '').slice(0, 120) })),
       goodWords: (Array.isArray(r.goodWords) ? r.goodWords : []).map(String).filter(Boolean).slice(0, 3),
       upgrades: (Array.isArray(r.upgrades) ? r.upgrades : []).filter(u => u && u.plain && u.richer).slice(0, 3)
         .map(u => ({ plain: String(u.plain).slice(0, 60), richer: String(u.richer).slice(0, 80) }))
-    };
+    }), () => say('The grammarian is busy, trying again by itself...'));
     record.grammar = g;
     const saved = recordings.find(x => x.id === record.id);
     if (saved) { saved.grammar = g; localStorage.setItem('rp_recordings', JSON.stringify(recordingsToKeep())); }
-    const live = document.getElementById('grammarBox');
-    if (live && document.getElementById('feedbackResult')) live.innerHTML = grammarHtml(g);
-    refreshTutorVoice();
+    const live = feedbackBox('grammarBox', record);
+    if (live) { live.innerHTML = grammarHtml(g); refreshTutorVoice(); }
   } catch (err) {
-    console.warn('Grammarian unavailable', err);
-    if (err && err.busy && attempt < 2) { setTimeout(() => loadGrammar(record, attempt + 1), 4000); return; }
-    const live = document.getElementById('grammarBox');
+    const live = feedbackBox('grammarBox', record);
     if (live) {
       lastGrammarRecord = record;
-      live.innerHTML = `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(String(err && err.message || err))}">
-        <span style="font-size:14px;color:var(--ink-muted)">📝 ${err && err.busy ? 'The grammarian is busy right now.' : "The grammar check didn't load: " + escapeHtml(String(err && err.message || err).slice(0, 120))}</span>
+      live.innerHTML = `<div class="coach-box" style="background:#EEF2FB;border-color:#C5D0EA;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(String(err && err.message || err).slice(0, 300))}">
+        <span style="font-size:14px;color:var(--ink-muted)">📝 The grammar check could not be reached this time. Your scores above are complete.</span>
         <button class="action-btn" onclick="loadGrammar(lastGrammarRecord)">Try again</button></div>`;
     }
   }
@@ -3508,65 +3520,68 @@ function heardSlip(record, word) {
   return ' [' + ({ 'silent-r': 'said with an R', 'mid-t': 'T not crisp', goat: 'flat oh', lot: 'o like ah' }[s.id] || s.id.toUpperCase() + ' like ' + s.heard) + ']';
 }
 
-async function loadCoaching(record, attempt = 1) {
-  const box = document.getElementById('coachBox');
-  if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 Your coach is writing personal notes...</div>`;
+// Notes and drills made on this device from the learner's own scores, for when the coach can't be reached.
+function builtInCoaching(record) {
+  const words = record.words || [], notes = [], text = String(record.phrase || '').split(/\s+/).filter(Boolean), q = w => '"' + w.word + '"';
+  const wrong = words.filter(w => w.error === 'Changed' || w.different), skipped = words.filter(w => w.error === 'Omission');
+  const seen = new Set(), weak = words.filter(w => !/Omission|Insertion|Changed/.test(w.error) && !w.different && w.score < 80).sort((a, b) => a.score - b.score)
+    .filter(w => !seen.has(w.word.toLowerCase()) && seen.add(w.word.toLowerCase()));
+  if (wrong.length || skipped.length) notes.push(`Read the line once with your eyes before you speak. ${someWords(wrong.concat(skipped), 3)} did not come out as written.`);
+  if (weak.length) notes.push(`${weak.slice(0, 3).map(q).join(', ')} scored lowest. Say each one slowly on its own, then inside the short lines below.`);
+  const pace = record.pace && record.pace.wpm;
+  if (pace > 170) notes.push(`You spoke at about ${pace} words a minute. Slow down a little so each word has room.`);
+  else if (pace && pace < 100) notes.push(`You spoke at about ${pace} words a minute. Link the words together and keep the line moving.`);
+  else if (record.pace && record.pace.longPauses) notes.push('Try to pause only at commas and full stops, not in the middle of a thought.');
+  if (!notes.length) notes.push('Every word came through clearly. Record it once more and copy the Tutor voice\'s rhythm: strong words longer, small words light and quick.');
+  const free = record.mode === 'free', drills = [];
+  for (const w of wrong.concat(skipped, weak)) {
+    if (drills.length >= 3) break;
+    const at = free ? -1 : text.findIndex(t => normWords(t).includes(normWords(w.word)[0]));
+    const line = at < 0 ? `${w.word}. ${w.word}. ${w.word}.` : text.slice(Math.max(0, at - 3), at + 4).join(' ').replace(/^[^\w]+|[^\w.?!]+$/g, '');
+    if (!drills.some(d => d.text === line)) drills.push({ text: line.slice(0, 120), focus: q(w).slice(0, 40) });
+  }
+  return { notes: notes.slice(0, 3), drills };
+}
+
+async function loadCoaching(record) {
+  const say = text => { const box = feedbackBox('coachBox', record); if (box) box.innerHTML = `<div class="coach-box coach-loading">🎓 ${text}</div>`; };
+  say('Your coach is writing personal notes...');
   try {
-    const res = await fetch(scoringServerUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        kind: 'coach',
-        accent: recordAccent(record),
-        mode: record.mode || 'phrase',
-        phrase: coachExcerpt(record.phrase),
-        heard: record.heard || '',
-        scores: { overall: record.score, ...(record.scores || {}) },
-        // The server reads the first 60 words, so a long passage sends its weakest ones first.
-        words: ((record.words || []).length > 60 ? record.words.slice().sort((a, b) => a.score - b.score) : record.words || []).map(w => ({ word: w.word + heardSlip(record, w.word), score: w.score, error: w.error })),
-        pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null,
-        fillers: record.fillers ? { total: record.fillers.total, perMin: record.fillers.perMin, list: (record.fillers.list || []).slice(0, 6) } : null,
-        prosody: record.prosody ? { range: record.prosody.range, variety: record.prosody.variety, stressed: record.prosody.stressed, lightStressed: record.prosody.lightMissed, falls: record.prosody.falls, sentences: record.prosody.ends } : null
-      })
-    });
-    if (!res.ok) {
-      let why = '';
-      try { const e = await res.json(); why = [e.error, e.details].filter(Boolean).join(' | '); } catch {}
-      const err = new Error(why || 'server status ' + res.status);
-      err.busy = [429, 503, 504, 524].includes(res.status) || /high demand|busy|UNAVAILABLE|limit|524|timed out|too long/i.test(why);
-      throw err;
-    }
-    const data = await res.json();
-    const r = data.result || {};
-    const coach = {
-      notes: (Array.isArray(r.notes) ? r.notes : []).map(String).filter(Boolean).slice(0, 4),
-      drills: (Array.isArray(r.drills) ? r.drills : []).filter(d => d && d.text).slice(0, 3)
-        .map(d => ({ text: String(d.text).slice(0, 120), focus: String(d.focus || '').slice(0, 40) }))
-    };
-    if (!coach.notes.length && !coach.drills.length) throw new Error('the coach sent back an empty answer');
+    const coach = await askCoachServer({
+      kind: 'coach',
+      accent: recordAccent(record),
+      mode: record.mode || 'phrase',
+      phrase: coachExcerpt(record.phrase),
+      heard: record.heard || '',
+      scores: { overall: record.score, ...(record.scores || {}) },
+      // The server reads the first 60 words, so a long passage sends its weakest ones first.
+      words: ((record.words || []).length > 60 ? record.words.slice().sort((a, b) => a.score - b.score) : record.words || []).map(w => ({ word: w.word + heardSlip(record, w.word), score: w.score, error: w.error })),
+      pace: record.pace ? { wpm: record.pace.wpm, longPauses: record.pace.longPauses } : null,
+      fillers: record.fillers ? { total: record.fillers.total, perMin: record.fillers.perMin, list: (record.fillers.list || []).slice(0, 6) } : null,
+      prosody: record.prosody ? { range: record.prosody.range, variety: record.prosody.variety, stressed: record.prosody.stressed, lightStressed: record.prosody.lightMissed, falls: record.prosody.falls, sentences: record.prosody.ends } : null
+    }, r => {
+      const c = {
+        notes: (Array.isArray(r.notes) ? r.notes : []).map(String).filter(Boolean).slice(0, 4),
+        drills: (Array.isArray(r.drills) ? r.drills : []).filter(d => d && d.text).slice(0, 3)
+          .map(d => ({ text: String(d.text).slice(0, 120), focus: String(d.focus || '').slice(0, 40) }))
+      };
+      if (!c.notes.length && !c.drills.length) throw new Error('the coach sent back an empty answer');
+      return c;
+    }, () => say('The coach is busy, trying again by itself...'));
     record.coach = coach;
     const saved = recordings.find(x => x.id === record.id);
     if (saved) { saved.coach = coach; localStorage.setItem('rp_recordings', JSON.stringify(recordingsToKeep())); }
-    const liveBox = document.getElementById('coachBox');
-    if (liveBox && document.getElementById('feedbackResult')) liveBox.innerHTML = coachHtml(coach);
+    const live = feedbackBox('coachBox', record);
+    if (live) live.innerHTML = coachHtml(coach);
   } catch (err) {
-    console.warn('Coaching unavailable', err);
-    // The coach is often just busy for a moment: try once more by itself.
-    if (err && err.busy && attempt < 2) {
-      const box2 = document.getElementById('coachBox');
-      if (box2) box2.innerHTML = `<div class="coach-box coach-loading">🎓 The coach is busy, trying again...</div>`;
-      setTimeout(() => loadCoaching(record, attempt + 1), 4000);
-      return;
-    }
-    const liveBox = document.getElementById('coachBox');
-    // Scores and tips above still stand on their own; offer a retry.
-    if (liveBox) {
+    // Never leave the section empty: notes from the scores, and a way to ask again.
+    const live = feedbackBox('coachBox', record);
+    if (live) {
       lastCoachRecord = record;
-      const detail = String(err && err.message || err).slice(0, 300);
-      liveBox.innerHTML = `
-        <div class="coach-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" title="${escapeHtml(detail)}">
-          <span style="font-size:14px;color:var(--ink-muted)">🎓 ${err && err.busy ? 'The coach is busy right now.' : "Coach's notes didn't load."}</span>
-          <button class="action-btn" onclick="loadCoaching(lastCoachRecord)">Try again</button>
+      live.innerHTML = coachHtml(builtInCoaching(record)) + `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0.75rem 0 1rem" title="${escapeHtml(String(err && err.message || err).slice(0, 300))}">
+          <span style="font-size:13px;color:var(--ink-muted)">These notes come from your scores. The AI coach could not be reached this time.</span>
+          <button class="action-btn" onclick="loadCoaching(lastCoachRecord)">Ask the AI coach again</button>
         </div>`;
     }
   }
@@ -4001,7 +4016,8 @@ async function assessWithAzure(blob, referenceText, token, region, opts = {}) {
     sdk.PronunciationAssessmentGranularity.Phoneme,
     true // enableMiscue: spot skipped or extra words
   );
-  if (opts.sounds || (soundChecksOn && accent === 'us')) { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
+  if (opts.sounds || accent === 'us') { // word-check.js needs the sounds heard
+    paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
   paConfig.applyTo(recognizer);
 
@@ -4092,7 +4108,7 @@ async function assessFreeTalkWithAzure(blob, token, region, referenceText = '', 
   const paConfig = new sdk.PronunciationAssessmentConfig(referenceText,
     sdk.PronunciationAssessmentGradingSystem.HundredMark,
     sdk.PronunciationAssessmentGranularity.Phoneme, false);
-  if (opts.sounds) { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
+  if (opts.sounds || (referenceText && accent === 'us')) { paConfig.phonemeAlphabet = 'IPA'; paConfig.nbestPhonemeCount = 5; }
   paConfig.applyTo(recognizer);
 
   const segments = [];
@@ -4129,23 +4145,27 @@ const azureWordsIn = answers => answers.flatMap(a => (a.NBest && a.NBest[0] && a
 const rpSoundsOn = () => accent === 'uk' && typeof rpScore === 'function';
 
 function addRpScore(feedback, pcm, azureWords) {
+  const { wrongNote, wrongAt = [] } = feedback;
+  delete feedback.wrongNote; delete feedback.wrongAt;
   if (!rpSoundsOn()) return;
+  azureWords = azureWords.filter(w => !wrongAt.includes(w.Offset)); // a different word says nothing about this one's sounds
   feedback.clarity = feedback.score;
   let rp = null;
   try { rp = ownScoringOn ? rpScore(pcm, azureWords, OWN_RP_MODEL) : rpScore(pcm, azureWords); } catch (e) { console.warn('RP check failed', e); }
   if (!rp) {
     feedback.rpFew = true;
-    if (feedback.grade === 'excellent') feedback.summary = 'Your words were clear. This recording has too few RP sounds to judge your accent.';
+    if (feedback.grade === 'excellent' && !wrongNote) feedback.summary = 'Your words were clear. This recording has too few RP sounds to judge your accent.';
     return;
   }
   feedback.rp = rp;
   feedback.score = Math.min(rp.score, feedback.clarity);
   feedback.grade = feedback.score >= 85 ? 'excellent' : feedback.score >= 70 ? 'good' : 'needs-work';
   const best = rp.groups[rp.groups.length - 1], worst = rp.groups[0];
-  feedback.summary = (feedback.clarity < rp.score ? 'Some words were unclear or skipped, which held your score back. ' : '') +
+  feedback.summary = (wrongNote ? wrongNote + ' ' : '') + (feedback.clarity < rp.score ? 'Some words were unclear, wrong or skipped, which held your score back. ' : '') +
     (rp.score >= 85 ? 'Your accent was very close to RP.' : rp.score >= 70 ? 'Your accent was fairly close to RP.' : 'Your accent was not close to RP yet.') +
     (best.score - worst.score >= 10 ? ` Closest to RP: ${best.name}. Furthest: ${worst.name}.` : '');
-  const tips = rpTips(rp).concat(feedback.tips.filter(t => !/^Try a harder phrase|^Very clear speech/.test(t)));
+  const own = feedback.tips.filter(t => !/^Try a harder phrase|^Very clear speech/.test(t));
+  const tips = (wrongNote ? own.splice(0, 1) : []).concat(rpTips(rp), own);
   feedback.tips = (tips.length ? tips : [rp.score >= 85 ? 'Try a harder phrase, or a longer one with more RP sounds.'
     : 'No single sound stood out as wrong. Play the Tutor voice and copy its rhythm and vowels closely.']).slice(0, 5);
 }
@@ -4544,14 +4564,23 @@ function someWords(words, max = 6) {
   return words.slice(0, max).map(w => '"' + w.word + '"').join(', ') + (words.length > max ? ` and ${words.length - max} more` : '');
 }
 
+// Words that were not the ones written (word-check.js), in one sentence.
+function wrongWordsNote(wrong) {
+  if (!wrong.length) return '';
+  const w = wrong[0], more = wrong.length - 1;
+  return (w.said ? `You said "${w.said}" where the text has "${w.word}"` : `"${w.word}" sounded like a different word`) +
+    (more ? `, and ${more} more word${more > 1 ? 's' : ''} did not match.` : '.');
+}
+
 // Build the feedback card's content from Azure's real scores.
 function buildFeedback(json, referenceText) {
-  const best = (json.NBest && json.NBest[0]) || {};
+  const heardBest = (json.NBest && json.NBest[0]) || {}, best = checkWords(heardBest);
   const pa = best.PronunciationAssessment || {};
   const words = (best.Words || []).map(w => ({
     word: w.Word,
     score: Math.round((w.PronunciationAssessment && w.PronunciationAssessment.AccuracyScore) || 0),
-    error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || 'None'
+    error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || 'None',
+    ...(w.Said ? { said: w.Said } : {}), ...(w.SoundedDifferent ? { different: true } : {}), ...(w.SoundedLike ? { like: w.SoundedLike } : {})
   }));
 
   const score = Math.round(pa.PronScore || 0);
@@ -4564,8 +4593,9 @@ function buildFeedback(json, referenceText) {
 
   const omitted = words.filter(w => w.error === 'Omission');
   const inserted = words.filter(w => w.error === 'Insertion');
+  const wrong = words.filter(w => w.error === 'Changed' || w.different);
   const weak = words
-    .filter(w => w.error !== 'Omission' && w.error !== 'Insertion' && (w.error === 'Mispronunciation' || w.score < 75))
+    .filter(w => !/Omission|Insertion|Changed/.test(w.error) && !w.different && (w.error === 'Mispronunciation' || w.score < 75))
     .sort((a, b) => a.score - b.score);
 
   let summary;
@@ -4574,9 +4604,14 @@ function buildFeedback(json, referenceText) {
   else summary = 'A good start. Several words weren\'t clear yet; focus on the ones marked in red below.';
   if (weak.length) summary += ` Weakest word${weak.length > 1 ? 's' : ''}: ${weak.slice(0, 3).map(w => '"' + w.word + '"').join(', ')}.`;
 
+  const wrongNote = wrongWordsNote(wrong);
+  if (wrong.length && grade !== 'needs-work') summary = 'Most other words were clear.';
+  if (wrongNote) summary = wrongNote + ' ' + summary;
+
   const tips = [];
+  if (wrong.length) tips.push(`Look at ${someWords(wrong)} again, play the Tutor voice, then say the phrase exactly as written.`);
   if (omitted.length) tips.push(`You skipped ${someWords(omitted)}. Say every word of the phrase.`);
-  weak.slice(0, 3).forEach(w => tips.push(hintForWord(w.word)));
+  weak.slice(0, 3).forEach(w => tips.push(w.like ? `"${w.word}" sounded more like "${w.like}". Play the Tutor voice and listen for the difference.` : hintForWord(w.word)));
   if (inserted.length && ownScoringOn) tips.push(`I heard something extra in ${inserted.length === 1 ? 'one place' : inserted.length + ' places'}. Stick to the phrase as written.`);
   else if (inserted.length) tips.push(`I heard extra word${inserted.length > 1 ? 's' : ''} (${someWords(inserted)}). Stick to the phrase as written.`);
   if (scores.fluency < 70) tips.push('Your flow was a bit choppy. Read the phrase silently once, then say it at a steady, relaxed pace without long pauses.');
@@ -4586,7 +4621,8 @@ function buildFeedback(json, referenceText) {
   if (timed.length && /\?\s*$/.test(referenceText || best.Display || '')) timed[timed.length - 1].question = true;
   const pace = measurePace(timed, words.filter(w => w.error !== 'Omission').length, seconds);
   return { score, grade, summary, tips, scores, words, heard: best.Display || '', pace, timed, engine: ownScoringOn ? 'own' : 'azure', real: true,
-    ...(soundChecksOn ? { azureWords: best.Words || [] } : {}) };
+    ...(wrong.length ? { wrongNote, wrongAt: (best.Words || []).filter(w => w.Said || w.SoundedDifferent).map(w => w.Offset) } : {}),
+    ...(soundChecksOn ? { azureWords: heardBest.Words || [] } : {}) };
 }
 
 // Read Aloud passages, and anything else too long to say in one breath.
@@ -4758,8 +4794,8 @@ function wordChipsHtml(words) {
 
 function chipsHtml(words) {
   return `<div class="word-chips">${words.map(w => {
-    const cls = w.error === 'Omission' ? 'missed' : w.error === 'Insertion' ? 'extra' : w.score >= 80 ? 'ok' : w.score >= 60 ? 'meh' : 'bad';
-    const label = w.error === 'Omission' ? 'skipped' : w.error === 'Insertion' ? 'extra' : w.score;
+    const cls = w.error === 'Changed' || w.different ? 'bad' : w.error === 'Omission' ? 'missed' : w.error === 'Insertion' ? 'extra' : w.score >= 80 ? 'ok' : w.score >= 60 ? 'meh' : 'bad';
+    const label = w.error === 'Changed' || w.different ? (w.said ? `you said "${escapeHtml(w.said)}"` : 'wrong word') : w.like ? `like "${escapeHtml(w.like)}"` : w.error === 'Omission' ? 'skipped' : w.error === 'Insertion' ? 'extra' : w.score;
     return `<span class="word-chip ${cls}" title="${escapeHtml(w.note || w.error)}">${escapeHtml(w.word)}<small>${label}</small></span>`;
   }).join('')}</div>`;
 }
@@ -5076,7 +5112,7 @@ function buildReportStats() {
   const weakCount = {};
   const areaCount = {};
   recs.forEach(r => (r.words || []).forEach(w => {
-    if (w.error === 'Insertion' || !(w.score < 75 || w.error === 'Mispronunciation')) return;
+    if (/Insertion|Changed/.test(w.error) || w.different || !(w.score < 75 || w.error === 'Mispronunciation')) return;
     const k = String(w.word).toLowerCase();
     weakCount[k] = (weakCount[k] || 0) + 1;
     const area = soundAreaFor(w.word);
@@ -6611,11 +6647,20 @@ function readingCheckHtml(record) {
   if (record.mode === 'free' || !record.heard) return '';
   const rc = readingCheck(record.phrase, record.heard);
   if (!rc) return '';
-  if (!rc.total && record.engine === 'own') return ''; // it can't tell which other word was said
+  const marked = (record.words || []).filter(w => w.error === 'Changed' || w.different);
+  if (record.engine === 'own') { // our own scoring marks the words itself
+    rc.changed = marked.map(w => [w.word, w.said]); rc.added = [];
+    rc.skipped = (record.words || []).filter(w => w.error === 'Omission').map(w => w.word);
+  } else {
+    rc.changed = rc.changed.filter(([want, said]) => !sameWord(want, said));
+    marked.filter(w => w.different && !rc.changed.some(c => sameWord(c[0], w.word))).forEach(w => rc.changed.push([w.word, '']));
+  }
+  rc.total = rc.changed.length + rc.added.length + rc.skipped.length;
+  if (!rc.total && record.engine === 'own' && (record.words || []).some(w => w.error === 'Insertion')) return '';
   if (!rc.total) return `<div class="rc-box ok"><b>Reading check:</b> every word read exactly as written. ✓</div>`;
   const q = w => '"' + escapeHtml(w) + '"';
   const rows = [];
-  if (rc.changed.length) rows.push(`<li><b>Changed:</b> ${rc.changed.map(([want, said]) => `you said ${q(said)} instead of ${q(want)}`).join('; ')}</li>`);
+  if (rc.changed.length) rows.push(`<li><b>Changed:</b> ${rc.changed.map(([want, said]) => said ? `you said ${q(said)} instead of ${q(want)}` : `${q(want)} sounded like a different word`).join('; ')}</li>`);
   if (rc.added.length) rows.push(`<li><b>Added:</b> ${rc.added.map(q).join(', ')}</li>`);
   if (rc.skipped.length) rows.push(`<li><b>Skipped:</b> ${rc.skipped.map(q).join(', ')}</li>`);
   return `<div class="rc-box"><b>Reading check: ${rc.total} word${rc.total > 1 ? 's' : ''} not as written</b><ul>${rows.join('')}</ul><span>Read it again, word for word.</span></div>`;
@@ -7717,7 +7762,7 @@ async function scoreExamAnswer(ans, blob, attempt = 1) {
     ans.score = fb.score;
     ans.scores = fb.scores || {};
     ans.heard = fb.heard || '';
-    ans.weak = (fb.words || []).filter(w => w.score < 70 && w.error !== 'Omission').slice(0, 6).map(w => w.word);
+    ans.weak = (fb.words || []).filter(w => w.score < 70 && !/Omission|Changed/.test(w.error)).slice(0, 6).map(w => w.word);
     if (ans.kind === 'repeat') ans.match = repeatMatch(ans.q, ans.heard);
     ans.status = 'done';
   } catch (err) {
